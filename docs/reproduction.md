@@ -53,15 +53,15 @@ Unlike the five-column proof (3,204 modules, ~140 MB compressed `.olean` cache),
 
 See [`tools/README.md`](../tools/README.md) for compiling `tools/independent_solver/c4wdl.c`, `c4wdl2.c`, and the C++ certificate tools (`zlib1g-dev` required).
 
-To typeset the Chinese manuscript on Ubuntu/Debian:
+To typeset both the English (`pdflatex`) and Chinese (`xelatex`) manuscripts on Ubuntu/Debian:
 
 ```sh
-sudo apt-get install texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-fonts-recommended fonts-linuxlibertine fonts-noto-cjk
+sudo apt-get install texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-fonts-recommended lmodern fonts-linuxlibertine fonts-noto-cjk
 python3 scripts/build_paper.py --out _build/paper
 ```
 
-The script runs three XeLaTeX passes and fails on undefined references, undefined citations, or missing font characters. PDF bytes can differ slightly across TeX installations.
+The script runs three passes per language and fails on undefined references, undefined citations, or missing font characters. PDF bytes can differ slightly across TeX installations.
 
-## Subsequent releases (odd heights & English manuscript)
+## Subsequent releases (odd heights)
 
-When odd-height proofs ($H = 7, 9, \dots$), an English manuscript (`paper/en/six_columns_even_win_en.tex`), or proof-compression improvements are completed, regenerate `certificates/{modules,imports,sources,core-modules}.json`, verify candidate assets offline before tagging, publish the new tag and assets via the maintenance SOP, and preserve `v0.1.0` unchanged for citation.
+When odd-height proofs ($H = 7, 9, \dots$) or proof-compression improvements are completed, regenerate `certificates/{modules,imports,sources,core-modules}.json`, verify candidate assets offline before tagging, publish the new tag and assets via the maintenance SOP, and preserve `v0.1.0` unchanged for citation.

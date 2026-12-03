@@ -4,7 +4,7 @@
 
 > **仓库范围（`v0.1.0`）**：本仓库用于汇总并长期维护六列四子棋各高度的 Lean 4 形式化证明。`v0.1.0` 正式封存并发布**全偶数有限高度完整刻画定理**（$H = 2m, m \ge 1$）。奇数有限高度（$H = 7, 9, 11, \dots$）仍在前沿研究中，完成后将通过后续版本合入（`v1.0.0` 预留给全高度统一定理）。
 
-[中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [English README](README.md) · [版本 v0.1.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [复现与验证说明](docs/reproduction.md)
+[中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [英文论文 (PDF)](paper/en/six_columns_even_win_en.pdf) · [English README](README.md) · [版本 v0.1.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [复现与验证说明](docs/reproduction.md)
 
 ## 核心定理
 
@@ -51,4 +51,4 @@ python3 scripts/verify.py full --jobs 2
 - **源码扫描**：全部 14,209 个模块去除注释和字符串后，**0 处** `sorry`/`admit`/`native_decide`/`unsafe`/`axiom`/`partial`/`opaque`/`skipKernelTC` 等禁用构造，**0 处** `#eval`。
 - **外部复核与独立求解器**：[`receipts/`](receipts/) 保留了 `v4.1 Review-Hardened` 封箱回执、`FinalAxiomsAudit.log`、58 个核心/根模块的官方 `leanchecker` 独立内核重放回执、外部复核报告（[`independent_review_20261202.md`](receipts/independent_review_20261202.md)）及独立 C 求解器对 $H = 1\text{–}7$ 与 $H = 4, 6, 8$ 三个典范根的博弈值复算记录。
 
-中文论文沿用署名 **GPT, Claude, and Gemini**，采用 CC BY 4.0 许可；项目源码、Lean 证明与工具采用 MIT 许可。[引用信息](CITATION.cff) · [一至四列仓库](https://github.com/wugang6812/narrow-connect-four) · [五列仓库](https://github.com/wugang6812/five-column-connect-four)
+中英文双语论文沿用署名 **GPT, Claude, and Gemini**，采用 CC BY 4.0 许可；项目源码、Lean 证明与工具采用 MIT 许可。[引用信息](CITATION.cff) · [一至四列仓库](https://github.com/wugang6812/narrow-connect-four) · [五列仓库](https://github.com/wugang6812/five-column-connect-four)

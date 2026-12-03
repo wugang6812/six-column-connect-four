@@ -55,17 +55,17 @@ jobs:
           if-no-files-found: error
 
   paper-and-tools:
-    name: Manuscript typesetting and solver tools
+    name: Bilingual manuscripts and solver tools
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install toolchain dependencies for C++ tools and XeLaTeX manuscript
+      - name: Install toolchain dependencies for C++ tools and bilingual manuscripts
         run: |
           sudo apt-get -qq update
-          sudo apt-get -y --no-install-recommends install zlib1g-dev texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-fonts-recommended fonts-linuxlibertine fonts-noto-cjk
+          sudo apt-get -y --no-install-recommends install zlib1g-dev texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-fonts-recommended lmodern fonts-linuxlibertine fonts-noto-cjk
       - name: Compile solver and exporter tools and check small boards independently
         shell: bash
         run: |
@@ -80,5 +80,5 @@ jobs:
           done
           g++ -std=c++17 -O2 -fopenmp tools/a4air_colclosure_v19_fullcone.cpp -lz -o "$RUNNER_TEMP/a4air_colclosure"
           g++ -std=c++17 -O2 -fopenmp tools/hybrid_v19_export_unfolded.cpp -lz -o "$RUNNER_TEMP/hybrid_export"
-      - name: Typeset the manuscript
+      - name: Typeset both manuscripts
         run: python3 scripts/build_paper.py --out _build/paper

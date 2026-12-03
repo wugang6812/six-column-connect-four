@@ -4,7 +4,7 @@ On a gravity Connect Four board with **six columns and any even finite height $H
 
 > **Repository scope (`v0.1.0`)**: This repository collects formal Lean 4 results for six-column Connect Four across board heights. Release `v0.1.0` seals the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$). Odd finite heights ($H = 7, 9, 11, \dots$) remain active research and will be added in subsequent releases (`v1.0.0` is reserved for a unified all-height result).
 
-[中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [Reproduction guide](docs/reproduction.md)
+[English paper (PDF)](paper/en/six_columns_even_win_en.pdf) · [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [Reproduction guide](docs/reproduction.md)
 
 ## Main theorem
 
@@ -62,7 +62,7 @@ All 14,209 project modules pass comment/string-stripped token scanning with **0 
 
 ## Citation and related work
 
-The manuscript carries the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT; the manuscript and its LaTeX source use CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
+The English and Chinese manuscripts carry the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT; both manuscripts and their LaTeX sources use CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
 
 Sibling repositories in the narrow Connect Four series:
 - [Narrow Connect Four (widths 1–4)](https://github.com/wugang6812/narrow-connect-four)
