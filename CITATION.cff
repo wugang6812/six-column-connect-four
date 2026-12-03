@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the tagged version whose proof certificates and manuscript you used."
 type: software
-title: "Six-Column Connect Four: All Even Heights and Infinite Strip"
+title: "Six-Column Connect Four: All Even Heights"
 authors:
   - name: "GPT"
   - name: "Claude"

@@ -1,14 +1,12 @@
-# 六列四子棋：全偶数高度后手必胜与无顶条带和棋
+# 六列四子棋：全偶数高度后手必胜
 
-在 **6 列、任意偶数有限高度 $H = 2m \ge 4$** 的重力四子棋棋盘上，**后手（白方）拥有必胜策略**；当高度 $H = 2$ 时，白方无法强制获胜（和棋）。在有底无顶的 $6 \times \infty$ 无限高条带上，双方均有不败策略（和棋）。
+在 **6 列、任意偶数有限高度 $H = 2m \ge 4$** 的重力四子棋棋盘上，**后手（白方）拥有必胜策略**；当高度 $H = 2$ 时，白方无法强制获胜（和棋）。
 
-> **仓库范围（`v0.1.0`）**：本仓库用于汇总并长期维护六列四子棋各高度的 Lean 4 形式化证明。`v0.1.0` 正式封存并发布**全偶数有限高度完整刻画定理**（$H = 2m, m \ge 1$）及配套的 **$6 \times \infty$ 无顶条带和棋与有限视界嵌入定理**。奇数有限高度（$H = 7, 9, 11, \dots$）仍在前沿研究中，完成后将通过后续版本合入（`v1.0.0` 预留给全高度统一定理）。
+> **仓库范围（`v0.1.0`）**：本仓库用于汇总并长期维护六列四子棋各高度的 Lean 4 形式化证明。`v0.1.0` 正式封存并发布**全偶数有限高度完整刻画定理**（$H = 2m, m \ge 1$）。奇数有限高度（$H = 7, 9, 11, \dots$）仍在前沿研究中，完成后将通过后续版本合入（`v1.0.0` 预留给全高度统一定理）。
 
 [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [English README](README.md) · [版本 v0.1.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [复现与验证说明](docs/reproduction.md)
 
 ## 核心定理
-
-### 1. 全偶数有限高度（`H = 2m`，`m ≥ 1`）
 
 ```lean
 theorem c4w6_all_even_characterization :
@@ -23,9 +21,7 @@ theorem c4w6_all_even_characterization :
 
 [顶层总定理](lean/C4W6AllEvenWin.lean) · [开局对称与提升粘合](lean/OpeningGlue.lean) · [全量端点校验](lean/CheckEndpoints.lean)
 
-### 2. 无顶无限条带（`6 × ∞`）
-
-[`SixColumnsInfinite_PureCore.lean`](lean/SixColumnsInfinite_PureCore.lean) 是零外部导入、零证书的独立 Lean 4 证明，证明 `6 × ∞` 上双方皆可不败（`six_columns_inf_draw`，仅用 `[propext, Quot.sound]`），并证明任意 $k$ 步无限条带必胜策略均可无损嵌入任意满足 $k < H$ 的有限棋盘 `6 × H`（`winForInf_empty_embeds`）。
+另注：有底无顶的任意有限宽度条带和棋已有文献结论（Yamaguchi, Tanaka, Yamaguchi, 2014）；仓库附带保留了六列特例的零证书 Lean 证明 [`SixColumnsInfinite_PureCore.lean`](lean/SixColumnsInfinite_PureCore.lean)（`six_columns_inf_draw`，仅用 `[propext, Quot.sound]`），不作为本文主要新结果。 [已有研究](https://doi.org/10.1007/978-3-319-09165-5_14)
 
 ## 在本机验证
 

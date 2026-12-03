@@ -1,14 +1,12 @@
-# Six-Column Connect Four: All Even Heights and Infinite Strip
+# Six-Column Connect Four: All Even Heights
 
-On a gravity Connect Four board with **six columns and any even finite height $H = 2m \ge 4$**, the **second player (White)** has a forced winning strategy. At height $H = 2$, White cannot force a win (the game is a draw). On the ceiling-free infinite strip $6 \times \infty$, both players can prevent a loss, so the game is a draw.
+On a gravity Connect Four board with **six columns and any even finite height $H = 2m \ge 4$**, the **second player (White)** has a forced winning strategy. At height $H = 2$, White cannot force a win (the game is a draw).
 
-> **Repository scope (`v0.1.0`)**: This repository collects formal Lean 4 results for six-column Connect Four at all board heights. Release `v0.1.0` seals the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$) together with the companion **ceiling-free $6 \times \infty$ draw and finite-horizon embedding theorems**. Odd finite heights ($H = 7, 9, 11, \dots$) remain active research and will be added in subsequent releases (`v1.0.0` is reserved for a unified all-height result).
+> **Repository scope (`v0.1.0`)**: This repository collects formal Lean 4 results for six-column Connect Four across board heights. Release `v0.1.0` seals the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$). Odd finite heights ($H = 7, 9, 11, \dots$) remain active research and will be added in subsequent releases (`v1.0.0` is reserved for a unified all-height result).
 
 [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [Reproduction guide](docs/reproduction.md)
 
-## Main theorems
-
-### 1. All even finite heights (`H = 2m`, `m ≥ 1`)
+## Main theorem
 
 ```lean
 theorem c4w6_all_even_characterization :
@@ -23,15 +21,7 @@ theorem c4w6_all_even_characterization :
 
 [Top-level theorem](lean/C4W6AllEvenWin.lean) · [Opening symmetry & cone glue](lean/OpeningGlue.lean) · [Endpoint checks](lean/CheckEndpoints.lean)
 
-### 2. Ceiling-free infinite strip (`6 × ∞`)
-
-```lean
-theorem six_columns_inf_draw : IsDrawInf emptyBoard6
-theorem winForInf_empty_embeds {H k : Nat} {p : Player}
-    (hw : WinForInf p k emptyBoard6) (hk : k < H) : WinForFin H p k emptyBoard6
-```
-
-A separate, zero-certificate, zero-import module proves that gravity Connect Four on $6 \times \infty$ is a draw (`[propext, Quot.sound]`) and that any $k$-ply forced win on $6 \times \infty$ embeds into every finite $6 \times H$ with $k < H$. [Infinite-strip proof](lean/SixColumnsInfinite_PureCore.lean)
+A board with a floor and no ceiling is a different game: Yamaguchi, Tanaka, and Yamaguchi (2014) already established that the ceiling-free strip of any finite width is a draw. For completeness alongside the narrower-board repositories, `lean/SixColumnsInfinite_PureCore.lean` includes a standalone, certificate-free Lean 4 proof of the six-column infinite-strip draw (`C4W6Inf.six_columns_inf_draw`, `[propext, Quot.sound]`). [2014 paper](https://doi.org/10.1007/978-3-319-09165-5_14) · [Infinite-strip file](lean/SixColumnsInfinite_PureCore.lean)
 
 ## Verify in Lean 4
 
