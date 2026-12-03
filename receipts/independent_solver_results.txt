@@ -1,0 +1,18 @@
+# Independent WDL solver results (c4wdl.c / c4wdl2.c, written for this review; no shared code with the project)
+# Host: 2 cores, 6 GiB cgroup limit. gcc -O2 -march=native. Result is for the player to move (Black moves first).
+6x1  first player (Black) result: DRAW   nodes=73  cpu=0.0s
+6x2  first player (Black) result: DRAW   nodes=1530  cpu=0.0s
+6x3  first player (Black) result: DRAW   nodes=25093  cpu=0.0s
+6x4  first player (Black) result: LOSS (second player White wins)   nodes=524911  cpu=0.4s
+6x5  first player (Black) result: DRAW   nodes=4075813  cpu=1.0s
+6x6  first player (Black) result: LOSS (second player White wins)   nodes=89973451  cpu=12.4s
+6x7  first player (Black) result: WIN   nodes=356843153  cpu=48.8s
+6x4 after [14]: Black to move -> LOSS   nodes=187836  cpu=0.2s
+6x4 after [22]: Black to move -> LOSS   nodes=122905  cpu=0.2s
+6x4 after [34]: Black to move -> LOSS   nodes=109118  cpu=0.2s
+6x6 after [14]: Black to move -> LOSS   nodes=23827090  cpu=3.5s
+6x6 after [22]: Black to move -> LOSS   nodes=18610214  cpu=2.7s
+6x6 after [34]: Black to move -> LOSS   nodes=9865118  cpu=1.6s
+6x8 after [34]: Black to move -> LOSS   nodes=690831981  cpu=97.3s
+6x8 after [22]: Black to move -> LOSS   nodes=1918132956  cpu=272.7s
+6x8 after [14]: Black to move -> LOSS   nodes=3744382824  cpu=532.9s

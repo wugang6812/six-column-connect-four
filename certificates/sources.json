@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "h6": {
+      "members": 97,
+      "name": "c4w6-h6-source.zip",
+      "sha256": "9f5cbfb8690669f908826ef15e270de42c949728b01b1c5ab38149d67534dde2",
+      "size": 1124471
+    },
+    "pureair": {
+      "members": 8586,
+      "name": "c4w6-pureair-source.zip",
+      "sha256": "3919c6f2d89572ace41bdb2dc6081d3fe9dab0748140aa1cb536b5c13cb26abf",
+      "size": 14248864
+    },
+    "swtables": {
+      "members": 1059,
+      "name": "c4w6-swtables-source.zip",
+      "sha256": "dcd0f459c3d7a56d58e906aa61264a018cc492ad6d260e065b5f7b6bbfb25b88",
+      "size": 8984086
+    },
+    "witness14-22": {
+      "members": 71,
+      "name": "c4w6-witness14-22-source.zip",
+      "sha256": "f9a5fdd82987553c8b367382d9d48b573545d4a1be3c47a406967ace2056209e",
+      "size": 193126
+    },
+    "witness34-w10": {
+      "members": 300,
+      "name": "c4w6-witness34-w10-source.zip",
+      "sha256": "f40baea7da97cddbaed07bb494b18d80da6cb0d38e51ad6ee35bd7664fc7e5b8",
+      "size": 358850
+    },
+    "witness34-w12": {
+      "members": 3329,
+      "name": "c4w6-witness34-w12-source.zip",
+      "sha256": "512a855db7f99600eb4cd38b8afbb671e9bfe21fce1a5234cd262f6752c923c9",
+      "size": 10946116
+    },
+    "witness34-w14": {
+      "members": 661,
+      "name": "c4w6-witness34-w14-source.zip",
+      "sha256": "dcb4f103446e988b345cef16435d127d95b609fe0057662d115da539018da045",
+      "size": 1298876
+    }
+  },
+  "release": "v0.1.0"
+}

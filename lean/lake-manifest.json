@@ -1,0 +1,6 @@
+{"version": "1.2.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "c4w6_pairleaf_180",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

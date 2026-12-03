@@ -1,0 +1,12 @@
+B 8 B . W BW . .
+B 8 B . W BWW B .
+B 8 B . WW BWB . .
+W 8 B . W BWB . .
+W 8 B . W BW . B
+B 8 BW B WW BWB . .
+B 8 BW . WWB BWB . .
+B 8 BW . WW BWBB . .
+B 8 B . WW BWB BW .
+W 8 B . WBWB BW . .
+W 8 BB . WW BWB . .
+W 8 B . WW BWB . B

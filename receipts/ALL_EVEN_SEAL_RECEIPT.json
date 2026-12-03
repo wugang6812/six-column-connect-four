@@ -1,0 +1,37 @@
+{
+  "release_tag": "v0.1.0",
+  "upstream_seal_version": "v4.1 Review-Hardened (2026-12-02)",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "toolchain_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+  "external_packages": [],
+  "total_project_modules": 14209,
+  "git_tracked_modules": 106,
+  "release_archive_modules": 14103,
+  "cold_core_modules": 88,
+  "endpoints": [
+    "PairLeaf180.AllEven.Generated.Witness14.win",
+    "PairLeaf180.AllEven.Generated.Witness22.win",
+    "PairLeaf180.AllEven.Generated.Witness34.win",
+    "PairLeaf180.AllEven.c4w6_all_even_hge4",
+    "PairLeaf180.AllEven.c4w6_all_even_characterization"
+  ],
+  "infinite_strip_endpoints": [
+    "C4W6Inf.six_columns_inf_draw",
+    "C4W6Inf.six_columns_inf_neither_wins",
+    "C4W6Inf.winForInf_empty_embeds"
+  ],
+  "sealed_object_sha256": {
+    "C4W6AllEvenWin.lean": "aec63b5a44adfecd2101b413690876c711a6ba309236a68fe6fdc132e7ffb299",
+    "Witness34Conditional.Main.olean": "1d88341e0d25f905d1c550c93931df223b9adf55c6424b4decb7c2164a48274e",
+    "Root168Sealed.Main.olean": "3947c78cbefd7c1f2aeec5419189eb5e70016f5104542d1ebe9b2e4c7e3a23a2",
+    "Pivot12Sealed.Main.olean": "b8056a1222cc3345bdc14c09db6810bdf8a1a7e3a6ebc22ae3fb2607b01d1c51",
+    "Generated.Witness34.Main.olean": "e168a86c11463391588c2607b6d22929d7ce2040b01d4c809f868eb439fd10aa",
+    "C4W6AllEvenWin.olean": "a14028e094f7477b570572e7f7b0ab743e05cea360e77aca1a3d1c12fe660e39"
+  },
+  "hardening_checks": {
+    "full_repo_token_scan_files": 31932,
+    "forbidden_hits": 0,
+    "h6_cold_rebuild_modules": "105/105 (64/64 K shards) + ReviewAudit PASS",
+    "leanchecker_core_modules": "58/58 PASS"
+  }
+}

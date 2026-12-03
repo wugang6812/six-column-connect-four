@@ -1,0 +1,84 @@
+name: Verify the proof and manuscript
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-and-sources:
+    name: Lean core proof and source inventory audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Linux Lean distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tarball=lean-4.34.0-rc2-linux.tar.zst
+          curl --fail --location --retry 3 -o "$tarball" "https://github.com/leanprover/lean4/releases/download/v4.34.0-rc2/$tarball"
+          echo "3d011041203acacf300d343a39673f7d233743397993797c941346ae9e5df1a8  $tarball" | sha256sum --check
+          tar --zstd -xf "$tarball"
+          echo "$RUNNER_TEMP/lean-4.34.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Cold-compile all 88 core Lean modules and verify core/infinite axioms
+        run: python3 scripts/verify.py core --jobs 2
+      - name: Verify all 14,209 source hashes, DAG, and token scan against the tagged Release
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REL=$(python3 -c "import json; print(json.load(open('certificates/sources.json'))['release'])")
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+            python3 scripts/verify.py sources
+          elif curl --silent --fail -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${REL}" > /dev/null; then
+            python3 scripts/verify.py sources
+          else
+            echo "Release ${REL} is not published yet; skipping remote source-archive download on this pre-release push."
+          fi
+      - name: Preserve this run's core acceptance result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-audit
+          path: .replay/core-*/acceptance.json
+          include-hidden-files: true
+          if-no-files-found: error
+
+  paper-and-tools:
+    name: Manuscript typesetting and solver tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install toolchain dependencies for C++ tools and XeLaTeX manuscript
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -y --no-install-recommends install zlib1g-dev texlive-latex-extra texlive-xetex texlive-lang-chinese texlive-fonts-recommended fonts-linuxlibertine fonts-noto-cjk
+      - name: Compile solver and exporter tools and check small boards independently
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc -O2 tools/independent_solver/c4wdl.c -o "$RUNNER_TEMP/c4wdl"
+          gcc -O2 tools/independent_solver/c4wdl2.c -o "$RUNNER_TEMP/c4wdl2"
+          "$RUNNER_TEMP/c4wdl" 2 | tee /dev/stderr | grep -q "DRAW"
+          "$RUNNER_TEMP/c4wdl" 3 | tee /dev/stderr | grep -q "DRAW"
+          "$RUNNER_TEMP/c4wdl" 4 | tee /dev/stderr | grep -q "LOSS (second player White wins)"
+          for root in 14 22 34; do
+            "$RUNNER_TEMP/c4wdl2" 4 "$root" | tee /dev/stderr | grep -Fq -- "-> LOSS"
+          done
+          g++ -std=c++17 -O2 -fopenmp tools/a4air_colclosure_v19_fullcone.cpp -lz -o "$RUNNER_TEMP/a4air_colclosure"
+          g++ -std=c++17 -O2 -fopenmp tools/hybrid_v19_export_unfolded.cpp -lz -o "$RUNNER_TEMP/hybrid_export"
+      - name: Typeset the manuscript
+        run: python3 scripts/build_paper.py --out _build/paper

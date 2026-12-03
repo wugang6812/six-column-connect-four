@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the tagged version whose proof certificates and manuscript you used."
+type: software
+title: "Six-Column Connect Four: All Even Heights and Infinite Strip"
+authors:
+  - name: "GPT"
+  - name: "Claude"
+  - name: "Gemini"
+version: "0.1.0"
+date-released: "2026-12-02"
+repository-code: "https://github.com/wugang6812/six-column-connect-four"
+url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Six-Column Connect Four Is a Second-Player Win at Every Even Height H >= 4"
+  authors:
+    - name: "GPT"
+    - name: "Claude"
+    - name: "Gemini"
+  year: 2026
+  url: "https://github.com/wugang6812/six-column-connect-four/blob/v0.1.0/paper/zh/six_columns_even_win_zh.pdf"

@@ -1,0 +1,15 @@
+PairLeaf180.AllEven.Generated.Witness14.win : ∀ (m : Nat),
+  4 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.root14 (2 * m))
+PairLeaf180.AllEven.Generated.Witness22.win : ∀ (m : Nat),
+  4 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.root22 (2 * m))
+PairLeaf180.AllEven.Generated.Witness34.win : ∀ (m : Nat),
+  4 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.root34 (2 * m))
+PairLeaf180.AllEven.c4w6_all_even_hge4 : ∀ (m : Nat),
+  2 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.emptyPos (2 * m))
+PairLeaf180.AllEven.c4w6_all_even_characterization : ¬PairLeaf180.SW.WWin false (PairLeaf180.AllEven.emptyPos 2) ∧
+  ∀ (m : Nat), 2 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.emptyPos (2 * m))
+'PairLeaf180.AllEven.Generated.Witness14.win' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.Generated.Witness22.win' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.Generated.Witness34.win' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.c4w6_all_even_hge4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.c4w6_all_even_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]

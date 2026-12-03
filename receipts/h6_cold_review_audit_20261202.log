@@ -1,0 +1,15 @@
+# Cold-Rebuild Verification of Generated.W6x4Z (7/7) + Generated.W6x6Z (98/98, incl. ALL 64/64 K* shards) + ReviewAudit.lean
+# Source Archive: Drive Layer0_冻结内核与理论基础/generated_archives/Generated_W6x4Z_W6x6Z_105files.tar.gz
+# Cold-built modules verified in isolated lib/: 106/106 (zero prebuilt Generated/W6x4Z or Generated/W6x6Z .oleans)
+# Standalone leanchecker.exe ReviewAudit: PASS (rc=0)
+
+c4w6_empty_6x2_not_wwin : ¬WWin false (emptyPos 2)
+GenH4.h4_empty_win : WWin false (emptyPos 4)
+GenH6.h6_empty_win : WWin false (emptyPos 6)
+@opening_all_even_of_roots : ∀ {h : Nat},
+  8 ≤ h → h % 2 = 0 → WWin false (root14 h) ∧ WWin false (root22 h) ∧ WWin false (root34 h) → WWin false (emptyPos h)
+'PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin' depends on axioms: [propext, Quot.sound]
+'PairLeaf180.AllEven.GenH4.h4_empty_win' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.GenH6.h6_empty_win' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PairLeaf180.AllEven.opening_all_even_of_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReviewAudit.review_conditional' depends on axioms: [propext, Classical.choice, Quot.sound]

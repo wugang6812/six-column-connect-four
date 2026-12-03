@@ -1,0 +1,47 @@
+{
+  "sealed_at": "2026-12-02 15:50:06",
+  "status": "100% SEALED IN LEAN 4 KERNEL (0 OPEN)",
+  "theorem": "PairLeaf180.AllEven.Generated.Witness34.win : ∀ (m : Nat), 4 ≤ m → PairLeaf180.SW.WWin false (PairLeaf180.AllEven.root34 (2 * m))",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "components": {
+    "Opening (W10)": {
+      "module": "Witness34Conditional.Main",
+      "olean_sha256": "1d88341e0d25f905d1c550c93931df223b9adf55c6424b4decb7c2164a48274e",
+      "states": 21919,
+      "shards": "229/229",
+      "external_bindings": "32 Witness22 + 8,586 PureAir + Root14 + c4 Piece A/B + Parent10.ofChildren"
+    },
+    "Part 1 / root168 (W1 + W12)": {
+      "module": "Root168Sealed.Main",
+      "declaration": "Root168Sealed.root168_win",
+      "olean_sha256": "3947c78cbefd7c1f2aeec5419189eb5e70016f5104542d1ebe9b2e4c7e3a23a2",
+      "planned_modules": "1482/1482",
+      "row_shards": "1239/1239",
+      "key_proofs": [
+        "M24ViaM23",
+        "UpperViaCommon",
+        "StandardAll BO0 (123/123)",
+        "BPR (184/184)",
+        "Common (257/257)",
+        "M4 (440/440)"
+      ]
+    },
+    "Part 2 / pivot12 (W11 + W13 + W14 + Colab 1/2/3)": {
+      "module": "Pivot12Sealed.Main",
+      "declaration": "Pivot12Sealed.pivot12_win",
+      "olean_sha256": "b8056a1222cc3345bdc14c09db6810bdf8a1a7e3a6ebc22ae3fb2607b01d1c51",
+      "ceiling_compression": "H12B5C1 124,844->20,801 rows (82 shards); PvB4C3 24,234->4,159 rows (17 shards) via W14Caps col-0 cap-2 theorem",
+      "xtable": "pivot12_CLOSED.xt 58,956 rows (14,938 LEAF + 6,794 NODE + 37,209 WHITE + 15 EXT)",
+      "support_packages": "8/8 AIR + 3/3 GRID + 2/2 CEILING = 13/13 unique certs (15/15 EXT bindings)"
+    },
+    "Assembled Root34": {
+      "module": "Generated.Witness34.Main",
+      "declaration": "PairLeaf180.AllEven.Generated.Witness34.win",
+      "olean_sha256": "e168a86c11463391588c2607b6d22929d7ce2040b01d4c809f868eb439fd10aa"
+    }
+  }
+}
