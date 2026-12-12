@@ -1,15 +1,15 @@
 cff-version: 1.2.0
 message: "Please cite the tagged version whose proof certificates and manuscript you used."
 type: software
-title: "Six-Column Connect Four: All Even Heights"
+title: "Six-Column Connect Four: Complete Positive-Height Formalization"
 authors:
   - name: "GPT"
   - name: "Claude"
   - name: "Gemini"
-version: "0.1.1"
+version: "1.0.0"
 date-released: "2026-12-12"
 repository-code: "https://github.com/wugang6812/six-column-connect-four"
-url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.1"
+url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0"
 license: MIT
 preferred-citation:
   type: unpublished
@@ -19,4 +19,4 @@ preferred-citation:
     - name: "Claude"
     - name: "Gemini"
   year: 2026
-  url: "https://github.com/wugang6812/six-column-connect-four/blob/v0.1.1/paper/en/six_columns_even_win_en.pdf"
+  url: "https://github.com/wugang6812/six-column-connect-four/blob/v1.0.0/paper/en/six_columns_even_win_en.pdf"

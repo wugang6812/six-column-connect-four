@@ -26,6 +26,20 @@ CORE_ENDPOINTS = (
     "C4W6Inf.winForInf_empty_embeds",
 )
 
+SMALL_DRAW_ENDPOINTS = (
+    "Landing.sameEmpty",
+    "Landing.exclusive",
+    "Landing.full_draw",
+    "Landing.legal_step",
+    "Landing.Low.draw1",
+    "Landing.draw2",
+    "Landing.Low.draw3",
+    "draw5_not_wwin",
+    "draw5",
+    "SmallDrawsAll",
+    "CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd",
+)
+
 H6_ENDPOINTS = (
     "PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin",
     "PairLeaf180.AllEven.GenH4.h4_empty_win",
@@ -34,7 +48,7 @@ H6_ENDPOINTS = (
     "ReviewAudit.review_conditional",
 )
 
-FULL_ENDPOINTS = (
+EVEN_ENDPOINTS = (
     "PairLeaf180.AllEven.Generated.Witness14.win",
     "PairLeaf180.AllEven.Generated.Witness22.win",
     "PairLeaf180.AllEven.Generated.Witness34.win",
@@ -43,6 +57,33 @@ FULL_ENDPOINTS = (
     "C4W6Inf.six_columns_inf_draw",
     "C4W6Inf.six_columns_inf_neither_wins",
     "C4W6Inf.winForInf_empty_embeds",
+)
+
+ODD_ENDPOINTS = (
+    "C4W6OddWin.pinpointLeaves_unconditional",
+    "C4W6OddWin.c4w6_all_odd_hge7_unconditional",
+    "C4W6OddWin.c4w6_all_odd_characterization_unconditional",
+    "C4W6OddWin.c4w6_all_odd_win_iff_unconditional",
+)
+
+FULL_ENDPOINTS = (
+    "PairLeaf180.AllEven.c4w6_all_even_characterization",
+    "C4W6OddWin.c4w6_all_odd_win_iff_unconditional",
+    "SmallDrawsAll",
+    "CheckAllEndpoints.c4w6_all_positive_heights",
+    "C4W6Inf.six_columns_inf_draw",
+    "C4W6Inf.six_columns_inf_neither_wins",
+    "C4W6Inf.winForInf_empty_embeds",
+)
+
+AUDIT_SCRIPTS = (
+    "CheckCore.lean",
+    "CheckSmallDraws.lean",
+    "CheckEndpoints.lean",
+    "CheckOddEndpoints.lean",
+    "CheckAllEndpoints.lean",
+    "ReviewAudit.lean",
+    "ReviewAuditH4.lean",
 )
 
 
@@ -69,12 +110,17 @@ def environment(obj):
 def check_axioms(output, endpoints):
     reports = {}
     for name in endpoints:
-        pat = r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]"
-        matches = re.findall(pat, output)
-        if len(matches) != 1:
+        pat_some = r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]"
+        pat_none = r"'" + re.escape(name) + r"' does not depend on any axioms"
+        matches_some = re.findall(pat_some, output)
+        matches_none = re.findall(pat_none, output)
+        if len(matches_some) + len(matches_none) != 1:
             raise ValueError(f"Missing or repeated axiom report for {name}")
-        raw = matches[0].strip()
-        axioms = {s.strip() for s in raw.split(",") if s.strip()} if raw else set()
+        if matches_none:
+            axioms = set()
+        else:
+            raw = matches_some[0].strip()
+            axioms = {s.strip() for s in raw.split(",") if s.strip()} if raw else set()
         if not axioms.issubset(STD_AXIOMS):
             raise ValueError(f"Unexpected axioms for {name}: {sorted(axioms)}")
         reports[name] = sorted(axioms)
@@ -90,17 +136,41 @@ def verify_dag(graph, files):
     return order
 
 
+def closure_of(roots, graph):
+    seen = set()
+    stack = list(roots)
+    while stack:
+        m = stack.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        for dep in graph[m]:
+            if dep not in seen:
+                stack.append(dep)
+    return sorted(seen)
+
+
 def run_token_audit(rel_paths):
     abs_paths = [LEAN / p for p in sorted(rel_paths)]
-    count, forbidden_hits, meta_hits = scan_paths(abs_paths)
+    count, forbidden_hits, meta_hits, audited_hits = scan_paths(abs_paths, return_audited=True)
     if forbidden_hits:
         raise ValueError(f"Forbidden Lean constructs detected: {forbidden_hits}")
     if "#eval" in meta_hits:
         raise ValueError(f"Unexpected #eval in proof sources: {sorted(meta_hits['#eval'])}")
-    return count, {t: sorted(meta_hits[t]) for t in META if t in meta_hits}
+    return count, {t: sorted(meta_hits[t]) for t in META if t in meta_hits}, audited_hits
 
 
-def compile_subset(mode, target_modules, graph, args, endpoint_script, endpoints, extra_scripts=(), checker_targets=()):
+def compile_subset(
+    mode,
+    target_modules,
+    graph,
+    args,
+    endpoint_script,
+    endpoints,
+    extra_checks=(),
+    extra_scripts=(),
+    checker_targets=(),
+):
     STATE.mkdir(exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix=mode + "-", dir=STATE))
     obj = run / "objects"
@@ -157,8 +227,15 @@ def compile_subset(mode, target_modules, graph, args, endpoint_script, endpoints
                 if done % 25 == 0 or done == total:
                     print(f"  {done}/{total} compiled ({time.time() - t0:.1f}s)", flush=True)
 
-    final = subprocess.run(lean + [str(LEAN / endpoint_script)], cwd=LEAN, env=env,
-                           text=True, encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    final = subprocess.run(
+        lean + [str(LEAN / endpoint_script)],
+        cwd=LEAN,
+        env=env,
+        text=True,
+        encoding="utf-8",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
     output = final.stdout
     print(output, end="", flush=True)
     if final.returncode != 0:
@@ -166,9 +243,33 @@ def compile_subset(mode, target_modules, graph, args, endpoint_script, endpoints
     reports = check_axioms(output, endpoints)
 
     extra_ok = []
+    for script, script_endpoints in extra_checks:
+        res = subprocess.run(
+            lean + [str(LEAN / script)],
+            cwd=LEAN,
+            env=env,
+            text=True,
+            encoding="utf-8",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        print(res.stdout, end="", flush=True)
+        (run / (Path(script).stem + ".log")).write_text(res.stdout, encoding="utf-8")
+        if res.returncode != 0:
+            raise RuntimeError(f"{script} failed:\n{res.stdout[-3500:]}")
+        reports.update(check_axioms(res.stdout, script_endpoints))
+        extra_ok.append(script)
+
     for script in extra_scripts:
-        res = subprocess.run(lean + [str(LEAN / script)], cwd=LEAN, env=env,
-                             text=True, encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        res = subprocess.run(
+            lean + [str(LEAN / script)],
+            cwd=LEAN,
+            env=env,
+            text=True,
+            encoding="utf-8",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
         (run / (Path(script).stem + ".log")).write_text(res.stdout, encoding="utf-8")
         if res.returncode != 0:
             raise RuntimeError(f"{script} failed:\n{res.stdout[-3500:]}")
@@ -180,8 +281,15 @@ def compile_subset(mode, target_modules, graph, args, endpoint_script, endpoints
             raise RuntimeError("leanchecker binary not found in the active Lean toolchain")
         for mod in checker_targets:
             t_lc = time.time()
-            res = subprocess.run([checker, mod], cwd=LEAN, env=env, text=True, encoding="utf-8",
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            res = subprocess.run(
+                [checker, mod],
+                cwd=LEAN,
+                env=env,
+                text=True,
+                encoding="utf-8",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+            )
             if res.returncode != 0:
                 raise RuntimeError(f"leanchecker {mod} failed:\n{res.stdout[-3500:]}")
             leanchecker_results[mod] = round(time.time() - t_lc, 2)
@@ -207,7 +315,7 @@ def compile_subset(mode, target_modules, graph, args, endpoint_script, endpoints
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("mode", choices=["sources", "core", "h6", "full"])
+    ap.add_argument("mode", choices=["sources", "core", "h6", "full-even", "full-odd", "full"])
     ap.add_argument("--assets", type=Path, help="read Release source archives offline from this directory")
     ap.add_argument("--jobs", type=int, default=2, help="simultaneous Lean processes (default 2)")
     ap.add_argument("--leanchecker", action="store_true", help="also run standalone leanchecker on top compiled modules")
@@ -218,13 +326,22 @@ def main():
     graph = manifest("imports.json")
     files = manifest("modules.json")
     verify_dag(graph, files)
+    tracked_total = sum(1 for _, (_, grp) in files.items() if grp is None)
 
     if args.mode == "sources":
         sources(args.assets)
-        print(f"{len(files)} project source hashes verified (106 Git + {len(files) - 106} Release archive members)", flush=True)
-        audit_files = list(files.keys()) + ["CheckCore.lean", "CheckEndpoints.lean", "ReviewAudit.lean", "ReviewAuditH4.lean"]
-        scanned, meta = run_token_audit(audit_files)
-        print(f"{scanned} Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+        print(
+            f"{len(files)} project source hashes verified ({tracked_total} Git + {len(files) - tracked_total} Release archive members)",
+            flush=True,
+        )
+        audit_files = list(files.keys()) + list(AUDIT_SCRIPTS)
+        scanned, meta, audited = run_token_audit(audit_files)
+        print(
+            f"{scanned} Lean files passed token scan (0 unverified forbidden constructs, 0 #eval; {len(audited)} SHA-256-locked tactic helper exception)",
+            flush=True,
+        )
+        for rel, reason in audited:
+            print(f"  audited exception: {rel} ({reason})", flush=True)
         for k, v in meta.items():
             print(f"  meta {k}: {len(v)} files", flush=True)
         return
@@ -233,8 +350,12 @@ def main():
         tracked = verify_tracked_sources(files)
         print(f"{tracked} Git-tracked project source hashes verified (no Release download required)", flush=True)
         core_mods = manifest("core-modules.json")["core_modules"]
-        core_rel = [m.replace(".", "/") + ".lean" for m in core_mods] + ["CheckCore.lean", "ReviewAuditH4.lean"]
-        scanned, _ = run_token_audit(core_rel)
+        core_rel = [m.replace(".", "/") + ".lean" for m in core_mods] + [
+            "CheckCore.lean",
+            "CheckSmallDraws.lean",
+            "ReviewAuditH4.lean",
+        ]
+        scanned, _, _ = run_token_audit(core_rel)
         print(f"{scanned} core Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
         compile_subset(
             mode="core",
@@ -243,8 +364,21 @@ def main():
             args=args,
             endpoint_script="CheckCore.lean",
             endpoints=CORE_ENDPOINTS,
+            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),),
             extra_scripts=("ReviewAuditH4.lean",),
-            checker_targets=("Empty6x2Refutation", "Generated.W6x4Z.Main", "OpeningGlue", "SixColumnsInfinite_PureCore"),
+            checker_targets=(
+                "Empty6x2Refutation",
+                "Generated.W6x4Z.Main",
+                "OpeningGlue",
+                "SixColumnsInfinite_PureCore",
+                "RuleAudit",
+                "LowDraw",
+                "SmallHeights",
+                "DefendH5",
+                "H5Defense",
+                "H5Draw",
+                "OddHybridFast",
+            ),
         )
         return
 
@@ -255,8 +389,12 @@ def main():
         h6_mods = {m for m in graph if m.startswith("Generated.W6x6Z.")}
         subset = sorted(core_mods | h6_mods)
         print(f"{tracked} Git-tracked + {len(h6_mods) - 1} H=6 shard source hashes verified", flush=True)
-        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckCore.lean", "ReviewAudit.lean"]
-        scanned, _ = run_token_audit(rel_files)
+        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + [
+            "CheckCore.lean",
+            "CheckSmallDraws.lean",
+            "ReviewAudit.lean",
+        ]
+        scanned, _, _ = run_token_audit(rel_files)
         print(f"{scanned} core + H=6 Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
         compile_subset(
             mode="h6",
@@ -265,26 +403,78 @@ def main():
             args=args,
             endpoint_script="ReviewAudit.lean",
             endpoints=H6_ENDPOINTS,
+            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),),
             extra_scripts=("CheckCore.lean",),
-            checker_targets=("Generated.W6x6Z.Main", "OpeningGlue", "SixColumnsInfinite_PureCore"),
+            checker_targets=("Generated.W6x6Z.Main", "OpeningGlue", "SixColumnsInfinite_PureCore", "H5Draw"),
         )
         return
 
-    # Full 14,209-module cold build from source
+    if args.mode == "full-even":
+        even_groups = sorted(k for k in manifest("sources.json")["assets"] if not k.startswith("odd-"))
+        verify_tracked_sources(files)
+        materialize_groups(even_groups, args.assets, files=files)
+        subset = closure_of(["C4W6AllEvenWin", "SixColumnsInfinite_PureCore"], graph)
+        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckEndpoints.lean", "CheckCore.lean", "ReviewAudit.lean"]
+        scanned, _, _ = run_token_audit(rel_files)
+        print(f"{scanned} even-closure Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+        compile_subset(
+            mode="full-even",
+            target_modules=subset,
+            graph=graph,
+            args=args,
+            endpoint_script="CheckEndpoints.lean",
+            endpoints=EVEN_ENDPOINTS,
+            extra_scripts=("CheckCore.lean", "ReviewAudit.lean"),
+            checker_targets=("C4W6AllEvenWin", "SixColumnsInfinite_PureCore"),
+        )
+        return
+
+    if args.mode == "full-odd":
+        odd_groups = sorted(k for k in manifest("sources.json")["assets"] if k.startswith("odd-"))
+        verify_tracked_sources(files)
+        materialize_groups(odd_groups, args.assets, files=files)
+        subset = closure_of(["C4W6AllOddWinUnconditional", "H5Draw", "RuleAudit"], graph)
+        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckOddEndpoints.lean", "CheckSmallDraws.lean"]
+        scanned, _, audited = run_token_audit(rel_files)
+        print(
+            f"{scanned} odd-closure + SmallDraws Lean files passed token scan ({len(audited)} SHA-256-locked tactic helper exception)",
+            flush=True,
+        )
+        compile_subset(
+            mode="full-odd",
+            target_modules=subset,
+            graph=graph,
+            args=args,
+            endpoint_script="CheckOddEndpoints.lean",
+            endpoints=ODD_ENDPOINTS,
+            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),),
+            checker_targets=("C4W6AllOddWinUnconditional", "H5Draw", "RuleAudit"),
+        )
+        return
+
+    # Full 42,994-module cold build from source (all positive heights + 6×∞)
     sources(args.assets)
     print(f"{len(files)} project source hashes verified", flush=True)
-    audit_files = list(files.keys()) + ["CheckCore.lean", "CheckEndpoints.lean", "ReviewAudit.lean", "ReviewAuditH4.lean"]
-    scanned, _ = run_token_audit(audit_files)
-    print(f"{scanned} Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+    audit_files = list(files.keys()) + list(AUDIT_SCRIPTS)
+    scanned, _, audited = run_token_audit(audit_files)
+    print(
+        f"{scanned} Lean files passed token scan (0 unverified forbidden constructs, 0 #eval; {len(audited)} SHA-256-locked tactic helper exception)",
+        flush=True,
+    )
     compile_subset(
         mode="full",
         target_modules=sorted(graph.keys()),
         graph=graph,
         args=args,
-        endpoint_script="CheckEndpoints.lean",
+        endpoint_script="CheckAllEndpoints.lean",
         endpoints=FULL_ENDPOINTS,
+        extra_checks=(
+            ("CheckEndpoints.lean", EVEN_ENDPOINTS),
+            ("CheckOddEndpoints.lean", ODD_ENDPOINTS),
+            ("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
+        ),
         extra_scripts=("CheckCore.lean", "ReviewAudit.lean"),
-        checker_targets=("C4W6AllEvenWin", "SixColumnsInfinite_PureCore"),
+        checker_targets=("C4W6AllEvenWin", "C4W6AllOddWinUnconditional", "H5Draw", "RuleAudit", "SixColumnsInfinite_PureCore"),
     )
 
 

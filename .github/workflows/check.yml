@@ -29,9 +29,9 @@ jobs:
           echo "3d011041203acacf300d343a39673f7d233743397993797c941346ae9e5df1a8  $tarball" | sha256sum --check
           tar --zstd -xf "$tarball"
           echo "$RUNNER_TEMP/lean-4.34.0-rc2-linux/bin" >> "$GITHUB_PATH"
-      - name: Cold-compile all 88 core Lean modules and verify core/infinite axioms
-        run: python3 scripts/verify.py core --jobs 2
-      - name: Verify all 14,209 source hashes, DAG, and token scan against the tagged Release
+      - name: Cold-compile all 149 core Lean modules (H=1..5, odd/even theory, 6xinf) and run leanchecker
+        run: python3 scripts/verify.py core --jobs 2 --leanchecker
+      - name: Verify all 42,994 source hashes, DAG, and token scan against the tagged Release
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}

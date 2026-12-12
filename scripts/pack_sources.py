@@ -1,4 +1,4 @@
-"""Recreate the seven source assets of the tagged release from a materialized checkout."""
+"""Recreate all source archives of the tagged release from a materialized checkout."""
 import argparse
 import tempfile
 import zipfile

@@ -1,68 +1,94 @@
-# Six-Column Connect Four: All Even Heights
+# Six-Column Connect Four: Complete Positive-Height Classification
 
-On a gravity Connect Four board with **six columns and any even finite height $H = 2m \ge 4$**, the **second player (White)** has a forced winning strategy. At height $H = 2$, White cannot force a win (the game is a draw).
+On a gravity Connect Four board with **six columns and any positive finite height $H \ge 1$**, optimal play is now **100% unconditionally classified in the Lean 4 kernel** (`v4.34.0-rc2`, zero external packages, zero Mathlib, strictly standard axioms `[propext, Classical.choice, Quot.sound]`):
 
-> **Repository scope (`v0.1.1`)**: This repository collects formal Lean 4 results for six-column Connect Four across board heights. Release `v0.1.1` patches a missing `import PackedBindings` line in `W5Generated/CommonW8/Main.lean` inside `c4w6-witness34-w12-source.zip` (keeping the other 6 source archives byte-identical to `v0.1.0`) and distributes both the English (25 pp.) and Chinese (20 pp.) even-height manuscripts as release assets, sealing the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$). Odd finite heights ($H = 7, 9, 11, \dots$) and low-height draws (`H ∈ {1, 2, 3, 5}`) will follow in `v1.0.0`.
+| Board height $H$ | Optimal outcome | Unconditional Lean 4 theorem |
+| --- | --- | --- |
+| $H \in \{1, 2, 3, 5\}$ | **Strict draw** ($\neg\mathrm{BWin} \wedge \neg\mathrm{WWin}$) | `SmallDrawsAll` (`H5Draw.lean`) |
+| Even $H = 2m \ge 4$ | **Second player (White) wins** | `PairLeaf180.AllEven.c4w6_all_even_characterization` (`C4W6AllEvenWin.lean`) |
+| Odd $H = 2m + 1 \ge 7$ | **First player (Black) wins** | `C4W6OddWin.c4w6_all_odd_win_iff_unconditional` (`C4W6AllOddWinUnconditional.lean`) |
+| $6 \times \infty$ (no ceiling) | **Draw** (literature result, included for completeness) | `C4W6Inf.six_columns_inf_draw` (`SixColumnsInfinite_PureCore.lean`) |
 
-[English paper (PDF)](paper/en/six_columns_even_win_en.pdf) · [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.1 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.1) · [Reproduction guide](docs/reproduction.md)
+> **Repository scope (`v1.0.0`)**: Release `v1.0.0` completes the six-column formalization by integrating the **28,768-module unconditional all-odd-heights proof** (sharing 8 byte-identical Layer 0 modules with the even proof) and the **25-module `SmallDrawsAll` + `RuleAudit` bidirectional low-height proofs** (`H ∈ {1, 2, 3, 5}`) alongside the patched `v0.1.1` **14,209-module all-even proof** — **42,994 unique Lean modules in total** across one unified acyclic import graph. The English (25 pp.) and Chinese (20 pp.) even-height manuscripts remain included under `paper/` and as release assets; the odd-height / full-classification manuscript will be added in a subsequent paper update.
 
-## Main theorem
+[English even-height paper (PDF)](paper/en/six_columns_even_win_en.pdf) · [中文偶高论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 1.0.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0) · [Reproduction guide](docs/reproduction.md)
+
+## Main theorems
+
+All finite-height theorems use the same physical six-column board (`PairLeaf180.SW.Pos`, `false` = Black moves first, `true` = White moves second, full board without four-in-a-row is a draw; verified in [`lean/RuleAudit.lean`](lean/RuleAudit.lean)):
 
 ```lean
+-- 1. All low-height draws (H ∈ {1, 2, 3, 5}, cold-compiled in CI):
+theorem SmallDrawsAll :
+    ((¬ BWin false (emptyPos 1)) ∧ (¬ WWin false (emptyPos 1))) ∧
+    ((¬ BWin false (emptyPos 2)) ∧ (¬ WWin false (emptyPos 2))) ∧
+    ((¬ BWin false (emptyPos 3)) ∧ (¬ WWin false (emptyPos 3))) ∧
+    ((¬ BWin false (emptyPos 5)) ∧ (¬ WWin false (emptyPos 5)))
+
+-- 2. All even heights (H = 2m):
 theorem c4w6_all_even_characterization :
     (¬ SW.WWin false (emptyPos 2)) ∧
     (∀ m : Nat, 2 ≤ m → SW.WWin false (emptyPos (2 * m)))
+
+-- 3. All odd heights (H = 2m + 1, 100% unconditional):
+theorem c4w6_all_odd_win_iff_unconditional :
+    ∀ m : Nat, BWin false (emptyPos (2 * m + 1)) ↔ 3 ≤ m
 ```
 
-- **$H = 2$ refutation**: `Empty6x2Refutation.lean` proves `¬ WWin false (emptyPos 2)` using a defensive pairing strategy for Black.
-- **Base cases $H = 4, 6$**: `Generated.W6x4Z.Main` and `Generated.W6x6Z.Main` prove `WWin false (emptyPos 4)` and `WWin false (emptyPos 6)` via kernel-checked finite game trees.
-- **All even heights $H = 2m \ge 8$**: `OpeningGlue.lean` uses mirror symmetry to reduce the empty board to three canonical two-ply roots (`root14`, `root22`, `root34`) and lifts `H = 8` cone membership to every `2 * m` (`m ≥ 4`). Three sealed hybrid/S-W/PureAir/MidCut/Ceiling certificate witnesses (`Generated.Witness14.win`, `Generated.Witness22.win`, `Generated.Witness34.win`) close all three roots unconditionally in the Lean 4 kernel.
-- **Zero external dependencies**: `lean/lake-manifest.json` has `"packages": []` (pure Lean 4 `v4.34.0-rc2`, no Mathlib). All five finite-height endpoints depend solely on `[propext, Classical.choice, Quot.sound]`.
+- **Low heights $H \in \{1, 2, 3, 5\}$ (draws)**: [`LowDraw.lean`](lean/LowDraw.lean), [`SmallHeights.lean`](lean/SmallHeights.lean), [`DefendH5.lean`](lean/DefendH5.lean), and the 22-module pruned DAG defense [`H5Draw.lean`](lean/H5Draw.lean) establish both `¬ BWin` and `¬ WWin` on the exact same empty position (`Landing.sameEmpty`). Together with `Landing.exclusive`, `CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd` combines the even and odd win theorems into the complete positive-height partition (cold-compiled in CI).
+- **Even heights $H = 2m \ge 4$ (White wins)**: `Generated.W6x4Z.Main` ($H=4$), `Generated.W6x6Z.Main` ($H=6$), and `OpeningGlue.lean` plus three sealed hybrid/S–W/PureAir/MidCut/Ceiling witnesses (`Witness14`, `Witness22`, `Witness34`) close all even heights $H = 2m \ge 8$.
+- **Odd heights $H = 2m + 1 \ge 7$ (Black wins)**: `OddOpeningGlue.lean`, `OddMasterConditional.lean`, `Witness233Final.lean`, `Assembly82.lean` (82/97 Family B representatives), and `Round3` controllers (15/97 Family B representatives) discharge `PinpointLeaves` unconditionally in [`C4W6AllOddWinUnconditional.lean`](lean/C4W6AllOddWinUnconditional.lean).
+- **Zero external dependencies**: `lean/lake-manifest.json` has `"packages": []` (pure Lean 4 `v4.34.0-rc2`, no Mathlib). All finite-height endpoints depend solely on `[propext, Classical.choice, Quot.sound]`, confirmed both by `#print axioms` and by full kernel constant-graph traversal (`scripts/Inspect.lean`, `unsafeOrPartial = 0` across `910,966` reachable constants of the odd endpoints).
 
-[Top-level theorem](lean/C4W6AllEvenWin.lean) · [Opening symmetry & cone glue](lean/OpeningGlue.lean) · [Endpoint checks](lean/CheckEndpoints.lean)
+[All-even entry](lean/C4W6AllEvenWin.lean) · [All-odd unconditional entry](lean/C4W6AllOddWinUnconditional.lean) · [Low-height draws](lean/H5Draw.lean) · [Rule equivalence](lean/RuleAudit.lean) · [Unified endpoint check](lean/CheckAllEndpoints.lean)
 
-A board with a floor and no ceiling is a different game: Yamaguchi, Tanaka, and Yamaguchi (2014) already established that the ceiling-free strip of any finite width is a draw. For completeness alongside the narrower-board repositories, `lean/SixColumnsInfinite_PureCore.lean` includes a standalone, certificate-free Lean 4 proof of the six-column infinite-strip draw (`C4W6Inf.six_columns_inf_draw`, `[propext, Quot.sound]`). [2014 paper](https://doi.org/10.1007/978-3-319-09165-5_14) · [Infinite-strip file](lean/SixColumnsInfinite_PureCore.lean)
+A board with a floor and no ceiling is a different game: Yamaguchi, Tanaka, and Yamaguchi (2014) already established that the ceiling-free strip of any finite width is a draw. For completeness alongside the narrower-board repositories, [`lean/SixColumnsInfinite_PureCore.lean`](lean/SixColumnsInfinite_PureCore.lean) includes a standalone, certificate-free Lean 4 proof of the six-column infinite-strip draw (`C4W6Inf.six_columns_inf_draw`, `[propext, Quot.sound]`). [2014 paper](https://doi.org/10.1007/978-3-319-09165-5_14)
 
 ## Verify in Lean 4
 
 With Python 3.11+ and the pinned Lean toolchain (`leanprover/lean4:v4.34.0-rc2`, commit `6a10ac8c22beadecabdbb0919c2b50214762f91d`) on your path, run from the repository root:
 
 ```sh
-# 1. Cold-compile all 88 core modules (Layer 0 theory/checkers, H=2, H=4, opening glue, 6×∞)
-#    and verify core/infinite axioms — requires ZERO Release downloads and ZERO Mathlib!
-python3 scripts/verify.py core --jobs 2
+# 1. Cold-compile all 149 core modules (Layer 0 theory, H=1, 2, 3, 4, 5 complete proofs,
+#    RuleAudit, OpeningGlue, odd core theory, 6×∞) + standalone leanchecker — ZERO downloads!
+python3 scripts/verify.py core --jobs 2 --leanchecker
 
-# 2. Download the 7 Release source archives (35.4 MB total), verify all 14,209 Lean source
-#    SHA-256 digests, check DAG acyclicity, and run the full forbidden-token scan (0 hits).
+# 2. Download all 16 Release source archives (159.8 MB total), verify all 42,994 Lean source
+#    SHA-256 digests, check 42,994-node DAG acyclicity, and run the full token scan.
 python3 scripts/verify.py sources
 
-# 3. Optional: cold-compile H=6 (186 modules total) + ReviewAudit.lean (~8+ GiB RAM recommended)
+# 3. Optional: cold-compile H=6 alongside core (247 modules total; ~8+ GiB RAM recommended)
 python3 scripts/verify.py h6 --jobs 2
 
-# 4. Optional: cold-compile the entire 14,209-module proof from source (no binary cache)
-python3 scripts/verify.py full --jobs 2
+# 4. Optional: full cold builds from source (no binary cache; large RAM & CPU-hours)
+python3 scripts/verify.py full-even --jobs 2   # 14,209 modules (all even + 6×∞)
+python3 scripts/verify.py full-odd  --jobs 2   # 28,768 modules + SmallDrawsAll + RuleAudit
+python3 scripts/verify.py full      --jobs 2   # all 42,994 modules (complete positive-height proof)
 ```
 
-Unlike the five-column repository, `v0.1.1` intentionally distributes **source archives only** (35.4 MB across 7 deterministic ZIPs) rather than precompiled `.olean` caches (whose uncompressed closure is ~12.3 GiB). See [Reproduction and verification levels](docs/reproduction.md) for offline usage, `--leanchecker` replay, and exact distinctions between hash verification, `core`/`h6` cold builds, `full` cold builds, and the sealed `v4.1 Review-Hardened` receipts.
+Because the full compiled `.olean` closures exceed 92 GiB uncompressed (~12.3 GiB even + ~79.9 GiB odd), `v1.0.0` distributes **deterministic source archives only** (159.8 MB across 16 ZIPs). See [Reproduction and verification levels](docs/reproduction.md) for offline usage, `--leanchecker`, `scripts/Inspect.lean`, and exact verification scope boundaries.
 
-## Proof inventory (`v0.1.1`, 14,209 project modules)
+## Proof inventory (`v1.0.0`, 42,994 unique project modules)
 
 | Family | Location | Modules | Role |
 | --- | --- | ---: | --- |
-| Core theory, checkers, $H=2$, $H=4$, $6\times\infty$, top entries | Git (`lean/`) | 106 | Frozen Layer 0 (24), `W6x4Z` (7), hand-written W10–W14/MidCut/Packed checkers & `Main` entries (74), `SixColumnsInfinite_PureCore` (1) |
-| `c4w6-h6-source.zip` | Release `v0.1.1` | 97 | `Generated.W6x6Z` base case ($H=6$, 64 check shards + data) |
-| `c4w6-pureair-source.zip` | Release `v0.1.1` | 8,586 | Sharded PureAir (`Ceiling`, `TallCol`, `FinitePL`) certificates |
-| `c4w6-swtables-source.zip` | Release `v0.1.1` | 1,059 | Sharded S–W stretch-closed strategy tables |
-| `c4w6-witness14-22-source.zip` | Release `v0.1.1` | 71 | `Generated.Witness14` and `Generated.Witness22` shards |
-| `c4w6-witness34-w10-source.zip` | Release `v0.1.1` | 300 | Root34 opening & C4 bridge (`W10Root`, `W10C4`) |
-| `c4w6-witness34-w12-source.zip` | Release `v0.1.1` | 3,329 | Root34 Part 1 / `root168` (`W5Generated`, `W5NewSW`; `CommonW8` import patched in `v0.1.1`) |
-| `c4w6-witness34-w14-source.zip` | Release `v0.1.1` | 661 | Root34 Part 2 / `pivot12` (`W13*`, `W14*`, ceiling compression) |
+| Core theory, checkers, $H\in\{1,2,3,4,5\}$, `RuleAudit`, $6\times\infty$, top entries | Git (`lean/`) | 174 | 106 even core/entries + 43 odd core/entries + 25 `SmallDrawsAll`/`RuleAudit` modules (149 cold-compiled in CI `verify.py core`) |
+| 7 even-height source archives (`c4w6-h6` .. `c4w6-witness34-w14`) | Release `v1.0.0` | 14,103 | $H=6$ (97), `PureAir` (8,586), `SWTables` (1,059), `Witness14/22` (71), `Witness34` W10/W12/W14 (4,290); 35.4 MB total |
+| `c4w6-odd-base-source.zip` | Release `v1.0.0` | 150 | Finite odd bases (`H=7`, `222 H=9`) and `W7Core` helpers |
+| `c4w6-odd-other-roots-source.zip` | Release `v1.0.0` | 690 | Odd canonical opening roots `212`, `244`, `252`, `263`, and `233Exits` |
+| `c4w6-odd-222-source.zip` | Release `v1.0.0` | 2,028 | Odd root `222` witness shards and shared blocks |
+| `c4w6-odd-233-core-source.zip` | Release `v1.0.0` | 320 | Odd root `233` core & center framework modules |
+| `c4w6-odd-233-prefix-side-source.zip` | Release `v1.0.0` | 1,191 | Odd root `233` prefix and side-branch witnesses |
+| `c4w6-odd-pinpoint-exits-source.zip` | Release `v1.0.0` | 16,014 | Pinpoint `Exit1`, `Exit5`, and `Exit6` roof proof shards |
+| `c4w6-odd-pinpoint-familyb-source.zip` | Release `v1.0.0` | 3,494 | Family B production leaves and `Assembly82` dependencies |
+| `c4w6-odd-astra-core-source.zip` | Release `v1.0.0` | 1,921 | Family B strict-D / bounds / watched-check core proofs |
+| `c4w6-odd-astra-round3-source.zip` | Release `v1.0.0` | 2,909 | Round 3 controllers closing the final 15/97 Family B representatives |
 
-All 14,209 project modules pass comment/string-stripped token scanning with **0 forbidden constructs** (`sorry`, `admit`, `native_decide`, `unsafe`, `axiom`, `partial`, `opaque`, `skipKernelTC`, etc.) and **0 `#eval` commands**. Independent review receipts, `leanchecker` receipts, and independent C WDL solver checks ($H = 1\text{–}7$ and canonical roots at $H = 4, 6, 8$) are archived under [`receipts/`](receipts/).
+Across all `42,994` project modules and `7` audit scripts (`43,001` files total), `scripts/scan_tokens.py` confirms **0 `#eval` commands** and **0 unverified forbidden constructs**, with one explicitly SHA-256-locked tactic helper exception (`partial def lbCollect` in `Witness233Core/FamilyBD0LowBand.lean`, an elaboration-time `Lean.Expr` traversal confirmed unreachable from all theorem kernel terms by `scripts/Inspect.lean`). Sealed receipts and audits are archived under [`receipts/`](receipts/) (see [`receipts/v100_audit_summary.md`](receipts/v100_audit_summary.md)).
 
 ## Citation and related work
 
-The English and Chinese manuscripts carry the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT; both manuscripts and their LaTeX sources use CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
+The English and Chinese manuscripts carry the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT; manuscripts and their LaTeX sources use CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
 
 Sibling repositories in the narrow Connect Four series:
 - [Narrow Connect Four (widths 1–4)](https://github.com/wugang6812/narrow-connect-four)

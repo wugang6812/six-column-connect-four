@@ -6,6 +6,60 @@
       "sha256": "9f5cbfb8690669f908826ef15e270de42c949728b01b1c5ab38149d67534dde2",
       "size": 1124471
     },
+    "odd-222": {
+      "members": 2028,
+      "name": "c4w6-odd-222-source.zip",
+      "sha256": "4bcad802a02c035facb2d159ad83919b06ded2aa78bc2f912fbb43bd23652da7",
+      "size": 12726404
+    },
+    "odd-233-core": {
+      "members": 320,
+      "name": "c4w6-odd-233-core-source.zip",
+      "sha256": "e069baa0589198cc17618eb45dbf4697f5f45901bf8d2bd5c11c06af67f56c71",
+      "size": 2036338
+    },
+    "odd-233-prefix-side": {
+      "members": 1191,
+      "name": "c4w6-odd-233-prefix-side-source.zip",
+      "sha256": "38cd3fb81aede5d140591479fe7c6ffc6abe1efbd7aeaa6ae315e7d58444984a",
+      "size": 19529216
+    },
+    "odd-astra-core": {
+      "members": 1921,
+      "name": "c4w6-odd-astra-core-source.zip",
+      "sha256": "d0cf03f30fc096374c58d0b78dffa40faacc370c6c5dd05109d63e2af6ac1f22",
+      "size": 14140575
+    },
+    "odd-astra-round3": {
+      "members": 2909,
+      "name": "c4w6-odd-astra-round3-source.zip",
+      "sha256": "82d8432ff77e1609f640ba00beae297a9a50ac0d4cb59c0dda6b39a71c01d35f",
+      "size": 20795517
+    },
+    "odd-base": {
+      "members": 150,
+      "name": "c4w6-odd-base-source.zip",
+      "sha256": "41f144300c2f636813159376e3491a10f3b4c2bb6925ec5f6c37dce2bd87153c",
+      "size": 1513083
+    },
+    "odd-other-roots": {
+      "members": 690,
+      "name": "c4w6-odd-other-roots-source.zip",
+      "sha256": "c51c082ae769c420effe14e3193632ca4a637eb17d6a6ca9f4a0a00d9611da3b",
+      "size": 2711865
+    },
+    "odd-pinpoint-exits": {
+      "members": 16014,
+      "name": "c4w6-odd-pinpoint-exits-source.zip",
+      "sha256": "46c1f3871e389625f7389ffd144c668dd1aa564d6dce835e6230e2ac9f5609c8",
+      "size": 21502600
+    },
+    "odd-pinpoint-familyb": {
+      "members": 3494,
+      "name": "c4w6-odd-pinpoint-familyb-source.zip",
+      "sha256": "38dd06fed45b1cd3916b72781a358e4c792909576414a71d05efe58d3decde30",
+      "size": 29461835
+    },
     "pureair": {
       "members": 8586,
       "name": "c4w6-pureair-source.zip",
@@ -43,5 +97,5 @@
       "size": 1298876
     }
   },
-  "release": "v0.1.1"
+  "release": "v1.0.0"
 }

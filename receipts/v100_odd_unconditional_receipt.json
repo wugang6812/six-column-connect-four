@@ -1,0 +1,84 @@
+{
+  "release": "v1.0.0",
+  "scope": "Six-Column Connect Four — Unconditional All-Odd-Heights First-Player Win (H = 2m + 1 >= 7)",
+  "date": "2026-12-12",
+  "toolchain": {
+    "lean_version": "4.34.0-rc2",
+    "lean_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+    "external_packages": []
+  },
+  "closure": {
+    "total_odd_modules": 28768,
+    "shared_byte_identical_with_even": 8,
+    "odd_only_modules": 28760,
+    "local_source_import_edges": 76192,
+    "local_object_import_edges": 76192,
+    "header_vs_object_edge_diffs": 0,
+    "uncompressed_olean_bytes": 79866762192,
+    "family_b_representatives_closed": {
+      "total": 97,
+      "assembly82": 82,
+      "round3": 15
+    }
+  },
+  "key_source_sha256": {
+    "Witness233Center/Pinpoint/FamilyBProd/Assembly82.lean": "3c9ce71eda8102a2ce61eb62b615273c2efbcba0cd05a9de643d508807fd02a1",
+    "C4W6AllOddWinUnconditional.lean": "94487698d4b8391102702a6b02280422619f569262844153d9e897e715ef6062"
+  },
+  "key_object_sha256": {
+    "Witness233Center.Pinpoint.FamilyBProd.Assembly82": "5593f6fd302c4b23957b3c029c4639ebc71ec186a3907dc86f90645b2a4ec5a6",
+    "C4W6AllOddWinUnconditional": "260c50ace4433b1fee1c1126acd8158d4dc2aee0c4c029316adac961861ef09a"
+  },
+  "native_audit_cross_os": {
+    "linux_exit_code": 0,
+    "windows_exit_code": 0,
+    "outputs_byte_identical": true,
+    "output_bytes": 1074,
+    "output_sha256": "af2a85645198b3e14c01c81a952b871dde87fed447da19b9228d940267e99934"
+  },
+  "kernel_constant_graph_inspection": {
+    "tool": "scripts/Inspect.lean",
+    "imported_modules_total": 31124,
+    "project_modules": 28768,
+    "project_constants": 929310,
+    "project_theorems": 404544,
+    "project_axioms": 0,
+    "project_unsafe": 0,
+    "reachable_constants_from_4_endpoints": 910966,
+    "reached_project_modules": 28107,
+    "reachable_unsafe_or_partial": 0,
+    "raw_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "endpoints": {
+    "C4W6OddWin.pinpointLeaves_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "C4W6OddWin.c4w6_all_odd_hge7_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "C4W6OddWin.c4w6_all_odd_characterization_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "C4W6OddWin.c4w6_all_odd_win_iff_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "audited_source_scan_exception": {
+    "file": "Witness233Core/FamilyBD0LowBand.lean",
+    "sha256": "71315bdadf0266d666999a500954408036eb628185ad10ea1a37b8150a6a2fad",
+    "construct": "partial def lbCollect",
+    "status": "tactic-only Lean.Expr traversal used during elaboration; unreachable from all theorem kernel terms (reachable_unsafe_or_partial = 0)"
+  }
+}

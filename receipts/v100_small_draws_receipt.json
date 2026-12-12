@@ -1,0 +1,81 @@
+{
+  "release": "v1.0.0",
+  "scope": "Six-Column Connect Four — Low-Height Bidirectional Draws (H in {1, 2, 3, 5}) and Rule Equivalence Audit",
+  "date": "2026-12-12",
+  "toolchain": {
+    "lean_version": "4.34.0-rc2",
+    "lean_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+    "external_packages": []
+  },
+  "new_modules": {
+    "h5_pruned_dag_modules": 22,
+    "low_height_and_rule_audit_modules": 3,
+    "total_new_modules": 25,
+    "h5_leanchecker_replayed": 22,
+    "cold_compiled_in_ci_core": true
+  },
+  "kernel_constant_graph_inspection": {
+    "project_constants_reached": 1204,
+    "reached_modules": 57,
+    "reachable_unsafe_or_partial": 0,
+    "raw_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "cross_rule_and_cross_os_receipt": {
+    "dual_rule_roots_verified": [
+      "odd-root",
+      "even-root"
+    ],
+    "platforms_verified": [
+      "x86_64-unknown-linux-gnu",
+      "x86_64-w64-windows-gnu"
+    ],
+    "four_way_output_sha256": "21a3a33dfdb22b5fded562365ac7273c7010236ee3f22365fb483579c71e7e89"
+  },
+  "endpoints": {
+    "Landing.sameEmpty": [],
+    "Landing.exclusive": [
+      "propext"
+    ],
+    "Landing.full_draw": [
+      "propext"
+    ],
+    "Landing.legal_step": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Landing.Low.draw1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Landing.draw2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Landing.Low.draw3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "draw5_not_wwin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "draw5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "SmallDrawsAll": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}
