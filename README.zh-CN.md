@@ -9,9 +9,13 @@
 | 奇数 $H = 2m + 1 \ge 7$ | **先手（黑方）必胜** | `C4W6OddWin.c4w6_all_odd_win_iff_unconditional`（[`C4W6AllOddWinUnconditional.lean`](lean/C4W6AllOddWinUnconditional.lean)） |
 | $6 \times \infty$（无顶条带） | **和棋**（已有文献结论，附带零证书证明） | `C4W6Inf.six_columns_inf_draw`（[`SixColumnsInfinite_PureCore.lean`](lean/SixColumnsInfinite_PureCore.lean)） |
 
-> **仓库范围（`v1.0.0`）**：`v1.0.0` 在保留历史版本 `v0.1.0`、`v0.1.1` 不动的前提下，将 **28,768 模块无条件全奇高证明**（与偶高共享 8 个逐字节一致的 Layer 0 模块）与 **25 模块全低高度双向和棋及规则审计证明**（$H \in \{1, 2, 3, 5\}$）完整合入已修补的 **14,209 模块全偶高证明**，构成统一的 **42,994 模块无环依赖图**。当前 `paper/` 与 Release 附件包含定稿中英文偶高双语论文 PDF；奇高/全高度总论文将在后续文档更新中补充。
+**[《六列四子棋的完整分类》](paper/zh/six_columns_complete_zh.pdf)** · 中文 PDF，34 页，2026 年 12 月 12 日修订稿
 
-[中文偶高论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [英文偶高论文 (PDF)](paper/en/six_columns_even_win_en.pdf) · [English README](README.md) · [版本 v1.0.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0) · [v1.0.0 CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994) · [复现与验证说明](docs/reproduction.md)
+论文讨论低高度和棋、偶高后手胜和奇高先手胜。附录 C 将文中的结论对应到 Lean 声明。可从[联合检查文件](lean/CheckAllEndpoints.lean)进入形式化证明。
+
+`v1.1.0` 以这篇论文取代偶高论文。它沿用 `v1.0.0` 的 42,994 个 Lean 模块和 16 个证书源码包。旧版中英文论文和排版源文件仍可在 [v1.0.0](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper) 查阅。
+
+[正式版与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.1.0) · [复现与验证说明](docs/reproduction.md) · [English README](README.md) · [CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994)
 
 ## 核心定理
 
@@ -66,7 +70,7 @@ python3 scripts/verify.py full-odd  --jobs 2   # 28,796 模块，含低高度和
 python3 scripts/verify.py full      --jobs 2   # 全部 42,994 模块（全正整数高度完整证明）
 ```
 
-16 个确定性源码包合计 161,571,836 字节（154.09 MiB）。历史偶高和奇高对象树分别占 12.00 GiB 和 74.38 GiB。原始 `v1.0.0` 标签下的 `full-even` 选取 14,018 个模块。当前工作版与该标签的区别见[复现说明](docs/reproduction.md)。
+16 个确定性源码包合计 161,571,836 字节（154.09 MiB）。历史偶高和奇高对象树分别占 12.00 GiB 和 74.38 GiB。原始 `v1.0.0` 标签下的 `full-even` 选取 14,018 个模块。新版验证脚本与该标签的区别见[复现说明](docs/reproduction.md)。
 
 ## 核对数字与审计回执
 

@@ -1,48 +1,54 @@
-"""Build the standalone manuscript(s) into the specified output directory."""
+"""Verify and export the published Chinese PDF without changing its bytes."""
 import argparse
+import hashlib
+import os
 from pathlib import Path
-import re
-import shutil
 import subprocess
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPERS = (
-    ("zh", "xelatex", "six_columns_even_win_zh"),
-    ("en", "pdflatex", "six_columns_even_win_en"),
-)
+PAPER = ROOT / "paper" / "zh" / "six_columns_complete_zh.pdf"
+SHA256 = "7720951e81dd17c6198ffef3eab375b00a98f2891ba528334080f69a8f6b724e"
+TITLE = "六列四子棋的完整分类"
+
+
+def poppler(*args):
+    return subprocess.check_output(
+        list(args),
+        env={**os.environ, "LC_ALL": "C.UTF-8"},
+        encoding="utf-8",
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    data = PAPER.read_bytes()
+    if hashlib.sha256(data).hexdigest() != SHA256:
+        raise ValueError("Unexpected manuscript SHA-256")
+    fields = {}
+    for line in poppler("pdfinfo", str(PAPER)).splitlines():
+        key, _, value = line.partition(":")
+        fields[key] = value.strip()
+    expected = {
+        "Title": TITLE,
+        "Author": "GPT, Claude, and Gemini",
+        "Pages": "34",
+        "Encrypted": "no",
+        "JavaScript": "no",
+    }
+    for key, value in expected.items():
+        if fields.get(key) != value:
+            raise ValueError(f"Unexpected PDF field {key}")
+    text = poppler("pdftotext", "-enc", "UTF-8", str(PAPER), "-")
+    pages = text.rstrip("\f").split("\f")
+    if len(pages) != 34 or not all(p.strip() for p in pages) or TITLE not in pages[0]:
+        raise ValueError("Unexpected text or empty page in manuscript")
     args.out.mkdir(parents=True, exist_ok=True)
-    built = 0
-    for language, engine, stem in PAPERS:
-        src = ROOT / "paper" / language / (stem + ".tex")
-        if not src.is_file():
-            continue
-        with tempfile.TemporaryDirectory() as temp:
-            work = Path(temp)
-            shutil.copyfile(src, work / (stem + ".tex"))
-            for _ in range(3):
-                run = subprocess.run(
-                    [engine, "-interaction=nonstopmode", "-halt-on-error", stem + ".tex"],
-                    cwd=work,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                )
-                if run.returncode:
-                    raise RuntimeError(run.stdout.decode(errors="replace")[-3500:])
-            log = (work / (stem + ".log")).read_text(encoding="utf-8", errors="replace")
-            if re.search(r"undefined references|Citation .* undefined|Reference .* undefined|Missing character:", log):
-                raise RuntimeError("Check bibliography, cross-references or fonts for " + language)
-            shutil.copyfile(work / (stem + ".pdf"), args.out / (stem + ".pdf"))
-            print(args.out / (stem + ".pdf"), flush=True)
-            built += 1
-    if not built:
-        raise RuntimeError("No manuscript TeX sources found under paper/")
+    target = args.out / PAPER.name
+    if target.resolve() != PAPER.resolve():
+        target.write_bytes(data)
+    print(f"{target.name}: 34 pages, SHA-256 {SHA256}")
 
 
 if __name__ == "__main__":
