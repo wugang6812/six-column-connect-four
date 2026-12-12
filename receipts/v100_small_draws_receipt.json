@@ -12,9 +12,11 @@
     "low_height_and_rule_audit_modules": 3,
     "total_new_modules": 25,
     "h5_leanchecker_replayed": 22,
+    "replay_scope": "Separate historical H5 replay. CI selected H5Defense and H5Draw from these 22.",
     "cold_compiled_in_ci_core": true
   },
   "kernel_constant_graph_inspection": {
+    "roots": ["sameEmpty5", "draw5_not_wwin", "draw5_not_wwin_even", "draw5", "draw5_even", "SmallDrawsAll"],
     "project_constants_reached": 1204,
     "reached_modules": 57,
     "reachable_unsafe_or_partial": 0,

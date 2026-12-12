@@ -17,7 +17,13 @@ REPO = "wugang6812/six-column-connect-four"
 
 
 def manifest(name):
-    return json.loads((ROOT / "certificates" / name).read_text(encoding="utf-8"))
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError(f"Duplicate JSON key in {name}")
+        return result
+
+    return json.loads((ROOT / "certificates" / name).read_text(encoding="utf-8"), object_pairs_hook=unique)
 
 
 def sha256(path):
@@ -26,7 +32,9 @@ def sha256(path):
 
 
 def _download_to(url, out, headers=None):
-    req = urllib.request.Request(url, headers=headers or {})
+    req = urllib.request.Request(url)
+    for key, value in (headers or {}).items():
+        req.add_unredirected_header(key, value)
     with urllib.request.urlopen(req, timeout=180) as response:
         shutil.copyfileobj(response, out)
 
@@ -46,14 +54,13 @@ def _download_asset(release, name, out):
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     }
-    req = urllib.request.Request(
-        f"https://api.github.com/repos/{REPO}/releases/tags/{release}",
-        headers=api_headers,
-    )
+    req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/{release}")
+    for key, value in api_headers.items():
+        req.add_unredirected_header(key, value)
     with urllib.request.urlopen(req, timeout=60) as resp:
         rel = json.loads(resp.read().decode("utf-8"))
     asset_url = next((a["url"] for a in rel.get("assets", []) if a["name"] == name), None)
-    if asset_url is None:
+    if not asset_url or not re.fullmatch(rf"https://api\.github\.com/repos/{REPO}/releases/assets/[0-9]+", asset_url):
         raise ValueError(f"Release {release} has no asset named {name}")
     _download_to(
         asset_url,
@@ -102,13 +109,13 @@ def unpack(archive, target, members, suffix):
             dest = target.joinpath(*rel.parts)
             if not dest.resolve().is_relative_to(target.resolve()):
                 raise ValueError(f"Destination outside module directory: {name}")
+            data = z.read(name)
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise ValueError(f"Archive member hash mismatch: {name}")
             if dest.exists():
                 if sha256(dest) != digest:
                     raise ValueError(f"Modified local file: {dest}")
                 continue
-            data = z.read(name)
-            if hashlib.sha256(data).hexdigest() != digest:
-                raise ValueError(f"Archive member hash mismatch: {name}")
             dest.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as out:
                 tmp = Path(out.name)

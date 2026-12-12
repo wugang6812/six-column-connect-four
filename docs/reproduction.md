@@ -1,4 +1,4 @@
-# Reproducing version 1.0.0
+# Reproducing the v1.0.0 sources
 
 Use Git, Python 3.11 or later, and the Lean 4 toolchain selected by `lean/lean-toolchain`: `leanprover/lean4:v4.34.0-rc2` (commit `6a10ac8c22beadecabdbb0919c2b50214762f91d`). This project has **zero external Lean package dependencies** (`lean/lake-manifest.json` lists `"packages": []`, no Mathlib download required).
 
@@ -9,20 +9,26 @@ python3 scripts/verify.py core --jobs 2 --leanchecker
 python3 scripts/verify.py sources
 ```
 
-## What each verification mode establishes
+## Tagged verifier and current checkout
 
-Be careful not to conflate hash checking, partial cold builds, full cold builds, and archived native seal receipts:
+The commands above check out the original release. Its `full-even` selects 14,018 modules (the 14,017-module even endpoint closure plus the infinite strip). This checkout also includes 186 W12 shards and five tracked modules outside that closure, restoring the complete 14,209-module inventory. The tagged `full` includes all 42,994 modules.
+
+In the original verifier, `ReviewAuditH4` in `core`, `CheckCore` in `h6`, and `CheckCore` and `ReviewAudit` in `full-even` and `full` were checked for successful elaboration only. This checkout also validates their printed axiom lists. The original release workflow verified the declared graph. In this checkout, `python3 scripts/verify.py sources --check-headers` additionally uses the pinned Lean parser to compare every direct project import in order. The plain `sources` command remains Python-only.
+
+## What each verification mode establishes in this checkout
+
+Each row describes a separate verification mode.
 
 | Command | Work performed on your machine | Release download? |
 | --- | --- | --- |
 | `core` | Verifies SHA-256 of all 174 Git-tracked modules, runs token scan, **cold-compiles all 149 zero-shard core modules** from source (Layer 0 theory/checkers, `H ∈ {1, 2, 3, 5}` complete draws `SmallDrawsAll`, `RuleAudit`, `H = 4` forced White win, `OpeningGlue`, core odd-height theory/soundness modules, `SixColumnsInfinite_PureCore`, and all W10–W14/MidCut/Packed checkers), and checks `CheckCore.lean`, `CheckSmallDraws.lean`, and `ReviewAuditH4.lean` axioms. | None (0 MB) |
-| `sources` | Downloads all 16 Release source archives (159.8 MB total: 7 even + 9 odd), unpacks all 42,820 shard `.lean` files under `lean/`, verifies all 42,994 per-file SHA-256 hashes against `certificates/modules.json`, verifies full 42,994-node import DAG acyclicity against `certificates/imports.json`, and runs `scripts/scan_tokens.py` across all 43,001 Lean files. Does **not** run Lean on the shard files. | 16 ZIPs (159.8 MB) |
-| `h6` | Downloads `c4w6-h6-source.zip` (1.07 MB, 97 files), verifies hashes and tokens, **cold-compiles 247 modules** (all 149 core + all 98 `Generated.W6x6Z` modules), and checks `ReviewAudit.lean`, `CheckSmallDraws.lean`, and `CheckCore.lean`. Peak RAM per `W6x6Z` shard is ~2.5–3 GiB; 8+ GiB RAM recommended (use `--jobs 1` on tight-memory machines). | 1 ZIP (1.07 MB) |
-| `full-even` | Materializes the 7 even-height source archives (35.4 MB), **cold-compiles the full 14,209-module even + `6 × ∞` closure** from source with zero binary cache, and runs `CheckEndpoints.lean`, `CheckCore.lean`, and `ReviewAudit.lean`. | 7 ZIPs (35.4 MB) |
-| `full-odd` | Materializes the 9 odd-height source archives (124.4 MB), **cold-compiles the full 28,768-module unconditional odd closure plus `SmallDrawsAll` and `RuleAudit`** from source, and runs `CheckOddEndpoints.lean` and `CheckSmallDraws.lean`. | 9 ZIPs (124.4 MB) |
-| `full` | Runs `sources`, **cold-compiles all 42,994 project modules** from source in topological order with zero binary cache, and runs `CheckAllEndpoints.lean` (including the unified `c4w6_all_positive_heights` theorem), `CheckEndpoints.lean`, `CheckOddEndpoints.lean`, `CheckSmallDraws.lean`, `CheckCore.lean`, and `ReviewAudit.lean`. | 16 ZIPs (159.8 MB) |
+| `sources` | Downloads all 16 Release source archives (161.57 MB total: 7 even + 9 odd), unpacks all 42,820 shard `.lean` files under `lean/`, verifies all 42,994 per-file SHA-256 hashes against `certificates/modules.json`, verifies full 42,994-node import DAG acyclicity against `certificates/imports.json`, and runs `scripts/scan_tokens.py` across all 43,001 Lean files. Does **not** run Lean on the shard files. | 16 ZIPs (161.57 MB) |
+| `h6` | Downloads `c4w6-h6-source.zip` (1.12 MB, 97 files), verifies hashes and tokens, **cold-compiles 247 modules** (all 149 core + all 98 `Generated.W6x6Z` modules), and checks `ReviewAudit.lean`, `CheckSmallDraws.lean`, and `CheckCore.lean`. Peak RAM per `W6x6Z` shard is ~2.5–3 GiB; 8+ GiB RAM recommended (use `--jobs 1` on tight-memory machines). | 1 ZIP (1.12 MB) |
+| `full-even` | Materializes the 7 even-height source archives (37.15 MB), **cold-compiles the 14,209-module even and `6 × ∞` inventory** from source with zero binary cache, and runs `CheckEndpoints.lean`, `CheckCore.lean`, and `ReviewAudit.lean`. | 7 ZIPs (37.15 MB) |
+| `full-odd` | Materializes the 9 odd-height source archives (124.42 MB), **cold-compiles 28,796 modules, comprising the 28,768-module unconditional odd closure, 25 draw and rule modules, and `Empty6x2Refutation`, `SpecSanity` and `TheoremSWComplete`** from source, and runs `CheckOddEndpoints.lean` and `CheckSmallDraws.lean`. | 9 ZIPs (124.42 MB) |
+| `full` | Runs `sources`, **cold-compiles all 42,994 project modules** from source in topological order with zero binary cache, and runs `CheckAllEndpoints.lean` (including the unified `c4w6_all_positive_heights` theorem), `CheckEndpoints.lean`, `CheckOddEndpoints.lean`, `CheckSmallDraws.lean`, `CheckCore.lean`, and `ReviewAudit.lean`. | 16 ZIPs (161.57 MB) |
 
-Adding `--leanchecker` to any build mode additionally invokes the official standalone `leanchecker` binary bundled with Lean `4.34.0-rc2` on the top compiled modules of that mode.
+Adding `--leanchecker` to any build mode additionally invokes the official standalone `leanchecker` binary bundled with Lean `4.34.0-rc2` on selected modules of that mode. The v1.0.0 core runs 11 targets with this flag. Their imports remain trusted. Neither a lexical scan nor a targeted replay is a fresh replay of every declaration.
 
 Each Lean run creates a fresh temporary workspace under `.replay/<mode>-*/` with its own compiled objects, per-module logs, and a machine-readable `acceptance.json`. `--jobs` limits concurrent Lean processes; each process uses all logical CPU cores visible to it (`-j <cores>`).
 
@@ -48,15 +54,15 @@ python3 scripts/pack_sources.py --out _build/source-archives
 Two standalone Lean 4 scripts are included under `scripts/`:
 
 - `scripts/Inspect.lean`: Given a compiled `LEAN_PATH` containing project `.olean` files, walks the raw kernel constant graph (`env.toKernelEnv.find?`) from any list of target theorem names, reporting all reachable constants, reached project modules, raw axioms, and any reachable `unsafe`/`partial` definitions without relying solely on cached axiom summaries.
-- `scripts/ReadHeaders.lean`: Parses direct imports of every `.lean` file in a manifest via `Lean.parseImports'` to verify source-header import graphs against `certificates/imports.json` and compiled `.olean` headers.
+- `scripts/ReadHeaders.lean` emits direct imports from `Lean.parseImports'`. The verifier compares these records with `certificates/imports.json` when `--check-headers` is requested. Comparing object imports requires separate output from `Inspect.lean`.
 
 ## Why `v1.0.0` distributes sources only (no `.olean` cache)
 
-The full compiled `.olean` closures span **~12.29 GiB uncompressed** for even heights (`14,205` modules) and **~79.87 GiB uncompressed** for odd heights (`28,768` modules), far exceeding single-asset hosting limits and standard CI runner disk budgets. Instead:
+The historical even object tree contains 14,205 modules (12,887,192,136 bytes, 12.00 GiB). Its direct local import sets differ from the patched inventory for 493 modules. The historical odd tree contains 28,768 modules (79,866,762,192 bytes, 74.38 GiB). These are separate measurements of the earlier trees. The packaged proof is distributed as source.
 
-1. All **42,994** `.lean` sources are distributed in full (`174` in Git + `42,820` across 16 deterministic Release ZIPs totaling `159.8 MB`).
+1. All **42,994** `.lean` sources are distributed in full (`174` in Git + `42,820` across 16 deterministic Release ZIPs totaling `161.57 MB`).
 2. GitHub Actions CI cold-compiles all **149** core modules (`verify.py core --leanchecker`, zero binary cache — covering `H ∈ {1, 2, 3, 4, 5}`, `RuleAudit`, `OpeningGlue`, odd core theory, and `6 × ∞`) and verifies all `42,994` source hashes, import DAG acyclicity, and token scan (`verify.py sources`) on tagged releases.
-3. Native full-closure receipts, cross-OS audit logs, `Inspect.lean` constant-graph summaries, `leanchecker` replays, and independent C WDL solver runs are archived under [`receipts/`](../receipts/) (see [`receipts/v100_audit_summary.md`](../receipts/v100_audit_summary.md)).
+3. [Receipts](../receipts/) include historical even logs and summaries of the cross-platform odd and small-draw audits. The odd and small-draw summaries give hashes of raw output retained separately. The [audit summary](../receipts/v100_audit_summary.md) distinguishes targeted replays from the core build.
 
 ## Independent solver tools and manuscript typesetting
 
@@ -70,5 +76,7 @@ python3 scripts/build_paper.py --out _build/paper
 ```
 
 ## Historical releases
+
+The bilingual manuscripts cite the original `v0.1.0` archive. Use `v0.1.1` or later to obtain the missing `PackedBindings` import. In the manuscript discussion of the H4 and H6 cold rebuild, the total of 106 includes the audit file (7 + 98 + 1).
 
 Tagged releases `v0.1.0` (initial even-height seal) and `v0.1.1` (`CommonW8` import patch + bilingual even-height PDFs) are preserved unchanged for citation.

@@ -1,5 +1,5 @@
-"""Fast word-boundary scan of Lean sources (comments and strings stripped) for
-constructs that skip or weaken kernel checking, plus a metaprogramming audit."""
+"""Conservative lexical screen for Lean proof sources. This is not a Lean parser.
+A clean result does not establish kernel soundness or exclude custom syntax."""
 import argparse
 import hashlib
 import re
@@ -10,8 +10,10 @@ from pathlib import Path
 FORBIDDEN = (
     "sorry",
     "admit",
+    "sorryAx",
     "native_decide",
     "ofReduceBool",
+    "ofReduceNat",
     "trustCompiler",
     "unsafe",
     "implemented_by",
@@ -42,37 +44,30 @@ META = (
 
 # Exact SHA-256-locked exception for a single audited tactic-only helper (`partial def lbCollect`,
 # a Lean.Expr traversal used solely during elaboration; kernel constant-graph inspection across
-# all 910,966 reachable constants confirms `unsafeOrPartial = 0` and only standard axioms).
+# the four odd endpoints (910,966 reachable constants) confirms `unsafeOrPartial = 0` and only standard axioms).
 AUDITED_TACTIC_PARTIAL = {
     "Witness233Core/FamilyBD0LowBand.lean": (
         "71315bdadf0266d666999a500954408036eb628185ad10ea1a37b8150a6a2fad",
-        "tactic-only Lean.Expr collector `lbCollect`; unreachable from all theorem kernel terms (unsafeOrPartial=0)",
+        "tactic-only Lean.Expr collector `lbCollect`; absent from the inspected dependencies of the four odd endpoints",
     ),
 }
 
-# Unrolled string-literal pattern avoids per-character alternation overhead on large table strings.
-_OUTSIDE_RE = re.compile(r'"[^"\\]*(?:\\[\s\S][^"\\]*)*"|--[^\n]*|/-')
+# Match character quotes and raw literals before ordinary strings. Keep interpolated
+# strings for conservative screening, since their embedded terms are executable.
+_OUTSIDE_RE = re.compile(r"""'"'|r(?P<hash>#+)"[\s\S]*?"(?P=hash)|!?"[^"\\]*(?:\\[\s\S][^"\\]*)*"|--[^\n]*|/-""")
 _COMMENT_RE = re.compile(r'/-|-/')
 
 _FORBIDDEN_ATOMS = [re.escape(t) for t in FORBIDDEN if t != "decide +native"]
+# Lean accepts decide+native, decide +revert +native and decide (native := true).
+# Treat native options conservatively even if another tactic owns the option.
 _FORBIDDEN_WORDS = re.compile(
-    r"(?<![\w.])("
-    + "|".join(_FORBIDDEN_ATOMS + [r"decide\s+\+native"])
-    + r")(?![\w])"
+    r"(?<!\w)(" + "|".join(_FORBIDDEN_ATOMS) + r"|native(?=\s*:=))(?!\w)|(\+\s*native)(?!\w)"
 )
 _META_WORDS = re.compile(
-    r"#eval\b|(?<![\w.])("
-    + "|".join(re.escape(t) for t in META if t != "#eval")
-    + r")(?![\w])"
+    r"#eval\b|(?<!\w)(" + "|".join(re.escape(t) for t in META if t != "#eval") + r")(?!\w)"
 )
-# Sound raw-text pre-filter: if no forbidden/meta token appears anywhere in the raw source
-# (even inside comments or strings), replacing comments with spaces and strings with `""`
-# cannot synthesize one.
-_ANY_RAW_RE = re.compile(
-    r"#eval\b|\+native(?![\w])|(?<![\w.])("
-    + "|".join(_FORBIDDEN_ATOMS + [re.escape(t) for t in META if t != "#eval"])
-    + r")(?![\w])"
-)
+# Substrings only. Boundaries, qualification and spaces are handled after stripping.
+_ANY_RAW_RE = re.compile("|".join(_FORBIDDEN_ATOMS + [re.escape(t) for t in META] + ["native"]))
 
 
 def strip_comments_and_strings(src: str) -> str:
@@ -91,7 +86,9 @@ def strip_comments_and_strings(src: str) -> str:
             tok = m.group(0)
             if tok == "/-":
                 depth = 1
-            elif tok.startswith('"'):
+            elif tok.startswith('!"'):
+                out.append(tok)
+            elif tok.startswith(('"', "r#", "'")):
                 out.append('""')
             else:
                 out.append(" ")
@@ -114,7 +111,7 @@ def _match_audited_partial(name: str, raw_bytes: bytes | None):
     if raw_bytes is None:
         return None
     for rel, (expected_sha, reason) in AUDITED_TACTIC_PARTIAL.items():
-        if name == rel or name.endswith("/" + rel):
+        if name == rel:
             if hashlib.sha256(raw_bytes).hexdigest() == expected_sha:
                 return rel, reason
     return None
@@ -134,11 +131,7 @@ def scan_text(
     audited_checked = False
     audited_match = None
     for m in _FORBIDDEN_WORDS.finditer(cleaned):
-        tok = m.group(1)
-        if tok == "axiom":
-            start = m.start()
-            if start >= 7 and cleaned[start - 7 : start] == "#print ":
-                continue
+        tok = m.group(1) or "decide +native"
         if tok == "partial":
             if not audited_checked:
                 audited_match = _match_audited_partial(name, raw_bytes)
@@ -147,7 +140,7 @@ def scan_text(
                 if audited_hits is not None and audited_match not in audited_hits:
                     audited_hits.append(audited_match)
                 continue
-        norm_tok = "decide +native" if tok.startswith("decide") else tok
+        norm_tok = "decide +native" if tok == "native" else tok
         forbidden_hits.setdefault(norm_tok, []).append(name)
         break
     for m in _META_WORDS.finditer(cleaned):
@@ -160,18 +153,23 @@ def scan_paths(paths: list[Path], zips: list[Path] | None = None, return_audited
     meta_hits: dict[str, set[str]] = {}
     audited_hits: list[tuple[str, str]] = []
     count = 0
+    project = Path(__file__).resolve().parents[1] / "lean"
     for root in paths:
         if root.is_file():
             raw = root.read_bytes()
-            scan_text(root.as_posix(), raw.decode("utf-8", errors="replace"), forbidden_hits, meta_hits, raw, audited_hits)
+            path = root.absolute()
+            label = path.relative_to(project) if path.is_relative_to(project) else root
+            scan_text(label.as_posix(), raw.decode("utf-8"), forbidden_hits, meta_hits, raw, audited_hits)
             count += 1
             continue
+        if not root.is_dir():
+            raise FileNotFoundError(root)
         for f in sorted(root.rglob("*.lean")):
             if f.name == "lakefile.lean":
                 continue
             rel = f.relative_to(root).as_posix()
             raw = f.read_bytes()
-            scan_text(rel, raw.decode("utf-8", errors="replace"), forbidden_hits, meta_hits, raw, audited_hits)
+            scan_text(rel, raw.decode("utf-8"), forbidden_hits, meta_hits, raw, audited_hits)
             count += 1
     for zpath in zips or []:
         with zipfile.ZipFile(zpath) as z:
@@ -179,8 +177,10 @@ def scan_paths(paths: list[Path], zips: list[Path] | None = None, return_audited
                 if not member.endswith(".lean"):
                     continue
                 raw = z.read(member)
-                scan_text(member, raw.decode("utf-8", errors="replace"), forbidden_hits, meta_hits, raw, audited_hits)
+                scan_text(member, raw.decode("utf-8"), forbidden_hits, meta_hits, raw, audited_hits)
                 count += 1
+    if not count:
+        raise ValueError("No Lean files scanned")
     if return_audited:
         return count, forbidden_hits, meta_hits, audited_hits
     return count, forbidden_hits, meta_hits

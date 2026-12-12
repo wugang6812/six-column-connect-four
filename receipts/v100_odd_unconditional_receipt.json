@@ -79,6 +79,6 @@
     "file": "Witness233Core/FamilyBD0LowBand.lean",
     "sha256": "71315bdadf0266d666999a500954408036eb628185ad10ea1a37b8150a6a2fad",
     "construct": "partial def lbCollect",
-    "status": "tactic-only Lean.Expr traversal used during elaboration; unreachable from all theorem kernel terms (reachable_unsafe_or_partial = 0)"
+    "status": "tactic-only Lean.Expr traversal used during elaboration; absent from the four inspected odd endpoint dependency sets, including its recursive helper"
   }
 }

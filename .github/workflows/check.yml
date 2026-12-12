@@ -29,6 +29,8 @@ jobs:
           echo "3d011041203acacf300d343a39673f7d233743397993797c941346ae9e5df1a8  $tarball" | sha256sum --check
           tar --zstd -xf "$tarball"
           echo "$RUNNER_TEMP/lean-4.34.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Test verifier safeguards
+        run: python3 scripts/test_verifier.py -v
       - name: Cold-compile all 149 core Lean modules (H=1..5, odd/even theory, 6xinf) and run leanchecker
         run: python3 scripts/verify.py core --jobs 2 --leanchecker
       - name: Verify all 42,994 source hashes, DAG, and token scan against the tagged Release
@@ -39,10 +41,10 @@ jobs:
           set -euo pipefail
           REL=$(python3 -c "import json; print(json.load(open('certificates/sources.json'))['release'])")
           if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
-            python3 scripts/verify.py sources
+            python3 scripts/verify.py sources --check-headers
           elif curl --silent --fail -H "Authorization: Bearer ${GITHUB_TOKEN}" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${REL}" > /dev/null; then
-            python3 scripts/verify.py sources
+            python3 scripts/verify.py sources --check-headers
           else
             echo "Release ${REL} is not published yet; skipping remote source-archive download on this pre-release push."
           fi

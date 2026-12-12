@@ -13,7 +13,7 @@ url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0"
 license: MIT
 preferred-citation:
   type: unpublished
-  title: "Six-Column Connect Four Is a Second-Player Win at Every Even Height H >= 4"
+  title: "Six-Column Connect Four Is a Second-Player Win at Every Even Height"
   authors:
     - name: "GPT"
     - name: "Claude"

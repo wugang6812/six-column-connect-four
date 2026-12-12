@@ -40,6 +40,11 @@ SMALL_DRAW_ENDPOINTS = (
     "CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd",
 )
 
+REVIEW_H4_ENDPOINTS = (
+    "PairLeaf180.AllEven.GenH4.h4_empty_win",
+    "ReviewAuditH4.review_conditional_h6",
+)
+
 H6_ENDPOINTS = (
     "PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin",
     "PairLeaf180.AllEven.GenH4.h4_empty_win",
@@ -101,8 +106,8 @@ def environment(obj):
     if COMMIT not in version or "4.34.0-rc2" not in version:
         raise ValueError(f"Unexpected Lean toolchain: {version}")
     lock = json.loads((LEAN / "lake-manifest.json").read_text(encoding="utf-8"))
-    if lock.get("packages"):
-        raise ValueError(f"Expected zero external Lean packages, found: {lock['packages']}")
+    if lock.get("packages") != []:
+        raise ValueError(f"Expected zero external Lean packages, found: {lock.get('packages')!r}")
     env = dict(os.environ, LEAN_PATH=str(obj))
     return compiler, (str(checker) if checker.is_file() else None), env, version
 
@@ -110,8 +115,8 @@ def environment(obj):
 def check_axioms(output, endpoints):
     reports = {}
     for name in endpoints:
-        pat_some = r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]"
-        pat_none = r"'" + re.escape(name) + r"' does not depend on any axioms"
+        pat_some = r"(?m)^'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\][ \t]*$"
+        pat_none = r"(?m)^'" + re.escape(name) + r"' does not depend on any axioms[ \t]*$"
         matches_some = re.findall(pat_some, output)
         matches_none = re.findall(pat_none, output)
         if len(matches_some) + len(matches_none) != 1:
@@ -130,10 +135,32 @@ def check_axioms(output, endpoints):
 def verify_dag(graph, files):
     if {m.replace(".", "/") + ".lean" for m in graph} != files.keys():
         raise ValueError("Source and dependency inventories disagree")
-    order = list(TopologicalSorter({m: set(deps) for m, deps in graph.items()}).static_order())
-    if len(order) != len(graph):
-        raise ValueError("Dependency cycle in import graph")
-    return order
+    for name, deps in graph.items():
+        if not isinstance(deps, list) or len(deps) != len(set(deps)) or any(dep not in graph for dep in deps):
+            raise ValueError(f"Invalid, duplicate, or unknown dependency in {name}")
+    return list(TopologicalSorter(graph).static_order())
+
+
+def check_headers(graph):
+    """Match the ordered local imports, rejecting previously unseen external imports."""
+    external = {"Init", "Std", "Lean", "Lean.Elab.Deriving.ToExpr", "Lean.Elab.Print", "Lean.Elab.Tactic.Basic"}
+    STATE.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=STATE) as tmp:
+        compiler, _, env, _ = environment(Path(tmp))
+        inputs = Path(tmp) / "files"
+        paths = {m.replace(".", "/") + ".lean": m for m in graph}
+        inputs.write_bytes("".join(f"{p}\n" for p in paths).encode("utf-8"))
+        out = checked([compiler, "--run", str(ROOT / "scripts" / "ReadHeaders.lean"), str(inputs)],
+                      env=env, capture_output=True).stdout
+        for row in out.splitlines():
+            source, imports = row.split("\t")
+            mod = paths.pop(source)
+            actual = [m for m in imports.split() if m not in external]
+            if graph[mod] != actual:
+                raise ValueError(f"Import mismatch in {source}: {actual} vs {graph[mod]}")
+        if paths:
+            raise ValueError(f"Unparsed Lean source: {next(iter(paths))}")
+    print(f"Compared all {len(graph)} project source headers to imports.json", flush=True)
 
 
 def closure_of(roots, graph):
@@ -153,6 +180,8 @@ def closure_of(roots, graph):
 def run_token_audit(rel_paths):
     abs_paths = [LEAN / p for p in sorted(rel_paths)]
     count, forbidden_hits, meta_hits, audited_hits = scan_paths(abs_paths, return_audited=True)
+    if count != len(abs_paths):
+        raise ValueError("Incomplete token scan")
     if forbidden_hits:
         raise ValueError(f"Forbidden Lean constructs detected: {forbidden_hits}")
     if "#eval" in meta_hits:
@@ -168,7 +197,6 @@ def compile_subset(
     endpoint_script,
     endpoints,
     extra_checks=(),
-    extra_scripts=(),
     checker_targets=(),
 ):
     STATE.mkdir(exist_ok=True)
@@ -227,53 +255,23 @@ def compile_subset(
                 if done % 25 == 0 or done == total:
                     print(f"  {done}/{total} compiled ({time.time() - t0:.1f}s)", flush=True)
 
-    final = subprocess.run(
-        lean + [str(LEAN / endpoint_script)],
-        cwd=LEAN,
-        env=env,
-        text=True,
-        encoding="utf-8",
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    output = final.stdout
-    print(output, end="", flush=True)
-    if final.returncode != 0:
-        raise RuntimeError(f"{endpoint_script} failed with exit code {final.returncode}")
-    reports = check_axioms(output, endpoints)
-
+    reports = {}
     extra_ok = []
-    for script, script_endpoints in extra_checks:
+    for script, script_endpoints in [(endpoint_script, endpoints), *extra_checks]:
         res = subprocess.run(
-            lean + [str(LEAN / script)],
-            cwd=LEAN,
-            env=env,
-            text=True,
-            encoding="utf-8",
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            lean + [str(LEAN / script)], cwd=LEAN, env=env, text=True,
+            encoding="utf-8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
         print(res.stdout, end="", flush=True)
         (run / (Path(script).stem + ".log")).write_text(res.stdout, encoding="utf-8")
-        if res.returncode != 0:
+        if res.returncode:
             raise RuntimeError(f"{script} failed:\n{res.stdout[-3500:]}")
-        reports.update(check_axioms(res.stdout, script_endpoints))
-        extra_ok.append(script)
-
-    for script in extra_scripts:
-        res = subprocess.run(
-            lean + [str(LEAN / script)],
-            cwd=LEAN,
-            env=env,
-            text=True,
-            encoding="utf-8",
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        (run / (Path(script).stem + ".log")).write_text(res.stdout, encoding="utf-8")
-        if res.returncode != 0:
-            raise RuntimeError(f"{script} failed:\n{res.stdout[-3500:]}")
-        extra_ok.append(script)
+        for name, axioms in check_axioms(res.stdout, script_endpoints).items():
+            if name in reports and reports[name] != axioms:
+                raise ValueError(f"Inconsistent axiom reports for {name}")
+            reports[name] = axioms
+        if script != endpoint_script:
+            extra_ok.append(script)
 
     leanchecker_results = {}
     if args.leanchecker:
@@ -319,17 +317,34 @@ def main():
     ap.add_argument("--assets", type=Path, help="read Release source archives offline from this directory")
     ap.add_argument("--jobs", type=int, default=2, help="simultaneous Lean processes (default 2)")
     ap.add_argument("--leanchecker", action="store_true", help="also run standalone leanchecker on top compiled modules")
+    ap.add_argument("--check-headers", action="store_true",
+                    help="in sources mode, also parse all direct imports with the pinned Lean")
     args = ap.parse_args()
+    if args.check_headers and args.mode != "sources":
+        ap.error("--check-headers requires sources mode")
+    if args.leanchecker and args.mode == "sources":
+        ap.error("--leanchecker requires a build mode")
     if args.jobs < 1:
         ap.error("--jobs must be positive")
 
     graph = manifest("imports.json")
     files = manifest("modules.json")
     verify_dag(graph, files)
+    core = manifest("core-modules.json")
+    core_mods = core["core_modules"]
+    if core["count"] != len(core_mods) or len(core_mods) != len(set(core_mods)):
+        raise ValueError("Invalid core inventory or count")
+    if any(files[m.replace(".", "/") + ".lean"][1] is not None
+           or not set(graph[m]).issubset(core_mods) for m in core_mods):
+        raise ValueError("Core must be closed and tracked")
+    if {grp for _, grp in files.values() if grp is not None} != manifest("sources.json")["assets"].keys():
+        raise ValueError("Mismatched archive groups")
     tracked_total = sum(1 for _, (_, grp) in files.items() if grp is None)
 
     if args.mode == "sources":
         sources(args.assets)
+        if args.check_headers:
+            check_headers(graph)
         print(
             f"{len(files)} project source hashes verified ({tracked_total} Git + {len(files) - tracked_total} Release archive members)",
             flush=True,
@@ -349,7 +364,6 @@ def main():
     if args.mode == "core":
         tracked = verify_tracked_sources(files)
         print(f"{tracked} Git-tracked project source hashes verified (no Release download required)", flush=True)
-        core_mods = manifest("core-modules.json")["core_modules"]
         core_rel = [m.replace(".", "/") + ".lean" for m in core_mods] + [
             "CheckCore.lean",
             "CheckSmallDraws.lean",
@@ -364,8 +378,8 @@ def main():
             args=args,
             endpoint_script="CheckCore.lean",
             endpoints=CORE_ENDPOINTS,
-            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),),
-            extra_scripts=("ReviewAuditH4.lean",),
+            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
+                          ("ReviewAuditH4.lean", REVIEW_H4_ENDPOINTS)),
             checker_targets=(
                 "Empty6x2Refutation",
                 "Generated.W6x4Z.Main",
@@ -385,9 +399,8 @@ def main():
     if args.mode == "h6":
         tracked = verify_tracked_sources(files)
         materialize_groups(["h6"], args.assets, files=files)
-        core_mods = set(manifest("core-modules.json")["core_modules"])
         h6_mods = {m for m in graph if m.startswith("Generated.W6x6Z.")}
-        subset = sorted(core_mods | h6_mods)
+        subset = sorted(set(core_mods) | h6_mods)
         print(f"{tracked} Git-tracked + {len(h6_mods) - 1} H=6 shard source hashes verified", flush=True)
         rel_files = [m.replace(".", "/") + ".lean" for m in subset] + [
             "CheckCore.lean",
@@ -403,8 +416,8 @@ def main():
             args=args,
             endpoint_script="ReviewAudit.lean",
             endpoints=H6_ENDPOINTS,
-            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),),
-            extra_scripts=("CheckCore.lean",),
+            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
+                          ("CheckCore.lean", CORE_ENDPOINTS)),
             checker_targets=("Generated.W6x6Z.Main", "OpeningGlue", "SixColumnsInfinite_PureCore", "H5Draw"),
         )
         return
@@ -413,10 +426,14 @@ def main():
         even_groups = sorted(k for k in manifest("sources.json")["assets"] if not k.startswith("odd-"))
         verify_tracked_sources(files)
         materialize_groups(even_groups, args.assets, files=files)
-        subset = closure_of(["C4W6AllEvenWin", "SixColumnsInfinite_PureCore"], graph)
+        # The even inventory also contains 186 shards and five tracked modules
+        # outside the two endpoint closures. AxiomAudit imports CounterexampleQ20.
+        even_shards = [path[:-5].replace("/", ".") for path, (_, group) in files.items() if group in even_groups]
+        subset = closure_of(["C4W6AllEvenWin", "SixColumnsInfinite_PureCore", "AxiomAudit",
+                             "AxiomAuditAll", "W12RigidFast", "W12RigidCached", *even_shards], graph)
         rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckEndpoints.lean", "CheckCore.lean", "ReviewAudit.lean"]
         scanned, _, _ = run_token_audit(rel_files)
-        print(f"{scanned} even-closure Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+        print(f"{scanned} even inventory and audit files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
         compile_subset(
             mode="full-even",
             target_modules=subset,
@@ -424,7 +441,7 @@ def main():
             args=args,
             endpoint_script="CheckEndpoints.lean",
             endpoints=EVEN_ENDPOINTS,
-            extra_scripts=("CheckCore.lean", "ReviewAudit.lean"),
+            extra_checks=(("CheckCore.lean", CORE_ENDPOINTS), ("ReviewAudit.lean", H6_ENDPOINTS)),
             checker_targets=("C4W6AllEvenWin", "SixColumnsInfinite_PureCore"),
         )
         return
@@ -472,8 +489,9 @@ def main():
             ("CheckEndpoints.lean", EVEN_ENDPOINTS),
             ("CheckOddEndpoints.lean", ODD_ENDPOINTS),
             ("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
+            ("CheckCore.lean", CORE_ENDPOINTS),
+            ("ReviewAudit.lean", H6_ENDPOINTS),
         ),
-        extra_scripts=("CheckCore.lean", "ReviewAudit.lean"),
         checker_targets=("C4W6AllEvenWin", "C4W6AllOddWinUnconditional", "H5Draw", "RuleAudit", "SixColumnsInfinite_PureCore"),
     )
 
