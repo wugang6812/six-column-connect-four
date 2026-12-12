@@ -33,8 +33,8 @@
     "witness34-w12": {
       "members": 3329,
       "name": "c4w6-witness34-w12-source.zip",
-      "sha256": "512a855db7f99600eb4cd38b8afbb671e9bfe21fce1a5234cd262f6752c923c9",
-      "size": 10946116
+      "sha256": "d01d0882c36d9572d237f21460cd51940b67c50ee20c3108e6d92d54c34e4793",
+      "size": 10946130
     },
     "witness34-w14": {
       "members": 661,
@@ -43,5 +43,5 @@
       "size": 1298876
     }
   },
-  "release": "v0.1.0"
+  "release": "v0.1.1"
 }

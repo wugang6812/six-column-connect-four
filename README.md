@@ -2,9 +2,9 @@
 
 On a gravity Connect Four board with **six columns and any even finite height $H = 2m \ge 4$**, the **second player (White)** has a forced winning strategy. At height $H = 2$, White cannot force a win (the game is a draw).
 
-> **Repository scope (`v0.1.0`)**: This repository collects formal Lean 4 results for six-column Connect Four across board heights. Release `v0.1.0` seals the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$). Odd finite heights ($H = 7, 9, 11, \dots$) remain active research and will be added in subsequent releases (`v1.0.0` is reserved for a unified all-height result).
+> **Repository scope (`v0.1.1`)**: This repository collects formal Lean 4 results for six-column Connect Four across board heights. Release `v0.1.1` patches a missing `import PackedBindings` line in `W5Generated/CommonW8/Main.lean` inside `c4w6-witness34-w12-source.zip` (keeping the other 6 source archives byte-identical to `v0.1.0`) and distributes both the English (25 pp.) and Chinese (20 pp.) even-height manuscripts as release assets, sealing the complete **all-even finite-height theorem** ($H = 2m$, $m \ge 1$). Odd finite heights ($H = 7, 9, 11, \dots$) and low-height draws (`H ∈ {1, 2, 3, 5}`) will follow in `v1.0.0`.
 
-[English paper (PDF)](paper/en/six_columns_even_win_en.pdf) · [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [Reproduction guide](docs/reproduction.md)
+[English paper (PDF)](paper/en/six_columns_even_win_en.pdf) · [中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [中文说明](README.zh-CN.md) · [Version 0.1.1 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.1) · [Reproduction guide](docs/reproduction.md)
 
 ## Main theorem
 
@@ -43,20 +43,20 @@ python3 scripts/verify.py h6 --jobs 2
 python3 scripts/verify.py full --jobs 2
 ```
 
-Unlike the five-column repository, `v0.1.0` intentionally distributes **source archives only** (35.4 MB across 7 deterministic ZIPs) rather than precompiled `.olean` caches (whose uncompressed closure is ~12.3 GiB). See [Reproduction and verification levels](docs/reproduction.md) for offline usage, `--leanchecker` replay, and exact distinctions between hash verification, `core`/`h6` cold builds, `full` cold builds, and the sealed `v4.1 Review-Hardened` receipts.
+Unlike the five-column repository, `v0.1.1` intentionally distributes **source archives only** (35.4 MB across 7 deterministic ZIPs) rather than precompiled `.olean` caches (whose uncompressed closure is ~12.3 GiB). See [Reproduction and verification levels](docs/reproduction.md) for offline usage, `--leanchecker` replay, and exact distinctions between hash verification, `core`/`h6` cold builds, `full` cold builds, and the sealed `v4.1 Review-Hardened` receipts.
 
-## Proof inventory (`v0.1.0`, 14,209 project modules)
+## Proof inventory (`v0.1.1`, 14,209 project modules)
 
 | Family | Location | Modules | Role |
 | --- | --- | ---: | --- |
 | Core theory, checkers, $H=2$, $H=4$, $6\times\infty$, top entries | Git (`lean/`) | 106 | Frozen Layer 0 (24), `W6x4Z` (7), hand-written W10–W14/MidCut/Packed checkers & `Main` entries (74), `SixColumnsInfinite_PureCore` (1) |
-| `c4w6-h6-source.zip` | Release `v0.1.0` | 97 | `Generated.W6x6Z` base case ($H=6$, 64 check shards + data) |
-| `c4w6-pureair-source.zip` | Release `v0.1.0` | 8,586 | Sharded PureAir (`Ceiling`, `TallCol`, `FinitePL`) certificates |
-| `c4w6-swtables-source.zip` | Release `v0.1.0` | 1,059 | Sharded S–W stretch-closed strategy tables |
-| `c4w6-witness14-22-source.zip` | Release `v0.1.0` | 71 | `Generated.Witness14` and `Generated.Witness22` shards |
-| `c4w6-witness34-w10-source.zip` | Release `v0.1.0` | 300 | Root34 opening & C4 bridge (`W10Root`, `W10C4`) |
-| `c4w6-witness34-w12-source.zip` | Release `v0.1.0` | 3,329 | Root34 Part 1 / `root168` (`W5Generated`, `W5NewSW`) |
-| `c4w6-witness34-w14-source.zip` | Release `v0.1.0` | 661 | Root34 Part 2 / `pivot12` (`W13*`, `W14*`, ceiling compression) |
+| `c4w6-h6-source.zip` | Release `v0.1.1` | 97 | `Generated.W6x6Z` base case ($H=6$, 64 check shards + data) |
+| `c4w6-pureair-source.zip` | Release `v0.1.1` | 8,586 | Sharded PureAir (`Ceiling`, `TallCol`, `FinitePL`) certificates |
+| `c4w6-swtables-source.zip` | Release `v0.1.1` | 1,059 | Sharded S–W stretch-closed strategy tables |
+| `c4w6-witness14-22-source.zip` | Release `v0.1.1` | 71 | `Generated.Witness14` and `Generated.Witness22` shards |
+| `c4w6-witness34-w10-source.zip` | Release `v0.1.1` | 300 | Root34 opening & C4 bridge (`W10Root`, `W10C4`) |
+| `c4w6-witness34-w12-source.zip` | Release `v0.1.1` | 3,329 | Root34 Part 1 / `root168` (`W5Generated`, `W5NewSW`; `CommonW8` import patched in `v0.1.1`) |
+| `c4w6-witness34-w14-source.zip` | Release `v0.1.1` | 661 | Root34 Part 2 / `pivot12` (`W13*`, `W14*`, ceiling compression) |
 
 All 14,209 project modules pass comment/string-stripped token scanning with **0 forbidden constructs** (`sorry`, `admit`, `native_decide`, `unsafe`, `axiom`, `partial`, `opaque`, `skipKernelTC`, etc.) and **0 `#eval` commands**. Independent review receipts, `leanchecker` receipts, and independent C WDL solver checks ($H = 1\text{–}7$ and canonical roots at $H = 4, 6, 8$) are archived under [`receipts/`](receipts/).
 

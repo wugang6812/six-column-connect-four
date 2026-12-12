@@ -2,9 +2,9 @@
 
 在 **6 列、任意偶数有限高度 $H = 2m \ge 4$** 的重力四子棋棋盘上，**后手（白方）拥有必胜策略**；当高度 $H = 2$ 时，白方无法强制获胜（和棋）。
 
-> **仓库范围（`v0.1.0`）**：本仓库用于汇总并长期维护六列四子棋各高度的 Lean 4 形式化证明。`v0.1.0` 正式封存并发布**全偶数有限高度完整刻画定理**（$H = 2m, m \ge 1$）。奇数有限高度（$H = 7, 9, 11, \dots$）仍在前沿研究中，完成后将通过后续版本合入（`v1.0.0` 预留给全高度统一定理）。
+> **仓库范围（`v0.1.1`）**：本仓库用于汇总并长期维护六列四子棋各高度的 Lean 4 形式化证明。`v0.1.1` 在保留历史标签 `v0.1.0` 不动的前提下，修补了 `c4w6-witness34-w12-source.zip` 内 `W5Generated/CommonW8/Main.lean` 缺少 `import PackedBindings` 的源码打包缺陷（其余 6 个源码包与 `v0.1.0` 逐字节一致），并同步在 Release 附件中补齐最新中英文双语偶高论文 PDF，完整封存**全偶数有限高度刻画定理**（$H = 2m, m \ge 1$）。奇数有限高度与全部小高度和棋将在 `v1.0.0` 中合入。
 
-[中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [英文论文 (PDF)](paper/en/six_columns_even_win_en.pdf) · [English README](README.md) · [版本 v0.1.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0) · [复现与验证说明](docs/reproduction.md)
+[中文论文 (PDF)](paper/zh/six_columns_even_win_zh.pdf) · [英文论文 (PDF)](paper/en/six_columns_even_win_en.pdf) · [English README](README.md) · [版本 v0.1.1 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.1) · [复现与验证说明](docs/reproduction.md)
 
 ## 核心定理
 
@@ -43,7 +43,7 @@ python3 scripts/verify.py h6 --jobs 2
 python3 scripts/verify.py full --jobs 2
 ```
 
-与五列仓库不同，六列全闭包编译后的 `.olean` 超过 12.2 GiB，因此 `v0.1.0` 仅在 Release 分发**纯源码归档**（7 个确定性 ZIP，共 35.4 MB）与定稿 PDF。各验证级别的精确范围、离线用法、`--leanchecker` 独立内核重放以及 `v4.1 Review-Hardened` 封箱回执见[复现说明](docs/reproduction.md)。
+与五列仓库不同，六列全闭包编译后的 `.olean` 超过 12.2 GiB，因此 `v0.1.1` 仅在 Release 分发**纯源码归档**（7 个确定性 ZIP，共 35.4 MB）与定稿双语 PDF。各验证级别的精确范围、离线用法、`--leanchecker` 独立内核重放以及 `v4.1 Review-Hardened` 封箱回执见[复现说明](docs/reproduction.md)。
 
 ## 核对数字与审计回执
 

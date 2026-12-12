@@ -6,10 +6,10 @@ authors:
   - name: "GPT"
   - name: "Claude"
   - name: "Gemini"
-version: "0.1.0"
-date-released: "2026-12-02"
+version: "0.1.1"
+date-released: "2026-12-12"
 repository-code: "https://github.com/wugang6812/six-column-connect-four"
-url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.0"
+url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v0.1.1"
 license: MIT
 preferred-citation:
   type: unpublished
@@ -19,4 +19,4 @@ preferred-citation:
     - name: "Claude"
     - name: "Gemini"
   year: 2026
-  url: "https://github.com/wugang6812/six-column-connect-four/blob/v0.1.0/paper/zh/six_columns_even_win_zh.pdf"
+  url: "https://github.com/wugang6812/six-column-connect-four/blob/v0.1.1/paper/en/six_columns_even_win_en.pdf"

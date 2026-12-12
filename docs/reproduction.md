@@ -1,9 +1,9 @@
-# Reproducing version 0.1.0
+# Reproducing version 0.1.1
 
 Use Git, Python 3.11 or later, and the Lean 4 toolchain selected by `lean/lean-toolchain`: `leanprover/lean4:v4.34.0-rc2` (commit `6a10ac8c22beadecabdbb0919c2b50214762f91d`). This project has **zero external Lean package dependencies** (`lean/lake-manifest.json` lists `"packages": []`, no Mathlib download required).
 
 ```sh
-git clone --branch v0.1.0 https://github.com/wugang6812/six-column-connect-four.git
+git clone --branch v0.1.1 https://github.com/wugang6812/six-column-connect-four.git
 cd six-column-connect-four
 python3 scripts/verify.py core --jobs 2
 python3 scripts/verify.py sources
@@ -41,7 +41,7 @@ Every archive is verified for exact byte length and SHA-256 before extraction, a
 python3 scripts/pack_sources.py --out _build/source-archives
 ```
 
-## Why `v0.1.0` distributes sources only (no `.olean` cache)
+## Why `v0.1.1` distributes sources only (no `.olean` cache)
 
 Unlike the five-column proof (3,204 modules, ~140 MB compressed `.olean` cache), the full six-column all-even compiled `.olean` closure spans 14,205 modules totaling **12.29 GiB uncompressed** (8.00 GiB in `Generated.PureAir` alone), exceeding single-asset hosting limits and standard CI runner disk budgets. Instead:
 
@@ -64,4 +64,4 @@ The script runs three passes per language and fails on undefined references, und
 
 ## Subsequent releases (odd heights)
 
-When odd-height proofs ($H = 7, 9, \dots$) or proof-compression improvements are completed, regenerate `certificates/{modules,imports,sources,core-modules}.json`, verify candidate assets offline before tagging, publish the new tag and assets via the maintenance SOP, and preserve `v0.1.0` unchanged for citation.
+When odd-height proofs ($H = 7, 9, \dots$) or proof-compression improvements are completed, regenerate `certificates/{modules,imports,sources,core-modules}.json`, verify candidate assets offline before tagging, publish the new tag and assets via the maintenance SOP, and preserve `v0.1.0` and `v0.1.1` unchanged for citation.
