@@ -1,9 +1,9 @@
-# Reproducing the v1.1.0 sources
+# Reproducing the v1.2.0 sources
 
 Use Git, Python 3.11 or later, and the Lean 4 toolchain selected by `lean/lean-toolchain`: `leanprover/lean4:v4.34.0-rc2` (commit `6a10ac8c22beadecabdbb0919c2b50214762f91d`). This project has **zero external Lean package dependencies** (`lean/lake-manifest.json` lists `"packages": []`, no Mathlib download required).
 
 ```sh
-git clone --branch v1.1.0 https://github.com/wugang6812/six-column-connect-four.git
+git clone --branch v1.2.0 https://github.com/wugang6812/six-column-connect-four.git
 cd six-column-connect-four
 python3 scripts/verify.py core --jobs 2 --leanchecker
 python3 scripts/verify.py sources
@@ -56,7 +56,7 @@ Two standalone Lean 4 scripts are included under `scripts/`:
 - `scripts/Inspect.lean`: Given a compiled `LEAN_PATH` containing project `.olean` files, walks the raw kernel constant graph (`env.toKernelEnv.find?`) from any list of target theorem names, reporting all reachable constants, reached project modules, raw axioms, and any reachable `unsafe`/`partial` definitions without relying solely on cached axiom summaries.
 - `scripts/ReadHeaders.lean` emits direct imports from `Lean.parseImports'`. The verifier compares these records with `certificates/imports.json` when `--check-headers` is requested. Comparing object imports requires separate output from `Inspect.lean`.
 
-## Why `v1.1.0` distributes sources only (no `.olean` cache)
+## Why `v1.2.0` distributes sources only (no `.olean` cache)
 
 The historical even object tree contains 14,205 modules (12,887,192,136 bytes, 12.00 GiB). Its direct local import sets differ from the patched inventory for 493 modules. The historical odd tree contains 28,768 modules (79,866,762,192 bytes, 74.38 GiB). These are separate measurements of the earlier trees. The packaged proof is distributed as source.
 
@@ -68,16 +68,26 @@ The historical even object tree contains 14,205 modules (12,887,192,136 bytes, 1
 
 See [`tools/README.md`](../tools/README.md) for compiling `tools/independent_solver/c4wdl.c`, `c4wdl2.c`, and the C++ certificate tools (`zlib1g-dev` required).
 
-The [complete Chinese paper](../paper/zh/six_columns_complete_zh.pdf) is supplied as a finished PDF. To check the pinned SHA-256, title, byline, page count and text on all 34 pages, install Poppler and run the export script. It preserves the original PDF bytes.
+The [complete English paper](../paper/en/six_columns_complete_en.pdf) (42 pages) and [complete Chinese paper](../paper/zh/six_columns_complete_zh.pdf) (34 pages) are supplied as finished PDFs together with their standalone single-file LaTeX sources (`paper/en/six_columns_complete_en.tex` and `paper/zh/six_columns_complete_zh.tex`). To check the pinned SHA-256, title, byline, page count, and non-empty extracted text on all pages of both PDFs, install Poppler and run the export script (which preserves the original PDF bytes):
 
 ```sh
 sudo apt-get install poppler-utils
 python3 scripts/build_paper.py --out _build/paper
 ```
 
+To re-typeset either manuscript locally from its single-file LaTeX source (in a clean directory, 3 passes for cross-references):
+
+```sh
+# English (pdflatex, standard TeX Live packages: mathpazo, helvet, lmtt, microtype, tikz, cleveref)
+pdflatex -interaction=nonstopmode -halt-on-error paper/en/six_columns_complete_en.tex
+
+# Chinese (xelatex, Noto Serif/Sans/Mono CJK SC + Linux Libertine O + mathpazo)
+xelatex -interaction=nonstopmode -halt-on-error paper/zh/six_columns_complete_zh.tex
+```
+
 ## Historical releases
 
-The paper cites `v1.0.0` for the proof archive. That release also preserves the [earlier even-height manuscripts and LaTeX sources](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper). Check out that tag to typeset those editions with its original script.
+Both complete manuscripts cite `v1.0.0` for the proof archive. Release `v1.1.0` added the initial Chinese complete manuscript, and `v1.2.0` adds the matching English complete manuscript, includes the LaTeX sources of both editions, and fixes one section cross-reference in §10.5 of the Chinese edition while keeping all 42,994 Lean modules and 16 certificate source archives unchanged. Release `v1.0.0` also preserves the [earlier even-height manuscripts and LaTeX sources](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper). Check out that tag to typeset those editions with its original script.
 
 The earlier bilingual manuscripts cite the original `v0.1.0` archive. Use `v0.1.1` or later to obtain the missing `PackedBindings` import. In the manuscript discussion of the H4 and H6 cold rebuild, the total of 106 includes the audit file (7 + 98 + 1).
 

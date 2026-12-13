@@ -1,4 +1,4 @@
-"""Verify and export the published Chinese PDF without changing its bytes."""
+"""Verify and export the published English and Chinese PDFs without changing their bytes."""
 import argparse
 import hashlib
 import os
@@ -6,9 +6,20 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "paper" / "zh" / "six_columns_complete_zh.pdf"
-SHA256 = "7720951e81dd17c6198ffef3eab375b00a98f2891ba528334080f69a8f6b724e"
-TITLE = "六列四子棋的完整分类"
+PAPERS = [
+    {
+        "path": ROOT / "paper" / "en" / "six_columns_complete_en.pdf",
+        "sha256": "1d3e55a2d03c3664682c6dbc3f548f740c2e09f37fff618f4aa13d54b75fa8c0",
+        "title": "A Complete Classification of Six-Column Connect Four",
+        "pages": 42,
+    },
+    {
+        "path": ROOT / "paper" / "zh" / "six_columns_complete_zh.pdf",
+        "sha256": "ec18d306f894a6e3e6b86088e994777c495d0a9259315a2b670432b596686458",
+        "title": "六列四子棋的完整分类",
+        "pages": 34,
+    },
+]
 
 
 def poppler(*args):
@@ -19,36 +30,45 @@ def poppler(*args):
     )
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    data = PAPER.read_bytes()
-    if hashlib.sha256(data).hexdigest() != SHA256:
-        raise ValueError("Unexpected manuscript SHA-256")
+def verify_and_export(spec, out_dir):
+    paper = spec["path"]
+    sha256 = spec["sha256"]
+    title = spec["title"]
+    page_count = spec["pages"]
+    data = paper.read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError(f"Unexpected manuscript SHA-256 for {paper.name}")
     fields = {}
-    for line in poppler("pdfinfo", str(PAPER)).splitlines():
+    for line in poppler("pdfinfo", str(paper)).splitlines():
         key, _, value = line.partition(":")
         fields[key] = value.strip()
     expected = {
-        "Title": TITLE,
+        "Title": title,
         "Author": "GPT, Claude, and Gemini",
-        "Pages": "34",
+        "Pages": str(page_count),
         "Encrypted": "no",
         "JavaScript": "no",
     }
     for key, value in expected.items():
         if fields.get(key) != value:
-            raise ValueError(f"Unexpected PDF field {key}")
-    text = poppler("pdftotext", "-enc", "UTF-8", str(PAPER), "-")
+            raise ValueError(f"Unexpected PDF field {key} in {paper.name}: got {fields.get(key)!r}")
+    text = poppler("pdftotext", "-enc", "UTF-8", str(paper), "-")
     pages = text.rstrip("\f").split("\f")
-    if len(pages) != 34 or not all(p.strip() for p in pages) or TITLE not in pages[0]:
-        raise ValueError("Unexpected text or empty page in manuscript")
-    args.out.mkdir(parents=True, exist_ok=True)
-    target = args.out / PAPER.name
-    if target.resolve() != PAPER.resolve():
+    if len(pages) != page_count or not all(p.strip() for p in pages) or title not in pages[0]:
+        raise ValueError(f"Unexpected text or empty page in {paper.name}")
+    target = out_dir / paper.name
+    if target.resolve() != paper.resolve():
         target.write_bytes(data)
-    print(f"{target.name}: 34 pages, SHA-256 {SHA256}")
+    print(f"{target.name}: {page_count} pages, SHA-256 {sha256}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    for spec in PAPERS:
+        verify_and_export(spec, args.out)
 
 
 if __name__ == "__main__":

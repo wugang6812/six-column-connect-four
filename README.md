@@ -9,13 +9,13 @@ On a gravity Connect Four board with **six columns and any positive finite heigh
 | Odd $H = 2m + 1 \ge 7$ | **First player (Black) wins** | `C4W6OddWin.c4w6_all_odd_win_iff_unconditional` (`C4W6AllOddWinUnconditional.lean`) |
 | $6 \times \infty$ (no ceiling) | **Draw** (literature result, included for completeness) | `C4W6Inf.six_columns_inf_draw` (`SixColumnsInfinite_PureCore.lean`) |
 
-**[Complete classification of six-column Connect Four](paper/zh/six_columns_complete_zh.pdf)** · Chinese PDF, 34 pages, revised December 12, 2026
+**[A Complete Classification of Six-Column Connect Four (English PDF)](paper/en/six_columns_complete_en.pdf)** · 42 pages ([LaTeX source](paper/en/six_columns_complete_en.tex)) · **[中文版 PDF](paper/zh/six_columns_complete_zh.pdf)** · 34 pages ([LaTeX source](paper/zh/six_columns_complete_zh.tex)), December 12, 2026
 
-The paper covers the low-height draws and the winning strategies at even and odd heights. Appendix C maps the results to Lean declarations. Start with [CheckAllEndpoints.lean](lean/CheckAllEndpoints.lean) for the formal statements.
+Both editions cover the low-height draws and the winning strategies at even and odd heights. Appendix C maps the results to Lean declarations. Start with [CheckAllEndpoints.lean](lean/CheckAllEndpoints.lean) for the formal statements.
 
-In `v1.1.0`, this paper supersedes the even-height manuscripts. All 42,994 Lean modules and 16 certificate source archives are unchanged from `v1.0.0`. The earlier English and Chinese papers and their LaTeX sources are available at [v1.0.0](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper).
+In `v1.2.0`, the English complete manuscript and the single-file LaTeX sources of both editions are added alongside a minor section cross-reference fix in the Chinese manuscript (`§10.5 → §10.3`). All 42,994 Lean modules and 16 certificate source archives are unchanged from `v1.0.0` and `v1.1.0`. The earlier even-height papers and their LaTeX sources remain preserved at [v1.0.0](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper).
 
-[Version 1.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.1.0) · [Reproduction guide](docs/reproduction.md) · [中文说明](README.zh-CN.md) · [CI history](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994)
+[Version 1.2.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0) · [Reproduction guide](docs/reproduction.md) · [中文说明](README.zh-CN.md) · [CI history](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.1.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48990840782) · [v1.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994)
 
 ## Main theorems
 
@@ -72,27 +72,27 @@ python3 scripts/verify.py full      --jobs 2   # all 42,994 modules (complete po
 
 The 16 deterministic source archives total 161,571,836 bytes (154.09 MiB). Historical object trees measured 12.00 GiB for even heights and 74.38 GiB for odd heights. The release distributes source files. See [reproduction](docs/reproduction.md) for offline commands and the differences between this checkout and the original tag. The `v1.0.0` version of `full-even` selected 14,018 modules.
 
-## Proof inventory (`v1.1.0`, 42,994 unique project modules)
+## Proof inventory (`v1.2.0`, 42,994 unique project modules)
 
 | Family | Location | Modules | Role |
 | --- | --- | ---: | --- |
 | Core theory, checkers, $H\in\{1,2,3,4,5\}$, `RuleAudit`, $6\times\infty$, top entries | Git (`lean/`) | 174 | 106 even core/entries + 43 odd core/entries + 25 `SmallDrawsAll`/`RuleAudit` modules (149 cold-compiled in CI `verify.py core`) |
-| 7 even-height source archives (`c4w6-h6` .. `c4w6-witness34-w14`) | Release `v1.1.0` | 14,103 | $H=6$ (97), `PureAir` (8,586), `SWTables` (1,059), `Witness14/22` (71), `Witness34` W10/W12/W14 (4,290); 37.15 MB total |
-| `c4w6-odd-base-source.zip` | Release `v1.1.0` | 150 | Finite odd bases (`H=7`, `222 H=9`) and `W7Core` helpers |
-| `c4w6-odd-other-roots-source.zip` | Release `v1.1.0` | 690 | Odd canonical opening roots `212`, `244`, `252`, `263`, and `233Exits` |
-| `c4w6-odd-222-source.zip` | Release `v1.1.0` | 2,028 | Odd root `222` witness shards and shared blocks |
-| `c4w6-odd-233-core-source.zip` | Release `v1.1.0` | 320 | Odd root `233` core & center framework modules |
-| `c4w6-odd-233-prefix-side-source.zip` | Release `v1.1.0` | 1,191 | Odd root `233` prefix and side-branch witnesses |
-| `c4w6-odd-pinpoint-exits-source.zip` | Release `v1.1.0` | 16,014 | Pinpoint `Exit1`, `Exit5`, and `Exit6` roof proof shards |
-| `c4w6-odd-pinpoint-familyb-source.zip` | Release `v1.1.0` | 3,494 | Family B production leaves and `Assembly82` dependencies |
-| `c4w6-odd-astra-core-source.zip` | Release `v1.1.0` | 1,921 | Family B strict-D / bounds / watched-check core proofs |
-| `c4w6-odd-astra-round3-source.zip` | Release `v1.1.0` | 2,909 | Round 3 controllers closing the final 15/97 Family B representatives |
+| 7 even-height source archives (`c4w6-h6` .. `c4w6-witness34-w14`) | Release `v1.2.0` | 14,103 | $H=6$ (97), `PureAir` (8,586), `SWTables` (1,059), `Witness14/22` (71), `Witness34` W10/W12/W14 (4,290); 37.15 MB total |
+| `c4w6-odd-base-source.zip` | Release `v1.2.0` | 150 | Finite odd bases (`H=7`, `222 H=9`) and `W7Core` helpers |
+| `c4w6-odd-other-roots-source.zip` | Release `v1.2.0` | 690 | Odd canonical opening roots `212`, `244`, `252`, `263`, and `233Exits` |
+| `c4w6-odd-222-source.zip` | Release `v1.2.0` | 2,028 | Odd root `222` witness shards and shared blocks |
+| `c4w6-odd-233-core-source.zip` | Release `v1.2.0` | 320 | Odd root `233` core & center framework modules |
+| `c4w6-odd-233-prefix-side-source.zip` | Release `v1.2.0` | 1,191 | Odd root `233` prefix and side-branch witnesses |
+| `c4w6-odd-pinpoint-exits-source.zip` | Release `v1.2.0` | 16,014 | Pinpoint `Exit1`, `Exit5`, and `Exit6` roof proof shards |
+| `c4w6-odd-pinpoint-familyb-source.zip` | Release `v1.2.0` | 3,494 | Family B production leaves and `Assembly82` dependencies |
+| `c4w6-odd-astra-core-source.zip` | Release `v1.2.0` | 1,921 | Family B strict-D / bounds / watched-check core proofs |
+| `c4w6-odd-astra-round3-source.zip` | Release `v1.2.0` | 2,909 | Round 3 controllers closing the final 15/97 Family B representatives |
 
 The release scan covered 42,994 project modules and seven audit scripts. It reported no `#eval` or other forbidden matches after one SHA-256-pinned exception. The elaboration helper `partial def lbCollect` in `Witness233Core/FamilyBD0LowBand.lean` and its recursive implementation were absent from the four audited odd endpoint dependency lists. The scanner is a lexical check. See the [audit summary](receipts/v100_audit_summary.md) for the independent kernel checks.
 
 ## Citation and related work
 
-The complete manuscript carries the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT. The manuscript uses CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
+The complete manuscripts carry the byline **GPT, Claude, and Gemini**. Original code and Lean sources are licensed under MIT. The manuscripts and their LaTeX sources use CC BY 4.0. [Citation](CITATION.cff) · [Code license](LICENSE) · [Manuscript license](paper/LICENSE.txt) · [Third-party notices](THIRD_PARTY.md)
 
 Sibling repositories in the narrow Connect Four series:
 - [Narrow Connect Four (widths 1–4)](https://github.com/wugang6812/narrow-connect-four)

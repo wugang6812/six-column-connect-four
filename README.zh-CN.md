@@ -9,13 +9,13 @@
 | 奇数 $H = 2m + 1 \ge 7$ | **先手（黑方）必胜** | `C4W6OddWin.c4w6_all_odd_win_iff_unconditional`（[`C4W6AllOddWinUnconditional.lean`](lean/C4W6AllOddWinUnconditional.lean)） |
 | $6 \times \infty$（无顶条带） | **和棋**（已有文献结论，附带零证书证明） | `C4W6Inf.six_columns_inf_draw`（[`SixColumnsInfinite_PureCore.lean`](lean/SixColumnsInfinite_PureCore.lean)） |
 
-**[《六列四子棋的完整分类》](paper/zh/six_columns_complete_zh.pdf)** · 中文 PDF，34 页，2026 年 12 月 12 日修订稿
+**[《六列四子棋的完整分类》（中文 PDF）](paper/zh/six_columns_complete_zh.pdf)** · 34 页（[LaTeX 源码](paper/zh/six_columns_complete_zh.tex)） · **[English PDF](paper/en/six_columns_complete_en.pdf)** · 42 页（[LaTeX source](paper/en/six_columns_complete_en.tex)），2026 年 12 月 12 日
 
-论文讨论低高度和棋、偶高后手胜和奇高先手胜。附录 C 将文中的结论对应到 Lean 声明。可从[联合检查文件](lean/CheckAllEndpoints.lean)进入形式化证明。
+中英文双语完整稿均覆盖低高度和棋、偶高后手胜与奇高先手胜的完整证明。附录 C 将文中的结论对应到 Lean 声明。可从[联合检查文件](lean/CheckAllEndpoints.lean)进入形式化证明。
 
-`v1.1.0` 以这篇论文取代偶高论文。它沿用 `v1.0.0` 的 42,994 个 Lean 模块和 16 个证书源码包。旧版中英文论文和排版源文件仍可在 [v1.0.0](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper) 查阅。
+`v1.2.0` 加入了对应的英文完整论文、公开了两份论文的单个 LaTeX 源文件，并修订了中文版第 10.5 节中的一处小节交叉引用（指向第 10.3 节）。全部 42,994 个 Lean 模块与 16 个证书源码包均与 `v1.0.0`、`v1.1.0` 完全一致。早期的偶高版双语论文及排版源文件仍可在 [v1.0.0](https://github.com/wugang6812/six-column-connect-four/tree/v1.0.0/paper) 查阅。
 
-[正式版与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.1.0) · [复现与验证说明](docs/reproduction.md) · [English README](README.md) · [CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994)
+[正式版与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0) · [复现与验证说明](docs/reproduction.md) · [English README](README.md) · [CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.1.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48990840782) · [v1.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48977407635) · [v0.1.1 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/48969664994)
 
 ## 核心定理
 

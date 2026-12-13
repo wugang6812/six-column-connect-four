@@ -1,0 +1,1659 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[sc]{mathpazo}
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import,main]{chinese}
+% Chinese has no italic: emphasis (defined terms, run-in heads) is set in the sans face, as is customary
+\babelfont{rm}[Ligatures=TeX,ItalicFont={Noto Sans CJK SC},BoldItalicFont={Noto Sans CJK SC Bold}]{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}[Scale=0.92]{Noto Sans Mono CJK SC}
+\newfontfamily\latinrm{Linux Libertine O}[Ligatures=TeX]
+% Line breaks between Chinese text and inline math, code or references
+\XeTeXinterchartokenstate=1
+\chardef\zhIdeo=1 \chardef\zhClose=2 \chardef\zhOpen=3
+\count255="3400 \loop\XeTeXcharclass\count255=\zhIdeo \ifnum\count255<"4DBF \advance\count255 by 1 \repeat
+\count255="4E00 \loop\XeTeXcharclass\count255=\zhIdeo \ifnum\count255<"9FFF \advance\count255 by 1 \repeat
+\XeTeXcharclass`，=\zhClose \XeTeXcharclass`。=\zhClose \XeTeXcharclass`；=\zhClose
+\XeTeXcharclass`：=\zhClose \XeTeXcharclass`、=\zhClose \XeTeXcharclass`！=\zhClose
+\XeTeXcharclass`？=\zhClose \XeTeXcharclass`）=\zhClose \XeTeXcharclass`”=\zhClose
+\XeTeXcharclass`’=\zhClose \XeTeXcharclass`》=\zhClose \XeTeXcharclass`】=\zhClose
+\XeTeXcharclass`（=\zhOpen \XeTeXcharclass`“=\zhOpen \XeTeXcharclass`‘=\zhOpen
+\XeTeXcharclass`《=\zhOpen \XeTeXcharclass`【=\zhOpen
+% A break point is added only where the previous node is not glue or a penalty, so that
+% ties (~) and spaces keep their meaning; none is kept before a closing mark or after an opening one.
+\newif\ifzhafteropen
+\def\zhbreak{\ifnum\lastnodetype>-1 \ifnum\lastnodetype<11 \allowbreak\fi\fi}
+\XeTeXinterchartoks\zhIdeo 4095={\zhbreak}
+\XeTeXinterchartoks\zhClose 4095={\zhbreak}
+\XeTeXinterchartoks\zhOpen 4095={\global\zhafteropentrue}
+\XeTeXinterchartoks 4095 \zhIdeo={\ifzhafteropen\global\zhafteropenfalse\else\zhbreak\fi}
+\XeTeXinterchartoks 4095 \zhOpen={\global\zhafteropenfalse\zhbreak}
+\XeTeXinterchartoks 4095 \zhClose={\global\zhafteropenfalse\unpenalty}
+% babel makes ~ a shorthand; let it also remove a break point inserted just before it
+\makeatletter\declare@shorthand{system}{~}{\leavevmode\unpenalty\nobreak\ }\makeatother
+
+
+
+
+
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{hyperref}
+\usepackage[nameinlink]{cleveref}
+\crefname{section}{第}{第}\creflabelformat{section}{#2#1#3~节}
+\Crefname{section}{第}{第}
+\crefname{subsection}{第}{第}\creflabelformat{subsection}{#2#1#3~节}
+\Crefname{subsection}{第}{第}
+\crefname{appendix}{附录}{附录}\Crefname{appendix}{附录}{附录}
+\crefname{theorem}{定理}{定理}\Crefname{theorem}{定理}{定理}
+\crefname{lemma}{引理}{引理}\Crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}\Crefname{corollary}{推论}{推论}
+\crefname{proposition}{命题}{命题}\Crefname{proposition}{命题}{命题}
+\crefname{definition}{定义}{定义}\Crefname{definition}{定义}{定义}
+\crefname{example}{例}{例}\Crefname{example}{例}{例}
+\crefname{remark}{注}{注}\Crefname{remark}{注}{注}
+\crefname{table}{表}{表}\Crefname{table}{表}{表}
+\crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+\crefname{enumi}{}{}
+\newcommand{\crefpairconjunction}{与}
+\newcommand{\crefmiddleconjunction}{、}
+\newcommand{\creflastconjunction}{与}
+\newcommand{\crefrangeconjunction}{至}
+
+\definecolor{primary}{RGB}{20,54,93}
+\definecolor{accent}{RGB}{18,110,98}
+\definecolor{warn}{RGB}{168,50,50}
+\definecolor{gold}{RGB}{176,120,20}
+\definecolor{softbg}{RGB}{244,247,251}
+\definecolor{gridgray}{RGB}{176,184,194}
+\definecolor{stoneB}{RGB}{30,30,30}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=primary,
+  pdftitle={六列四子棋的完整分类},
+  pdfauthor={GPT, Claude, and Gemini}
+}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Float placement: allow fuller pages of floats and text
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 2fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+% Chinese theorem heads: bold name and number, note in full-width brackets, no trailing point
+\newtheoremstyle{zhthm}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{1em}%
+  {\thmname{#1}\thmnumber{\ #2}\thmnote{\mdseries（#3）}}
+\theoremstyle{zhthm}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+% TeX Live 2025+ cleveref compatibility for shared theorem counters and appendices
+\makeatletter
+\@ifundefined{AddToHook}{}{%
+  \AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}%
+  \AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}%
+  \AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}%
+  \AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}%
+  \AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}%
+  \AddToHook{env/example/begin}{\crefalias{theorem}{example}}%
+}
+\makeatother
+\newtheorem{example}[theorem]{例}
+\renewcommand{\proofname}{证明}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par\pushQED{\qed}\normalfont
+  \topsep6\p@\@plus6\p@\relax\trivlist\item[\hskip\labelsep\bfseries #1]\hspace{1em}\ignorespaces}
+  {\popQED\endtrivlist\@endpefalse}
+\makeatother
+\AtBeginDocument{%
+  \DeclareRobustCommand{\nobreakspace}{\leavevmode\unpenalty\nobreak\ }%
+  \renewcommand{\contentsname}{目录}%
+  \renewcommand{\abstractname}{摘要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\appendixname}{附录}}
+
+% Lean identifiers and pointers
+\newcommand{\code}[1]{{\upshape\texttt{\small\nolinkurl{#1}}}}
+% Lean pointer at the end of a statement: on the last line if it fits, otherwise flush right on its own line
+\newcommand{\lean}[1]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil
+  \hbox{\small(Lean: \code{#1})}\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\leanref}[1]{(Lean: \code{#1})}
+% Lean pointer to a theorem applied to one argument
+\newcommand{\leanapp}[2]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil
+  \hbox{\small(Lean: \code{#1}~\code{#2})}\parfillskip=0pt\finalhyphendemerits=0\par}}
+
+% Board notation
+\newcommand{\B}{\mathrm{B}}
+\newcommand{\W}{\mathrm{W}}
+\newcommand{\col}[1]{[#1]}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\WWin}{\mathrm{WWin}}
+\newcommand{\Four}{\mathrm{Four}}
+\newcommand{\Live}{\mathrm{Live}}
+\newcommand{\Free}{\mathrm{Free}}
+\newcommand{\Cone}{\mathrm{Cone}}
+\newcommand{\Allowed}{\mathrm{Allowed}}
+\newcommand{\Stretch}{\mathrm{stretch}}
+\newcommand{\down}{\mathrm{down}}
+\newcommand{\play}{\mathrm{play}}
+\newcommand{\holes}{\mathrm{holes}}
+\newcommand{\need}{\mathrm{need}}
+
+\newcommand{\takeaway}[1]{%
+  \par\smallskip\noindent\colorbox{softbg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{2pt}#1\vspace{2pt}}}\par\smallskip}
+
+% Stones for TikZ boards
+\tikzset{
+  bst/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=4.6mm},
+  wst/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=4.6mm},
+  cellbox/.style={draw=gridgray,thin},
+}
+
+% Lean statements typed with TeX escapes (for use inside tables and other arguments)
+\newcommand{\lst}[1]{{\upshape\frenchspacing\texttt{\small #1}}}
+
+% ===== front =====
+\title{\vspace{-10mm}\textbf{六列四子棋的完整分类}\\[6pt]
+\large 偶数高度后手胜、奇数高度先手胜与 Lean~4 内核证明}
+\author{\normalsize GPT \ \& \ Claude \ \& \ Gemini}
+\date{\normalsize 2026 年 12 月 12 日}
+
+\begin{document}
+\maketitle
+\vspace{-5mm}
+
+\begin{abstract}
+\noindent
+我们确定了六列空盘重力四子棋在每个正整数高度 $h$ 上的博弈值：$h\in\{1,2,3,5\}$ 时和棋；$h=2m\ge 4$ 时后手胜；$h=2m+1\ge 7$ 时先手胜。Tromp 的穷举表给出了 $4\le h\le 9$ 的取值，本文对所有高度一次证明，回答了五列论文为六列留下的开放问题。
+
+偶数高度的核心工具是\emph{拉伸锥}：在每一列选一个切点，把切点处的两行再复制一份。满足带条件与间隔条件的拉伸既不产生也不破坏四连；拉伸后棋盘上的每一着，都对应代表局面在同一列的有限个变体之一。于是一张有限的闭合表可以覆盖所有更高偶数高度上的同形局面；表的叶是后手的配对策略，截断定理把“对任意多的插入行成立”化为有限次检查。先手的六种首着经镜像化为三个根，各有一份高度 $8$ 的混合见证。
+
+奇数高度需要另一种叶。\emph{奇高配对叶}让先手在大多数列上认领奇数行，用一个封顶列上的静态威胁吸收奇偶，并检查后手四连的时序；空气单调定理把叶推到所有更高的奇数高度。先手首着下第~$2$~列，后手的六种应着给出六个根。五个根由影子投影、有限证书与 C 锥、G 锥上的混合见证在高度 $7$、$9$ 或 $11$ 上处理。第六个根是一座中央塔：先手在第~$3$~列跟着后手堆子，后手可以在任意高度离开。各出口的义务对棋盘高度与出塔高度一致地证明，用到屋顶与影子模型、对塔高与梯高参数化的双梯自动机，以及只在带旗标的缝中做全局切的旗标锥上的 $97$ 个代表局面。出口 $2$ 和出口 $5$ 都调整过应着；在出口 $5$，有限高度的精确复验排除了原方案中的两个分支。
+
+两个高度族的胜负定理与四个小高度的和棋定理都有无条件的 Lean~4 证明，共 $42{,}994$ 个模块，不使用 Mathlib，没有 \code{sorry}、\code{native_decide} 或自定义公理。从四个奇高终点出发遍历的 $910{,}966$ 个内核常量只依赖 \code{propext}、\code{Classical.choice} 与 \code{Quot.sound}；奇高闭包的原生审计在 Linux 与 Windows 上输出逐字节相同。
+
+\medskip
+\noindent\textbf{关键词：}重力四子棋；完整分类；后手胜；先手胜；拉伸锥；配对策略；奇高配对叶；中央塔；双梯；Lean~4。
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+{\small\tableofcontents}
+\bigskip
+
+% ===== intro =====
+\section{引言}
+\label{sec:intro}
+
+\subsection{结果}
+
+重力四子棋在 $w$~列、$h$~行的棋盘上进行。双方轮流把一枚棋子投入一个未满的列，棋子落到该列最低的空格。谁先在横、竖或斜方向上连成四子就获胜，对局随即结束；如果棋盘下满时没有人连成四子，就是和棋。我们把先手记作 $\B$，后手记作 $\W$。
+
+\begin{theorem}[完整分类]
+\label{thm:main}
+设 $h\ge 1$。在六列空盘 $6\times h$ 上：
+\begin{enumerate}[label=(\roman*),nosep]
+  \item 若 $h\in\{1,2,3,5\}$，双方都没有必胜策略，即和棋；
+  \item 若 $h$ 为偶数且 $h\ge 4$，后手有必胜策略；
+  \item 若 $h$ 为奇数且 $h\ge 7$，先手有必胜策略。
+\end{enumerate}
+\lean{CheckAllEndpoints.c4w6_all_positive_heights}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{六列空盘的博弈值。}
+\label{tab:values}
+\small
+\begin{tabular}{@{}l c c c c c c c c c@{}}
+\toprule
+$h$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $2m\ge 8$ & $2m+1\ge 9$ \\
+\midrule
+结果 & 和 & 和 & 和 & 后手胜 & 和 & 后手胜 & 先手胜 & 后手胜 & 先手胜 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\cref{thm:main} 由三条定理组装而成。
+
+\begin{theorem}[所有偶数高度]
+\label{thm:even}
+对每个 $m\ge 2$，六列空盘 $6\times 2m$ 上后手有必胜策略：无论先手怎样下，后手都能在先手连成四子之前、棋盘下满之前连成四子。在 $6\times 2$ 上后手没有必胜策略。
+\lean{PairLeaf180.AllEven.c4w6_all_even_characterization}
+\end{theorem}
+
+\begin{theorem}[所有奇数高度]
+\label{thm:odd}
+对每个 $m\ge 0$，先手在六列空盘 $6\times(2m+1)$ 上有必胜策略，当且仅当 $m\ge 3$。
+\lean{C4W6OddWin.c4w6_all_odd_win_iff_unconditional}
+\end{theorem}
+
+\begin{theorem}[低高度和棋]
+\label{thm:draws}
+在 $6\times1$、$6\times2$、$6\times3$、$6\times5$ 上，先手与后手都没有必胜策略。
+\lean{SmallDrawsAll}
+\end{theorem}
+
+偶数高度的证明中，后手对先手首着第~$1$ 至 $6$~列的应着依次是第~$4$、$2$、$4$、$3$、$5$、$3$~列（高度 $6$ 起）。奇数高度的证明中，先手首着下第~$2$~列；后手应第~$1$ 至 $6$~列时，先手的第二着依次是第~$2$、$2$、$3$、$4$、$2$、$3$~列。两套证明用两个谓词表述，$\WWin$ 表示后手胜，$\mathrm{BWin}$ 表示先手胜；它们谈论的是字面上同一个空棋盘，并且同一局面不可能同时满足两者（\cref{sec:formalstmt}）。这一点让三条定理合成 \cref{thm:main}。“必胜策略”与形式谓词之间的精确关系见 \cref{sec:rules}。
+
+\subsection{背景}
+
+标准 $7\times 6$ 棋盘的四子棋由 Allen 与 Allis 解决为先手必胜。Allis 的硕士论文发表于 1988 年，Allen 的计算机求解短文发表于 1989 年 \cite{allen1989,allis1988}。Allis 的论文还提出了 \emph{claimeven} 等策略规则；在他的约定里先手称为白方，与本文相反，因此本文一律用“先手”“后手”。Tromp 用穷举搜索算出了宽与高都在 $4$ 到 $11$ 之间、宽 + 高 $\le 15$ 的棋盘的博弈值 \cite{tromp2008,tromp2026}。对六列，他的表给出高度 $4$ 到 $9$：$6\times5$ 和棋，$6\times4$、$6\times6$、$6\times8$ 后手胜，$6\times7$、$6\times9$ 先手胜；高度 $1$ 到 $3$ 不在表中。这些都是固定棋盘的计算结果；本文的定理一次处理所有高度。
+
+对一到四列，配套论文 \cite{narrow14,fourcol} 给出了双方在每个有限高度上的不败策略；五列论文 \cite{c4w5} 证明了五列在任意有限高度上都是和棋。五列论文在开放问题中指出：六列的博弈值随高度变化，所以关于六列的一般定理必须证明取胜，而不只是不败；它所用的下移、认领与分区都是为不败而陈述的，拉伸能否为强制取胜提供证书尚不清楚。本文对两种奇偶都给出肯定的回答。本文此前的版本只处理偶数高度；现在的版本取代它，并补上奇数高度与低高度的和棋。
+
+全高度的结果在相关游戏中也有先例。Yamaguchi 等人证明了左右与向上都无界的四子棋是和棋 \cite{yamaguchi2012}；他们随后为除宽 $2$、$6$、$11$ 之外的无顶圆柱棋盘给出双方不败的策略，并由此得到任意有限宽度的无顶条带都是和棋 \cite{yamaguchi2014}。Steele 与 Larremore 证明，在 mis\`ere 规则（先连成 $k$ 子者输）下，$k\le w$ 的每个偶数高度棋盘都是后手胜 \cite{steele2024}。
+
+\subsection{六列有什么不同}
+\label{sec:why6}
+
+\begin{itemize}
+  \item \textbf{要证的是取胜，而且胜方随奇偶变化。}五列的工具只需阻止对手连四。这里偶数高度要证后手取胜，奇数高度要证先手取胜，高度 $5$ 又是和棋。表中的每个对手节点都要对对手的每一着给出取胜的应着，叶子必须能逼出己方四连，而不只是挡住对方。
+  \item \textbf{奇偶性。}拉伸每次插入两行，保持高度的奇偶，所以偶数高度与奇数高度可以共用同一套锥。叶子却不能共用：偶数高度的配对叶是后手的 claimeven 的推广，它的可靠性依赖偶数高度（\cref{sec:leaves}）；奇数高度需要一种为先手服务的叶，其中一列要被一个静态威胁封顶（\cref{sec:oddleaf}）。
+  \item \textbf{开局要靠计算。}我们没有找到能处理六列开局的简单跟盖规则。偶数高度为三个根各计算一张高度 $8$ 的开局图；奇数高度为六个根计算高度 $7$ 到 $13$ 的见证。叶子处才使用配对。
+  \item \textbf{切点按列选取。}五列的净切拉伸在所有列的同一层位切开 \cite{c4w5}。六列的取胜策略中，有的列会筑起很高的塔，有的列一直很低，同一层位往往切不开。本文的拉伸允许每列有自己的切点，代价是需要列与列之间的间隔条件，以及更多的走子变体（\cref{sec:cone}）。
+  \item \textbf{一座没有固定高度的塔。}奇数高度的根 $233$ 中，后手可以在中央列一直堆子，先手跟着盖上，后手到任意高度再离开。塔高与棋盘高度是两个独立的参数，固定高度的证书无法同时覆盖它们；需要对棋盘高度与塔高同时成立的论证（\cref{sec:tower}）。
+\end{itemize}
+
+\subsection{证明概览}
+
+\begin{table}[!htbp]
+\centering
+\caption{各种情形及其证明。}
+\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+\textbf{高度} & \textbf{结果} & \textbf{方法} & \textbf{节} \\
+\midrule
+$1$、$3$ & 和 & 只有横线；后手的列配对防住先手，先手的有限策略树防住后手 & \cref{sec:h13} \\
+$2$ & 和 & 列配对防住先手；封住中央列防住后手 & \cref{sec:h2} \\
+$4$、$6$ & 后手胜 & 有限策略证书 & \cref{sec:h46} \\
+$5$ & 和 & 后手的有限防守文件；颜色交换后先手的封顶配对与剪枝图 & \cref{sec:h5} \\
+$7$ & 先手胜 & 有限证书，$34{,}337$ 个节点 & \cref{sec:h7} \\
+$2m\ge 8$ & 后手胜 & 镜像约化到三个根；高度 $8$ 的混合见证；闭合表与拉伸锥 & \cref{sec:cone,sec:leaves,sec:roots} \\
+$2m+1\ge 9$ & 先手胜 & 首着第~$2$~列，六个根；奇高配对叶、锥、影子投影；中央塔的出口与双梯；$97$ 个代表局面 & \cref{sec:oddtools,sec:oddroots,sec:tower} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+偶数高度 $8$ 以上的证明用到四个工具，均在 \cref{sec:cone,sec:leaves} 中陈述：
+\begin{enumerate}
+  \item \textbf{拉伸与锥。}在每列的切点处把两行再复制一份，棋盘升高两行。满足带条件与间隔条件的拉伸称为允许的拉伸；由一个局面经有限次允许拉伸得到的全部局面构成它的\emph{锥}。锥中局面与原局面有完全相同的四连。
+  \item \textbf{走子转移。}锥中局面上的一着，落在原局面同一列的某个\emph{变体}的锥里；变体只有有限个。
+  \item \textbf{有限表。}若一组代表局面在“所有变体都回到表中”的意义下封闭，则它们锥中的全部局面都是后手胜。证明对空格数归纳。
+  \item \textbf{配对叶与截断。}表的叶子是配对策略。插入的行可以任意多，截断定理说明只需检查每个倍数不超过 $h/2+16$ 的情形。
+\end{enumerate}
+
+奇数高度沿用前三个工具，并增加四个（\cref{sec:oddtools,sec:tower}）：
+\begin{enumerate}[resume]
+  \item \textbf{奇高配对叶与空气单调。}先手在其余各列认领奇数行，封顶列上的静态威胁吸收奇偶；对后手可能的四连检查时序。叶在某个奇数高度成立且每列顶上留有四行空气时，它在所有更高的奇数高度上成立。
+  \item \textbf{两种锥与混合见证。}C 锥即偶数高度的拉伸锥；G 锥由全局切生成，切点高度在所有列上一致。一份见证图中可以混用两种节点。
+  \item \textbf{影子投影。}把高处的列投影到一个奇数天花板之下，天花板以上的格子按后手、先手成对填充。一张影子表同时覆盖所有更高的奇数高度。
+  \item \textbf{中央塔。}根 $233$ 的塔高 $t_2$ 是一个独立参数。我们用对 $(H,t_2)$ 同时成立的陈述描述塔的每个出口，再用屋顶模型、按塔高与梯高参数化的双梯自动机，以及只在带旗标的缝中做全局切的旗标锥逐一证明它们。
+\end{enumerate}
+
+\subsection{机器检查的范围}
+
+两个高度族的胜负定理与四个小高度的和棋定理都有无条件的 Lean~4 \cite{lean4} 证明（工具链 \code{v4.34.0-rc2}），只用 Lean 核心库与 \code{Std}，不使用 Mathlib。证明共 $42{,}994$ 个模块：偶数高度 $14{,}209$ 个，奇数高度 $28{,}768$ 个（其中 $8$ 个底层模块与偶数高度逐字节相同），低高度和棋与规则审计 $25$ 个。每个证书都通过内核归约检查（\code{decide +kernel}）；没有任何证明使用 \code{sorry} 或 \code{native_decide}，也没有添加任何公理。终点定理只依赖 \code{propext}、\code{Classical.choice} 与 \code{Quot.sound}。发布版的持续集成从零编译了 $149$ 个核心模块；全库的检查依据存档的原生构建与审计记录，\cref{sec:formal} 说明各项检查的覆盖范围。证书由 C++ 与 Python 程序生成，但这些程序不必被信任：错误或缺失的条目会让内核检查失败。\cref{sec:formal} 列出需要信任的定义、构建记录和独立核验。
+
+本文正文负责解释证明；形式陈述是每个结果旁边标注的 Lean 定理。只有 \cref{lem:strategy} 仅在纸面上证明，它说明形式化的 $\WWin$ 与 $\mathrm{BWin}$ 与通常意义下的必胜策略一致。
+
+\subsection{约定}
+\label{sec:conventions}
+
+列从左到右编号为 $1$ 到 $6$，行从底部的 $1$ 开始向上编号。Lean 使用从 $0$ 开始的列号，所以本文的第~$c$~列在 Lean 中是 \code{c-1}；行号与 Lean 一致，第 $0$ 行是地板。局面写成六个\emph{列字}，每个列字自下而上读，下标是高度，例如 $\col{\,\varnothing,\ \varnothing,\ \B,\ \W,\ \varnothing,\ \varnothing\,}_8$。轮到谁走由棋子数决定：两方子数相等时轮到 $\B$。着法序列写成所下各列的列号串，第一着属于 $\B$：$34$ 表示 $\B$ 下第~$3$~列，$\W$ 下第~$4$~列。Lean 的局面类型 \code{Pos} 用 \code{false} 表示先手、\code{true} 表示后手；奇数高度的证书把列打包成布尔列表时，\code{true} 表示先手子，这一约定只出现在证书格式中。
+
+\subsection{结构}
+
+\cref{sec:rules} 给出规则与形式陈述。\cref{sec:small} 处理高度 $1$ 到 $7$。\cref{sec:cone} 建立拉伸锥，\cref{sec:leaves} 介绍配对叶与截断定理，\cref{sec:roots} 给出偶数高度的开局约化与三个根。\cref{sec:oddtools} 介绍奇数高度的工具，\cref{sec:oddroots} 给出奇数高度的开局与六个根，\cref{sec:tower} 处理中央塔。\cref{sec:formal} 介绍形式化，\cref{sec:open} 列出开放问题。附录说明内核如何高效检查证书，独立复算正文引用的博弈值，并给出 Lean 声明索引。
+
+% ===== rules =====
+\section{规则与形式陈述}
+\label{sec:rules}
+
+本节给出定理所涉及的定义。它们是形式化中需要信任的部分（\cref{sec:tcb}），所以我们按 Lean 中的原样、用数学记号写出。
+
+\subsection{棋盘与着法}
+
+一列是一条\emph{轴}：一个自然数 $\mathrm{top}$ 和一个读取函数 $\mathrm{read}:\mathbb N\to\mathrm{Cell}$，其中
+\[
+  \mathrm{Cell}=\{\mathrm{floor},\ \mathrm{air}\}\cup\{\mathrm{stone}(x) : x\in\{\B,\W\}\}.
+\]
+$\mathrm{top}$ 是该列第一个空格的行号。局面是一个高度 $h$ 和六条轴：$p=(h,\ \mathrm{col}:\mathrm{Fin}\,6\to\mathrm{Axis})$。空棋盘 $\mathrm{emptyPos}\,h$ 的每一列都满足 $\mathrm{top}=1$，第 $0$ 行读作地板，其余各行读作空气。落子与合法性为
+\begin{align*}
+  \play(p,c,x) &= \text{把第 } c \text{ 列换成 } \bigl(\mathrm{top}+1,\ y\mapsto \text{若 } y=\mathrm{top} \text{ 则 } \mathrm{stone}(x) \text{ 否则 } \mathrm{read}(y)\bigr) \text{ 的 } p,\\
+  \Free(p,c) &\iff \mathrm{top}(p,c)\le h .
+\end{align*}
+一列有 $k$ 颗子时 $\mathrm{top}=k+1$，所以 $\Free(p,c)$ 恰好表示 $k<h$。从空棋盘出发只经 $\play$ 得到的局面，每列都是“地板、若干棋子、其上全是空气”的形状；Lean 中用谓词 \code{Stack} 记录这一点。
+
+\subsection{四连}
+
+一条线由四个格子组成，记为列函数 $cs:\mathrm{Fin}\,4\to\mathrm{Fin}\,6$ 与行偏移 $\mathit{off}:\mathrm{Fin}\,4\to\mathbb N$。线的形状 $\mathrm{Pattern}(cs,\mathit{off})$ 是以下之一：
+\begin{itemize}
+  \item 竖线：$cs(i)=cs(0)$，$\mathit{off}(i)=i$；
+  \item 横线与两条斜线：$cs(i)=cs(0)+i$（作为自然数相加），且 $\mathit{off}(i)=0$、$\mathit{off}(i)=i$ 或 $\mathit{off}(i)=3-i$。
+\end{itemize}
+颜色 $x$ 的四连是
+\begin{align*}
+  \Four(p,x) \iff{}& \exists\,cs,\ \mathit{off},\ \mathit{base}:\ \mathrm{Pattern}(cs,\mathit{off})\ \wedge\ 0<\mathit{base}\\
+  & \wedge\ \forall i,\ \ \mathit{base}+\mathit{off}(i)\le h\ \wedge\ \mathrm{read}_{cs(i)}(\mathit{base}+\mathit{off}(i))=\mathrm{stone}(x).
+\end{align*}
+列号相加用的是自然数，不是 $\mathrm{Fin}\,6$ 上的模加法，所以横线和斜线不会从第~$6$~列绕回第~$1$~列；行号限制在 $1$ 到 $h$ 之间，所以天花板以上的格子不参与四连。
+
+\subsection{先手胜与后手胜}
+
+$\Live(p)$ 表示双方都没有四连，且至少有一列未满。$\WWin(t,p)$ 是“后手必胜”的归纳定义，$t$ 表示轮到谁走（$t=\B$ 为先手）：
+\begin{gather*}
+\frac{\Four(p,\W)\quad \neg\Four(p,\B)}{\WWin(t,p)}\ (\mathrm{terminal})\qquad\quad
+\frac{\Live(p)\quad \Free(p,c)\quad \WWin(\B,\play(p,c,\W))}{\WWin(\W,p)}\ (\mathrm{white})\\[6pt]
+\frac{\Live(p)\quad \forall c,\ \Free(p,c)\to\WWin(\W,\play(p,c,\B))}{\WWin(\B,p)}\ (\mathrm{black})
+\end{gather*}
+三条规则的含义是：terminal，后手已连成四子而先手没有；black，轮到先手时，先手的每一步合法着都通向后手胜；white，轮到后手时，后手有一步合法着通向后手胜。
+
+“先手必胜”$\mathrm{BWin}(t,p)$ 是对称的定义，三条规则只把两种颜色的角色交换：
+\begin{gather*}
+\frac{\Four(p,\B)\quad \neg\Four(p,\W)}{\mathrm{BWin}(t,p)}\ (\mathrm{terminal})\qquad\quad
+\frac{\Live(p)\quad \Free(p,c)\quad \mathrm{BWin}(\W,\play(p,c,\B))}{\mathrm{BWin}(\B,p)}\ (\mathrm{black})\\[6pt]
+\frac{\Live(p)\quad \forall c,\ \Free(p,c)\to\mathrm{BWin}(\B,\play(p,c,\W))}{\mathrm{BWin}(\W,p)}\ (\mathrm{white})
+\end{gather*}
+\lean{BWin}
+
+这两个定义有三点值得注意。第一，对方有四连的局面永远不满足 terminal，所以对方已经获胜的局面不算己方胜。第二，下满而无四连的局面既不是 $\Live$，也不满足 terminal，所以和棋既不是 $\WWin$ 也不是 $\mathrm{BWin}$ \leanref{Landing.full_draw}。第三，非 terminal 的规则都要求 $\Live$，所以推导只能经过尚未分出胜负的局面。
+
+\begin{lemma}[策略解释]
+\label{lem:strategy}
+设 $p$ 是从空棋盘出发可以到达的局面，轮到 $t$ 走。$\WWin(t,p)$ 成立当且仅当后手从 $p$ 出发有一个策略，使得无论先手怎样下，对局都在后手连成四子、而先手没有四子时结束。把两种颜色交换，同样的结论对 $\mathrm{BWin}$ 与先手成立。
+\end{lemma}
+
+\begin{proof}
+设 $\WWin(t,p)$ 成立。它的推导树就是一个策略：在先手节点对先手的每一着都有分支，在后手节点给出一着。树是有限的，每条路径都止于 terminal，即后手刚连成四子、先手没有四子的局面。反过来，每一着都使空格数减一 \leanref{holes_play}，所以从 $p$ 出发的博弈树有限。对空格数归纳：若后手的策略在 $p$ 处已经获胜，terminal 适用；否则 $p$ 必为 $\Live$（对局尚未结束且未分胜负），由归纳假设，策略所到达的每个后继都是后手胜，于是 black 或 white 适用。$\mathrm{BWin}$ 的情形相同。
+\end{proof}
+
+形式陈述只用 $\WWin$ 与 $\mathrm{BWin}$；\cref{lem:strategy} 仅在纸面上证明。Lean 中 terminal 对两种轮次都成立，这不会引入额外的“胜利”：由 $\Live$ 的局面经一着到达的局面上，刚走棋的一方的对手不可能出现新的四连。
+
+\subsection{形式陈述}
+\label{sec:formalstmt}
+
+偶数高度与奇数高度的证明是在两个开发中分别完成的，前者的命名空间是 \code{PairLeaf180.AllEven}，后者是 \code{C4W6OddWin}。两者共用冻结内核中的局面类型、$\Four$、$\play$、$\Live$ 与 $\WWin$；$\mathrm{BWin}$ 是奇数高度开发中的新定义。四条桥接引理保证它们谈论的是同一个游戏：
+\begin{itemize}
+  \item 两个开发中的空棋盘按定义相等：\code{C4W6OddWin.emptyPos H = PairLeaf180.AllEven.emptyPos H}，证明是 \code{rfl} \leanref{Landing.sameEmpty}；
+  \item 同一局面上 $\mathrm{BWin}(t,p)$ 与 $\WWin(t,p)$ 不能同时成立 \leanref{Landing.exclusive}；
+  \item 下满且无四连的局面两者都不满足 \leanref{Landing.full_draw}；
+  \item 合法落子保持 \code{Stack} 形状与高度上限 \leanref{Landing.legal_step}。
+\end{itemize}
+
+\cref{thm:even,thm:odd,thm:draws} 在 Lean 中写作
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\lst{theorem PairLeaf180.AllEven.c4w6\_all\_even\_characterization :}\\
+\lst{\ \ (Not (SW.WWin false (emptyPos 2))) /\textbackslash}\\
+\lst{\ \ (forall m : Nat, 2 <= m -> SW.WWin false (emptyPos (2 * m)))}\\[4pt]
+\lst{theorem C4W6OddWin.c4w6\_all\_odd\_win\_iff\_unconditional :}\\
+\lst{\ \ forall m : Nat, BWin false (emptyPos (2 * m + 1)) <-> 3 <= m}\\[4pt]
+\lst{theorem SmallDrawsAll :}\\
+\lst{\ \ ((Not (BWin false (emptyPos 1))) /\textbackslash{} (Not (WWin false (emptyPos 1)))) /\textbackslash{} ...}
+\end{tabular}
+\end{center}
+其中 \code{false} 表示轮到先手；\code{SmallDrawsAll} 对高度 $1$、$2$、$3$、$5$ 各给出一对否定。\cref{thm:main} 是统一终点 \code{CheckAllEndpoints.c4w6_all_positive_heights}：对每个 $H\ge1$，它把上述三条结论按 $H$ 的取值分情形给出，并用 \code{Landing.exclusive} 补上对方不胜的一半，例如奇数 $H\ge7$ 时同时给出 $\mathrm{BWin}$ 与 $\neg\WWin$。另一个不依赖发布归档的版本 \code{CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd} 以偶数与奇数两条定理为假设，做同样的组装。
+
+% ===== small heights =====
+\section{高度 1 到 7}
+\label{sec:small}
+
+这些高度不需要锥。高度 $1$、$2$、$3$ 上只可能出现横向四连，双方的不败都有简短的论证；高度 $4$、$6$ 与 $7$ 由有限策略证书直接证明；高度 $5$ 的和棋需要两份证书，分别防住双方。
+
+\subsection{高度 1 与 3}
+\label{sec:h13}
+
+高度不超过 $3$ 时竖线与斜线都放不下，四连只可能是横线 \leanref{four_iff_horizontal}。三个横向窗口是第~$1$--$4$、$2$--$5$、$3$--$6$~列。
+
+\begin{lemma}[列配对]
+\label{lem:pairing}
+设 $h\le 3$。把列配成 $\{1,2\}$、$\{3,4\}$、$\{5,6\}$，后手每次都下在先手刚下那一列的配对列中。这样先手永远连不成四子，因此 $\neg\,\mathrm{BWin}(\B,\mathrm{emptyPos}\,h)$。
+\lean{not_bwin_empty_of_h_le_3}
+\end{lemma}
+
+\begin{proof}
+后手应着之后，每对配对列的高度相等。所以先手能落子的列，它的配对列也有空格，后手的应着总是合法的，并且与先手的子落在同一行。于是第~$3$、$4$~列的每一行恰有一格是后手子。三个横向窗口都包含第~$3$、$4$~两列，所以先手的任何横线都缺一格；而高度不超过 $3$ 时只有横线。
+\end{proof}
+
+后手同样不能取胜，但先手的防守不能只靠跟着下，因为先手要先落子。对 $h=1$ 与 $h=3$，我们给出先手的一棵有限策略树：每个节点指定先手的一着，并为后手的每个合法应着给出一棵子树，或者声明对局已无后手四连的可能。检查函数验证每一着之后后手都没有横向四连、子树覆盖了后手的每一种应着，内核对这棵树求值 \leanref{Landing.Low.draw1, Landing.Low.draw3}。$h=1$ 的树只有一着（先手下第~$3$~列）：此后第~$3$~列被占，六格的一行中不存在不含第~$3$~列的后手横四。$h=3$ 的树有 $391$ 个先手着法节点，最深处先手要下 $9$ 着；检查函数给出的步数上限是 $10$。
+
+\subsection{高度 2：封住中央列}
+\label{sec:h2}
+
+先手在高度 $2$ 上不能取胜，这由 \cref{lem:pairing} 给出。下面证明后手也不能取胜。高度 $2$ 上竖线与斜线都放不下，只可能出现横向四连 \leanref{four_iff_horizontal}。三个横向窗口是第~$1$--$4$、$2$--$5$、$3$--$6$~列，每个窗口都包含第~$3$~列和第~$4$~列。
+
+\begin{lemma}[封堵]
+\label{lem:blocked}
+若某个中央列（第~$3$~列或第~$4$~列）的两格都是先手的子，则从该局面出发后手不可能连成四子；这一性质在此后的任何着法下保持。
+\lean{blocked_excludes_win, blocked_after}
+\end{lemma}
+
+\begin{proof}
+任何横向窗口都含这一列，而这一列两行都是先手子，所以后手在两行上都连不成四。该列已满，此后的着法都在别的列，不改变它。
+\end{proof}
+
+\begin{proposition}
+\label{prop:h2}
+在 $6\times 2$ 上后手没有必胜策略。
+\lean{c4w6_empty_6x2_not_wwin}
+\end{proposition}
+
+\begin{proof}
+定义布尔函数 $\mathrm{possible}(n,t,p)$：若 $p$ 被封堵或先手已有横四，值为假；若后手已有横四，值为真；否则轮到后手时取各合法着的“或”，轮到先手时按第~$3$、$4$、$2$、$5$、$1$、$6$~列的顺序取“与”；深度 $n=0$ 时一律记为真。这是 $\WWin$ 的一个过近似：对 $n$ 归纳并用 \cref{lem:blocked} 可得 $\WWin(t,p)\Rightarrow \mathrm{possible}(n,t,p)$ \leanref{possible_of_wwin}。内核算出 $\mathrm{possible}(8,\B,\mathrm{emptyPos}\,2)$ 为假，所以 $\WWin(\B,\mathrm{emptyPos}\,2)$ 不成立。
+\end{proof}
+
+这次搜索对应的先手策略是：先争第~$3$~列或第~$4$~列，力求封住它；如果后手把两个中央列都盖住，先手就占第~$2$~列，同时在第~$1$~列和第~$5$~列威胁横四。与 \cref{lem:pairing} 合起来，$6\times 2$ 是和棋 \leanref{Landing.draw2}。
+
+\subsection{高度 4 与 6：有限策略证书}
+\label{sec:h46}
+
+这两个高度的证明是普通的有限策略证书，由 \code{FiniteCertChecker.lean} 检查。证书的每条记录是一个轮到先手的局面，它为先手的每个合法列给出后手的应着。先手走一步、后手应一步之后的局面 $q$ 必须满足以下之一：
+\begin{itemize}
+  \item 后手已连成四子，而先手没有；
+  \item $q$ 或它的镜像是证书中的另一条记录；
+  \item \emph{一步杀}：先手在 $q$ 的每一着之后，后手都能立即连成四子；
+  \item \emph{虚拟天花板 claimeven}：选定一列作为目标，在它到达虚拟天花板之前，后手一律在先手刚下的列跟盖；目标列填满时，它顶部的后手子与已有后手子构成四连。
+\end{itemize}
+记录按编码后的局面存放在平衡二叉搜索树中，内核逐块检查每条记录。每一对着法都消耗两个空格 \leanref{reply_progress}，所以对剩余空格数归纳即得可靠性 \leanref{finiteDAG_sound}。
+
+\begin{proposition}
+\label{prop:h46}
+$6\times 4$ 与 $6\times 6$ 都是后手胜。
+\lean{GenH4.h4_empty_win, GenH6.h6_empty_win}
+\end{proposition}
+
+高度 $4$ 的证书有 $7$ 个文件、约 $135$\,KB，含 $32$ 次内核判定；它对先手首着第~$1$ 至 $6$~列的应着是第~$3$、$4$、$4$、$3$、$3$、$4$~列。高度 $6$ 的证书有 $98$ 个文件、约 $4.2$\,MB，含 $1{,}024$ 次内核判定；它的首着应对是第~$4$、$2$、$4$、$3$、$5$、$3$~列，与高度 $8$ 以上的三个根一致。两份证书都为先手的六种首着各指定一个应着，记录之间可以经镜像相互引用 \leanref{openingReplies, stage3_empty_sw_wwin}。
+
+\subsection{高度 5}
+\label{sec:h5}
+
+$6\times5$ 是和棋 \leanref{draw5}，需要分别证明两半。
+
+\emph{先手不能取胜。}后手的防守写成一份有限防守文件：$10{,}937$ 个节点，每个节点是轮到先手的局面，为先手的每一着给出后手的应着；到达的局面或者是后手已连成四子、棋盘已下满，或者回到文件中的另一个节点（允许镜像），或者是一片推广的配对防守叶，即后手在其余各列按配对跟着下就能保证先手连不成四子。内核分 $16$ 块检查这份文件 \leanref{DefendH5.not_bwin_empty_5, FiniteDefenseFile.sound}。
+
+\emph{后手不能取胜。}把每一颗子的颜色互换：四连的颜色随之互换，落子的颜色也随之互换，而空棋盘不变。因此“轮到先手时后手胜”等价于交换之后“轮到后手时先手胜” \leanref{H5.exchange_four, H5.exchange_play, H5.transport}，只需证明：在空的 $6\times5$ 上若由后手先走，先手不能强制取胜 \leanref{H5.preventWhite}。回到原来的颜色，这就是先手的一份防守证书。证书从先手首着第~$3$~列开始，共 $3{,}426$ 行，每行是一个轮到后手的局面，并为后手的每一着规定先手的应着。检查函数要求后手的这一着没有连成四子，而先手应着之后的局面属于四种之一：先手已连成四子；每个可能的四连窗口里都已有先手的子，后手再也连不成四子；一片带封顶的配对叶；证书中的另一行（允许镜像）。带封顶的配对叶基于这样一个引理：若某一列里防守方已有一个能取胜的封顶格，防守方会在该列到顶之前获胜；只有没有封顶的列，在跨列配对之后才需要剩下偶数个空格 \leanref{H5Cap}。证书分 $16$ 块由内核检查；连同理论文件，这一半共 $22$ 个模块 \leanref{H5.preventExchanged, draw5_not_wwin}。
+
+\subsection{高度 7}
+\label{sec:h7}
+
+\begin{proposition}
+\label{prop:h7}
+$6\times7$ 是先手胜。
+\lean{bwin_empty_7}
+\end{proposition}
+
+证明是一份有限先手胜证书，共 $34{,}337$ 个节点，分 $32$ 块由内核检查 \leanref{FiniteBWinFile.sound}。证书的节点是轮到后手的局面；对后手的每一着，证书给出先手的应着，并说明之后的局面是以下之一：
+\begin{itemize}
+  \item 先手已连成四子，而后手没有；
+  \item 一片奇高配对叶（\cref{sec:oddleaf}），在当前高度上检查；
+  \item 证书中的另一个节点，或它的镜像。
+\end{itemize}
+这种“两步一行”的压缩把轮到先手的节点、一步杀与叶节点都折进后手节点的应着列表，只在后手节点上建行。同一格式还给出根 $222$ 在高度 $9$ 上的先手胜，$46{,}493$ 个节点、$48$ 块 \leanref{bwin_222_9}，它在 \cref{sec:oddroots} 中用作有限基。
+
+高度 $7$ 是奇数高度中最小的先手胜高度：\cref{lem:pairing} 与 \cref{sec:h5} 说明高度 $1$、$3$、$5$ 上先手都不能取胜。\cref{sec:oddroots} 从高度 $9$ 开始用锥与影子覆盖所有更高的奇数高度。
+
+% ===== sec4_cone.tex =====
+\section{拉伸锥}
+\label{sec:cone}
+
+本节的定义与定理都在冻结内核层的 \code{GapTransport.lean} 与 \code{MoveTransferBPrime.lean} 中。它们把“对一个局面的有限检查”变成“对它在所有更高偶数高度上的同形局面的证明”。拉伸每次插入两行，保持高度的奇偶，所以同一套定义也服务于奇数高度：\cref{sec:oddcones} 的 C 锥就是本节的锥，那里只把叶换成奇高配对叶。
+
+\subsection{切与拉伸}
+
+\begin{definition}[切与拉伸]
+\label{def:stretch}
+对一列 $s=(\mathrm{top},\mathrm{read})$ 与切点 $a\in\mathbb N$，令
+\[
+  \down(a,y)=\begin{cases} y, & y\le a,\\ y-2, & y>a,\end{cases}\qquad
+  \mathrm{up}(a,m)=\begin{cases} m, & m\le a,\\ m+2, & m>a,\end{cases}
+\]
+这里的减法是自然数减法，在 $0$ 处截断。\emph{在 $a$ 处切开}的列为 $\bigl(\mathrm{up}(a,\mathrm{top}),\ y\mapsto \mathrm{read}(\down(a,y))\bigr)$。给每一列指定一个切点 $k(c)$，\emph{拉伸} $\Stretch(p,k)$ 把第 $c$ 列在 $k(c)$ 处切开，高度变为 $h+2$。
+\leanref{up, down, cutAxis, stretch}
+\end{definition}
+
+切开后第~$a+1$、$a+2$~行重复原来第~$a-1$、$a$~行的内容，原来第~$a+1$ 行及以上整体上移两行。切点在棋子中间时，插入的是一对重复的棋子；切点在棋子之上时，这一列的棋子不动，只是天花板升高两行（\cref{fig:stretch}）。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.5cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.6mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.6mm}]
+  % (a) material cut
+  \begin{scope}
+    \node[anchor=west,font=\bfseries\small,text=primary] at (-1.2,9.2) {(a)};
+    \fill[accent!12] (0,1) rectangle (1,3);
+    \draw[gridgray] (0,0) grid (1,6);
+    \draw[thick] (0,6) -- (0,0) -- (1,0) -- (1,6);
+    \foreach \r in {1,...,6} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \foreach \p [count=\r] in {b,w,b,w} {\node[\p s] at (0.5,\r-0.5) {};}
+    \draw[warn,thick,dashed] (-0.3,3) -- (1.3,3);
+    \node[warn,anchor=west] at (1.35,3) {切点 $a=3$};
+    \node[anchor=south] at (0.5,6.4) {高度 $6$};
+  \end{scope}
+  \draw[-{Latex},thick] (2.9,5.2) -- node[above]{拉伸} (4.5,5.2);
+  \begin{scope}[xshift=3.4cm]
+    \fill[accent!12] (0,1) rectangle (1,3);
+    \fill[accent!25] (0,3) rectangle (1,5);
+    \draw[gridgray] (0,0) grid (1,8);
+    \draw[thick] (0,8) -- (0,0) -- (1,0) -- (1,8);
+    \foreach \r in {1,...,8} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \foreach \p [count=\r] in {b,w,b,w,b,w} {\node[\p s] at (0.5,\r-0.5) {};}
+    \node[anchor=west,text=accent] at (1.2,4) {复制第 $2$、$3$ 行};
+    \node[anchor=south] at (0.5,8.4) {高度 $8$};
+  \end{scope}
+  % (b) air cut
+  \begin{scope}[xshift=8.2cm]
+    \node[anchor=west,font=\bfseries\small,text=primary] at (-1.2,9.2) {(b)};
+    \draw[gridgray] (0,0) grid (1,6);
+    \draw[thick] (0,6) -- (0,0) -- (1,0) -- (1,6);
+    \foreach \r in {1,...,6} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \node[bs] at (0.5,0.5) {}; \node[ws] at (0.5,1.5) {};
+    \draw[warn,thick,dashed] (-0.3,4) -- (1.3,4);
+    \node[warn,anchor=west] at (1.35,4) {切点 $=\mathrm{top}+1$};
+    \node[anchor=south] at (0.5,6.4) {高度 $6$};
+  \end{scope}
+  \draw[-{Latex},thick] (17.9,3.5) -- node[above]{拉伸} (19.7,3.5);
+  \begin{scope}[xshift=12.6cm]
+    \fill[accent!25] (0,4) rectangle (1,6);
+    \draw[gridgray] (0,0) grid (1,8);
+    \draw[thick] (0,8) -- (0,0) -- (1,0) -- (1,8);
+    \foreach \r in {1,...,8} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \node[bs] at (0.5,0.5) {}; \node[ws] at (0.5,1.5) {};
+    \node[anchor=west,text=accent] at (1.2,5) {插入两行空气};
+    \node[anchor=south] at (0.5,8.4) {高度 $8$};
+  \end{scope}
+\end{tikzpicture}
+\caption{一列的两种切法。(a) 切点在棋子中间：第 $2$、$3$ 行被复制一份，$\B\W\B\W$ 变成 $\B\W\B\W\B\W$。(b) 切点在棋子之上：棋子不动，天花板升高两行。拉伸对每一列同时做这样的切开，各列切点可以不同。}
+\label{fig:stretch}
+\end{figure}
+
+\subsection{允许的拉伸}
+
+拉伸必须保持四连，所以切点不能任意选。对一列的读取函数 $f$，若 $y\in\{h+1,h+2\}$，或 $0<y\le h$ 且 $f(y)\ne f(y-2)$，就称第~$y$~行是一个\emph{标记}：颜色的 $2$ 周期在这里被打破，或者到了天花板。两个相邻的标记 $l<u$ 之间，这一列严格地 $2$ 周期。
+
+\begin{definition}[允许的拉伸]
+\label{def:allowed}
+设 $l,u:\mathrm{Fin}\,6\to\mathbb N$。若对每一列 $c$，
+\begin{itemize}
+  \item （\emph{带条件}）$l(c)<u(c)$ 是第 $c$ 列中相邻的两个标记，$2\le l(c)$，$u(c)\le h+1$，并且要么 $l(c)<\mathrm{top}$ 且第 $l(c)$ 行与第 $l(c)-1$ 行颜色不同，要么 $l(c)=\mathrm{top}+1$ 且 $u(c)=h+1$；
+\end{itemize}
+并且对距离不超过 $3$ 的任意两列 $i,j$，
+\begin{itemize}
+  \item （\emph{间隔条件}）$l(i)+\need(i,j)\le u(j)$，其中 $\need(i,i)=4$，$i\ne j$ 时 $\need(i,j)=|i-j|+1$，
+\end{itemize}
+就说 $(l,u)$ 是 $p$ 的一组\emph{界}。若存在 $u$ 使 $(k,u)$ 是 $p$ 的界，就说切点 $k$ \emph{允许}，记作 $\Allowed(p,k)$。
+\leanref{Mark, Adj, Band, need, Bounds, Allowed}
+\end{definition}
+
+带条件的第二种情形就是纯空气的切开：切点在落子格之上一行，带一直延伸到天花板。由定义可以推出 $k(c)+4\le u(c)$ \leanref{width}，即每条带至少有四行宽。
+
+\begin{definition}[锥]
+\label{def:cone}
+$\Cone(b,b)$ 成立；若 $\Allowed(b,k)$ 且 $\Cone(\Stretch(b,k),r)$，则 $\Cone(b,r)$。
+\leanref{Cone, cone_trans}
+\end{definition}
+
+锥中的局面就是对 $b$ 依次做有限次允许拉伸的结果，每次高度加 $2$。等价地，可以把所有切点都写成在 $b$ 本身上允许的切点，再依次施行 \leanref{cone_series}。
+
+\subsection{四连不变}
+
+\begin{lemma}[四连不变]
+\label{lem:four}
+若 $\Allowed(p,k)$，则对两种颜色 $x$ 都有 $\Four(\Stretch(p,k),x)\iff\Four(p,x)$。因此 $\Cone(p,r)$ 蕴含 $\Four(r,x)\iff\Four(p,x)$。
+\lean{four_stretch, four_cone}
+\end{lemma}
+
+\begin{proof}
+一条线上任意两格 $i,j$ 的列距不超过 $3$，且 $\mathit{off}(j)<\mathit{off}(i)+\need(cs(i),cs(j))$ \leanref{pattern_pair}。设 $(k,u)$ 是界。由间隔条件，一条线要么每一格都严格低于本列的上标记 $u$（低情形），要么有一格不低于 $u$，此时每一格都严格高于本列的切点（高情形）\leanref{window_sides}。带内的列是 $2$ 周期的，所以在低于 $u$ 的行上，拉伸前后读数相同 \leanref{same_below_upper}：低情形的线在两个棋盘上完全一样。高情形的线整体位于切点之上，拉伸后恰好上移两行；把它下移两行就得到原棋盘上的同色四连，反方向同理。对锥中的拉伸次数归纳即得后半句。
+\end{proof}
+
+拉伸不改变任何一列是否已满（\code{free_stretch}），所以合法着法也一一对应。
+
+\subsection{走子转移}
+
+锥中局面上的一着，不一定落在原局面这一着的锥里：如果某一列的切点正好在落子格之上，落子会把带的结构打乱。这时需要先在原局面上做这次拉伸，再落子。
+
+\begin{definition}[变体]
+\label{def:variant}
+局面 $a$ 在第 $c$ 列落下颜色 $x$ 的\emph{变体}有两种：直接落子，得到 $\play(a,c,x)$；或者先做一次允许的拉伸 $k$，再在第 $c$ 列落子，得到 $\play(\Stretch(a,k),\,c,\,x)$。后一种要求第 $c$ 列在拉伸后未满，并且所得局面不能由 $\play(a,c,x)$ 经一次允许拉伸得到。
+\leanref{Variant}
+\end{definition}
+
+\begin{theorem}[走子转移，定理 B$'$]
+\label{thm:bprime}
+设 $a$ 的每一列都是正常的棋子栈，$\Cone(a,r)$，且第 $c$ 列在 $r$ 中未满。则存在 $a$ 在第 $c$ 列落下颜色 $x$ 的变体 $v$，使 $\Cone(v,\play(r,c,x))$。
+\lean{move_transfer_bprime}
+\end{theorem}
+
+\begin{proof}[证明梗概]
+把锥中的路径整理成一列在 $a$ 上依次允许的切点 \leanref{sorted_cone}。称一个切点在第 $c$ 列\emph{有余量}，如果它在第 $c$ 列切在棋子中间，或者它与第 $c$ 列附近各列的上标记之间比间隔条件多留一行。若所有切点都有余量，落子与每次拉伸可交换，于是 $\play(r,c,x)$ 落在 $\play(a,c,x)$ 的锥里。否则取第一个没有余量的切点 $k$：这只可能发生在第 $c$ 列的切点紧贴在落子格之上的空气中 \leanref{fails_only_air}。先在 $a$ 上做这次拉伸再落子，就得到变体 $\play(\Stretch(a,k),c,x)$；其余切点经过重新排列后仍然允许，所以 $\play(r,c,x)$ 落在这个变体的锥里。
+\end{proof}
+
+变体只有有限个：至多一个直接落子，加上第 $c$ 列附近那些会打乱带结构的切法。闭合表中的每个先手行都按列逐一列出这些变体。
+
+\subsection{有限表定理}
+
+\begin{theorem}[有限表]
+\label{thm:table}
+设 $\mathcal B$、$\mathcal W$ 是两组 $\Live$ 局面。若 $\mathcal B$ 中每个局面要么已知 $\WWin(\B,\cdot)$，要么先手的每一步合法着都落入 $\mathcal W$；$\mathcal W$ 中每个局面都有一步后手合法着，要么直接使后手连成四子而先手没有，要么落入 $\mathcal B$。则 $\mathcal B$ 中的局面都满足 $\WWin(\B,\cdot)$，$\mathcal W$ 中的局面都满足 $\WWin(\W,\cdot)$。
+\lean{finite_table_sound}
+\end{theorem}
+
+\begin{proof}
+对空格数 $\holes(p)$ 做强归纳。每一步合法着都使空格数减一 \leanref{holes_play}。对 $p\in\mathcal B$，若已知 $\WWin(\B,p)$ 则无事可做；否则用 black，先手每一着之后的局面在 $\mathcal W$ 中且空格更少，由归纳假设是后手胜。对 $p\in\mathcal W$，取那一步后手着法：若后手直接连四，用 terminal；否则落入 $\mathcal B$，由归纳假设得证。
+\end{proof}
+
+取 $\mathcal B$、$\mathcal W$ 为“表中代表局面的锥的并”（包括两种镜像方向），\cref{thm:bprime} 保证先手在任何锥中局面上的着法都落在表中某个变体的锥里，\cref{lem:four} 保证锥中局面与代表局面的四连、合法性一致。于是 \cref{thm:table} 的条件只需在有限个代表局面上检查。
+
+\begin{corollary}[代表表]
+\label{cor:reptable}
+设一张表由先手叶、先手行与后手代表三类局面组成，并满足四条义务：
+\begin{enumerate}
+  \item 每个代表局面的高度为偶数，各列是正常的棋子栈，且为 $\Live$；
+  \item 对每个先手行、每个未满的列 $c$ 以及先手在 $c$ 列落子的每个变体 $v$：$v$ 中先手没有四连，$v$ 仍有未满的列，且 $v$ 落在某个后手代表（或其镜像）的锥里；
+  \item 每个后手代表有一个合法的应着列 $e$（$e$ 列未满），使后手在 $e$ 列落子的每个变体要么后手已有四连，要么仍有未满的列且落在某个先手叶或先手行（或其镜像）的锥里；
+  \item 每个先手叶的锥里的每个局面，都有满足配对条件的配对（\cref{sec:leaves}）。
+\end{enumerate}
+则先手叶与先手行的锥里全是 $\WWin(\B,\cdot)$，后手代表的锥里全是 $\WWin(\W,\cdot)$。
+\lean{representative_table_sw_sound}
+\end{corollary}
+
+\subsection{纯空气拉伸与全局切}
+
+从高度 $8$ 到更高的偶数高度，只需要最简单的拉伸：每列都在棋子之上切开。
+
+\begin{lemma}[纯空气]
+\label{lem:air}
+若局面 $p$ 的每列都是正常的棋子栈，且每列的落子行之上还有至少 $4$ 行，则对每个 $n$，把天花板升高 $2n$ 行所得的局面都在 $p$ 的锥里。
+\lean{airExtendPos_in_cone}
+\end{lemma}
+
+实现中还有一种\emph{全局切}：所有列在同一行切开（\code{GlobalStretch.lean}），由此得到的锥称为 G 锥，按列切开的锥称为 C 锥。全局切相当于五列论文的净切 \cite{c4w5}。混合见证的根节点使用 G 锥：若一行在所有列之上都是“干净”的，在那里切开恰好加两行空气 \leanref{gBoardToPos_pure_air_stretch, gCone_pure_air}。混合见证可以把 C 锥中的节点转换到 G 锥。
+
+% ===== sec5_leaves.tex =====
+\section{配对叶与截断}
+\label{sec:leaves}
+
+闭合表的递归在叶处停止。叶局面上后手有一个不再需要搜索的取胜办法；和表的其他行一样，叶必须对整个锥成立，也就是对任意多对插入行成立。
+
+\subsection{配对叶}
+
+最简单的叶来自 Allis 的 claimeven：后手总在先手刚下的那一列跟盖，于是在高度为偶数的列里，后手得到其余所有偶数行。高度为奇数的列打破了这种节奏，需要成对处理：把奇数高度的列两两配成\emph{跨列对}，先手下了其中一列的下一格，后手就下另一列的下一格，之后两列都恢复偶数高度。跨列对在第一子落下之前可以改变方向。
+
+给定跨列对和一种方向，每个空格的颜色就确定了：已有棋子保持原色；奇数高度列的下一格按方向着色；其余格子偶数行归后手、奇数行归先手 \leanref{claimColor}。
+
+\begin{definition}[配对叶条件]
+\label{def:pairleaf}
+设高度 $H$ 为偶数，各列高度不超过 $H$，$M$ 是一组跨列对。若对 $M$ 的每一种合法方向：
+\begin{enumerate}
+  \item 按上述着色，后手的格子中含有四连；
+  \item 对先手在这种着色下可能占满的每条线，这条线上至少还有一格是空的；并且无论先手按重力最后占这条线的哪一格，在那之前后手被迫得到的格子中已经含有四连，
+\end{enumerate}
+就说 $(H,b,M)$ 满足\emph{配对叶条件}。
+\leanref{CrossPairing, PairLeafProp}
+\end{definition}
+
+\begin{theorem}[配对叶]
+\label{thm:pairleaf}
+若 $p$ 为 $\Live$，高度为偶数，各列是正常的棋子栈，且存在满足配对叶条件的跨列对，则 $\WWin(\B,p)$。
+\lean{pairleaf_implies_wwin}
+\end{theorem}
+
+\begin{proof}[证明梗概]
+后手按配对应着：先手下在一个竖对里，后手下同一对的另一格；先手下在跨列对的一格，后手下另一格，并据此固定这一对的方向。对局中每个先手着法的时刻，实际棋盘恰是完成着色中各列的前缀（\code{TheoremSWComplete.lean}）。条件 1 保证后手的四连终会出现；条件 2 保证先手的任何四连都晚于后手的某个四连。对剩余空格数归纳即得 $\WWin$。
+\end{proof}
+
+这一定理要求高度为偶数：配对的节奏依赖“预留跨列配对格后，其余空格在各列成偶数”这一事实。所以这条配对叶定理只用于偶数高度；奇数高度用 \cref{sec:oddleaf} 的奇高配对叶。
+
+\subsection{截断定理}
+
+锥中局面由代表局面在若干条带里各插入 $v_1,\dots,v_k$ 对行、再在顶部加若干行空气得到。配对叶条件因此是关于倍数向量 $(v_1,\dots,v_k)$ 的一族命题，有无穷多个。形式化把它们编码成一类有界的布尔–算术表达式 \leanref{pairleaf_encoding_iff}，再证明这类表达式在截断下不变。
+
+\begin{theorem}[截断]
+\label{thm:clip}
+设 $h$ 为偶数，$\Phi,\Psi\in\mathrm{BExpr}\,h\,k$，每个差分原子右侧的常数 $c$ 都满足 $-5\le c\le 5$，且 $\Phi$ 不含变量 $z$。则对任意倍数向量 $n$（$y,z$ 取整数），
+\[
+  \bigl(\forall y,\ \Phi(n,y,0)\to\exists z,\ \Psi(n,y,z)\bigr)\iff
+  \bigl(\forall y,\ \Phi(\bar n,y,0)\to\exists z,\ \Psi(\bar n,y,z)\bigr),
+\]
+其中 $\bar n$ 把 $n$ 的每个分量截到 $h/2+16$。
+\lean{clipping_half_plus_16_iff}
+\end{theorem}
+
+于是“对所有倍数成立”化为对每个分量不超过 $h/2+16$ 的有限次检查。检查器中，一张\emph{有料图}覆盖从 $0$ 到 $h/2+16$ 的每个倍数；互不可比的秩可以把覆盖拆成几张较小的图。只在空气中插入行的\emph{纯空气叶}只需给出一个配对。证书可以直接提供具体的盒中棋盘与配对，内核只需重放检查 \leanref{full_cone_pairleaf_wwin, leafCheck_sound}。
+
+\paragraph{来历。}截断定理是分几步得到的。早期的叶检查把每个倍数截到 $h+16$，并逐列比较切口的形状；这个较松的界现在作为 \cref{thm:clip} 的推论保留在 \code{ClippingTheorem.lean} 中。当时 $12$ 张表共有 $19{,}199$ 个叶，其中 $19{,}019$ 个可以这样处理。其余 $180$ 个叶涉及多列，切口在不同列之间互不可比：约束中出现 $2(n_1-n_6)$ 这样符号不定的差，逐列截断会漏掉 $|n_1-n_6|\le 15$ 的一条对角带。Gemini 给出的处理分三步：按各倍数之间的大小顺序把倍数空间分成若干胞腔，在每个胞腔内改用非负增量作坐标；证明切口形状在逐列取最小与最大之下构成分配格，因而可以排序（\code{ShapeLattice.lean}）；再对有界的差分不等式按奇偶做量词消去。由此得到 \cref{thm:clip} 的界 $h/2+16$；\code{TightClipping.lean} 又给出逐坐标的更紧的界。这些证明由 GPT 形式化，Lean 命名空间 \code{PairLeaf180} 就得名于这 $180$ 个叶。
+
+另一个文件记录了一条走不通的路。Claude 曾猜想：只要拉伸离天花板足够远，单次拉伸就保持配对叶条件。\code{CounterexampleQ20.lean} 给出反例：高度 $24$ 上的活局面 $P_{20}$ 满足配对叶条件；在第~$5$~列插入一对行得到高度 $26$ 的 $Q_{20}$，按当时搜索程序的判据这是一次允许的拉伸，$Q_{20}$ 也是活局面，却不满足配对叶条件。内核还重放了一条先手 $16$ 着的着法序列：在 $Q_{20}$ 上，后手若只在同列跟盖，先手可以连成四子 \leanref{q20_refutes_unconditional_pairleaf, q20_black_16_move_win}。所以配对叶不能逐次拉伸地传递，必须对整个锥一起检查，这正是截断定理所做的。
+
+\paragraph{启发。}截断之所以可能，有一个一般的原因。宽度固定、只沿高度伸长的棋盘，把格子按行排序后，跨过任一条行割的四连窗口只有有限多条，数目与高度无关；用图的语言说，这一族的割宽有界。文献 \cite{oai379} 的定理~7.1 给出了这类判据的一个精确形式：对一族图，图上的态和（state sum）有多项式规模的代数分支程序，当且仅当这族图的割宽有界；充分性的构造按顶点顺序逐层推进，每层只记录跨过当前割的有限个标号。Gemini 以此为启发，把配对叶条件看作沿高度逐层读入、只依赖有限边界状态的判定：插入的行对足够多之后，边界状态不再变化，结论也随之固定。截断定理把这一直觉落实为具体的界，它的证明不依赖 \cite{oai379}。
+
+\subsection{其他叶证书}
+
+少数叶用专门的证书，各自有冻结内核层中的可靠性定理：
+\begin{itemize}
+  \item \textbf{纯空气证书}（\code{PureAirCerts.lean}）：一批预先证明的纯空气局面。Root34 的开局引用了由 $8{,}586$ 个文件组成的纯空气证明库。
+  \item \textbf{天花板证书与高列证书}（\code{CeilingAndTallCol.lean}）：天花板证书是以各列内容为键的有限策略表，对证书所选范围内的每个偶数实际高度都成立 \leanref{ceiling_cert_sound}；高列证书处理一列很高的情形，其中初始的奇数长度与偶数棋盘高度都是全称量化的 \leanref{tallcol_cert_sound}。
+  \item \textbf{虚拟天花板 claimeven}（\code{FiniteCertChecker.lean}）：见 \cref{sec:h46}。
+  \item \textbf{强制窗口}（\code{ForcedWindowCone.lean}）：检查器先尝试快速判定叶落在一个被强制的窗口里，判不出时回退到完整的配对检查。
+\end{itemize}
+所有叶判定最终都是内核对具体数据执行一个布尔检查函数，再由对应的可靠性定理把“检查结果为 \code{true}”翻译成 $\WWin$。
+
+% ===== sec6_roots.tex =====
+\section{偶数高度：开局与三个根}
+\label{sec:roots}
+
+\subsection{开局约化}
+
+左右镜像把第 $c$ 列换成第 $7-c$ 列。它保持落子、合法性与四连，所以 $\WWin(t,\mathrm{mirror}(p))\iff\WWin(t,p)$ \leanref{mirror_wwin}。记 $\mathrm{openingPos}(h,b,w)$ 为高度 $h$ 的空棋盘上先手下第 $b$ 列、后手下第 $w$ 列后的局面（同列时后手的子叠在先手的子上）\leanref{openingPos, play_opening}。三个典范根是
+\begin{align*}
+  \mathrm{root14}(h)&=\mathrm{openingPos}(h,1,4),\\
+  \mathrm{root22}(h)&=\mathrm{openingPos}(h,2,2),\\
+  \mathrm{root34}(h)&=\mathrm{openingPos}(h,3,4),
+\end{align*}
+即 $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_h$、$\col{\varnothing,\B\W,\varnothing,\varnothing,\varnothing,\varnothing}_h$ 与 $\col{\varnothing,\varnothing,\B,\W,\varnothing,\varnothing}_h$（\cref{fig:roots}）。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.42cm,y=0.42cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.1mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.1mm}]
+  \foreach \x/\name/\stones in {0/Root14/{b/1/1,w/4/1}, 8/Root22/{b/2/1,w/2/2}, 16/Root34/{b/3/1,w/4/1}} {
+    \draw[gridgray] (\x,0) grid (\x+6,8);
+    \draw[thick] (\x,8) -- (\x,0) -- (\x+6,0) -- (\x+6,8);
+    \foreach \c in {1,...,6} \node at (\x+\c-0.5,-0.6) {\c};
+    \foreach \p/\c/\r in \stones {\node[\p s] at (\x+\c-0.5,\r-0.5) {};}
+    \node[anchor=south] at (\x+3,8.2) {\name};
+  }
+\end{tikzpicture}
+\caption{高度 $8$ 上的三个典范根，均轮到先手。先手首着在第~$4$、$5$、$6$~列的情形由镜像化为这三个局面。}
+\label{fig:roots}
+\end{figure}
+
+\begin{theorem}[开局粘合]
+\label{thm:glue}
+设 $h\ge 8$。若三个根在高度 $h$ 上都是后手胜，即 $\WWin(\B,\mathrm{root14}(h))$、$\WWin(\B,\mathrm{root22}(h))$ 与 $\WWin(\B,\mathrm{root34}(h))$ 都成立，则 $\WWin(\B,\mathrm{emptyPos}\,h)$。
+\lean{opening_all_even_of_roots}
+\end{theorem}
+
+\begin{proof}
+空棋盘是 $\Live$。先手首着不会产生四连 \leanref{first_no_four}。先手下第~$1$、$2$、$3$~列时，后手分别应第~$4$、$2$、$4$~列，到达三个根；先手下第~$4$、$5$、$6$~列时，后手分别应第~$3$、$5$、$3$~列，到达 $\mathrm{root34}$、$\mathrm{root22}$、$\mathrm{root14}$ 的镜像，再用镜像引理。同列应着需要 $h\ge 2$ \leanref{winning_reply}。
+\end{proof}
+
+Lean 中这一定理还带一个假设 $h\bmod 2=0$，但证明没有用到它：粘合本身不需要偶数性，偶数性由三个根的见证承担。
+
+\begin{theorem}[三个典范根]
+\label{thm:roots}
+对每个 $m\ge 4$，在 $6\times 2m$ 上，着法 $14$、$22$、$34$ 之后（先手下第~$1$、$2$、$3$~列，后手分别应第~$4$、$2$、$4$~列），轮到先手的三个局面都是后手胜。
+\lean{Generated.Witness14.win, Generated.Witness22.win, Generated.Witness34.win}
+\end{theorem}
+
+由 \cref{thm:glue}，\cref{thm:roots} 给出所有偶数高度 $h\ge 8$ 的后手胜；高度 $4$、$6$ 由 \cref{prop:h46} 处理。本节其余部分证明 \cref{thm:roots}。
+
+\subsection{从高度 8 到所有偶数高度}
+
+三个根在高度 $8$ 时每列至多两颗子，落子行之上至少还有五行，由 \cref{lem:air}，对每个 $m\ge 4$，高度 $2m$ 的根落在高度 $8$ 的根的锥里 \leanref{root14_in_cone8, root22_in_cone8, root34_in_cone8}。三个根见证都证明了“高度 $8$ 的根的整个锥都是后手胜”，所以 \cref{thm:roots} 对每个 $m\ge4$ 成立。
+
+\subsection{混合见证}
+
+每个根的见证是一份\emph{混合见证}（\code{FastHybridWitness.lean}、\code{HybridSoundness.lean}）：一张固定高度的局面图，每个节点处于 C 锥或 G 锥模式，节点上的载荷是以下之一：
+\begin{itemize}
+  \item 后手直接连四；
+  \item 一个配对叶；
+  \item 指向某张闭合表某一行的链接，链接可带镜像与一串切点；
+  \item 一个外部证书（例如另一个根的见证、纯空气证书或天花板证书）；
+  \item C 锥到 G 锥的转换；
+  \item 后手的一步，或先手各列的分支。
+\end{itemize}
+检查器在内核中逐块验证这张图，可靠性定理 \code{IndexedHybridFile.sound} 说明：检查通过时，每个节点的整个锥都是后手胜。见证的入口 \code{win_of_check} 先由内核把根节点的棋盘与冻结定义（如 \code{root22G 8}）逐列比对，再用 G 锥上的纯空气拉伸得到所有高度 $2m\ge 8$ \leanref{gCone_pure_air}。因此定理的对象由冻结定义确定，不依赖任何说明文档。
+
+闭合表的格式为 \code{CCLOSURE_TABLE_V1}（源码中称 S--W 表），由三类行组成：先手行对每一列列出直接着法及其全部不可约变体，各自链接到目标行；后手行给出应着列，以及直接结果与各变体的去向；叶行给出配对或有料图证书。检查器 \code{SWTableChecker.lean} 证明表满足 \cref{cor:reptable} 的四条义务（\code{SWTable.tableSpec}），并由 \code{TableFile.sound} 给出根局面的锥上的结论。
+
+\begin{table}[!htbp]
+\centering
+\caption{三个根的见证。行数与模块数取自构建回执。}
+\label{tab:roots}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+\textbf{根} & \textbf{高度 $8$ 的局面} & \textbf{见证与依赖} & \textbf{Lean 入口} \\
+\midrule
+Root22 & $\col{\varnothing,\B\W,\varnothing,\varnothing,\varnothing,\varnothing}_8$ & 混合见证 $11{,}866$ 个状态、$1{,}484$ 块；基础表库中的 $39$ 张表；无外部证书 & \code{Generated.Witness22.Main} \\
+Root14 & $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_8$ & 开局图 $7$ 个状态；一张新表：$178{,}706$ 个先手行（其中 $132{,}389$ 个叶）、$272{,}079$ 个后手行，编译为 $258$ 个模块 & \code{Generated.Witness14.Main} \\
+Root34 & $\col{\varnothing,\varnothing,\B,\W,\varnothing,\varnothing}_8$ & 开局图 $21{,}919$ 个状态；两个子问题 root168 与 pivot12 & \code{Generated.Witness34.Main} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Root22}
+
+后手把子叠在先手第~$2$~列的子上。这个根只用基础表库（$161$ 张表）中的 $39$ 张就闭合了，是最早完成的根，也是另外两个根的生成流程的模板。见证源码共 $67$ 个文件：数据、开局、$39$ 个表链接模块、$24$ 个行分片、证明与主模块。
+
+\subsection{Root14}
+
+开局图只有 $7$ 个状态。先手应第~$1$、$4$~列时直接进入 C 锥代表局面；应第~$2$、$3$、$5$、$6$~列时，经一次按列标记的转换进入高度 $6$ 的代表局面。六个子节点都链接到同一张表 \code{root8_14_claude_ROOT_b6.table}（$23{,}429{,}120$ 字节）中的行，这张表的根是 $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_6$。这张表经过七轮 $71$ 张表的联合搜索才找到；关键是在某个局面改让后手下第~$1$~列，并把第~$1$~列的高塔在高度 $16$ 折叠进一个锥。运行时检查中，全部 $132{,}389$ 个叶都走强制窗口路径，没有回退。
+
+\subsection{Root34}
+
+这是最难的根，证明分三层。
+
+\begin{enumerate}
+  \item \textbf{开局}（\code{Witness34Conditional.Main}）。先手在 Root34 上的六种应着分别接到：第~$1$~列 $\to$ 已完成的 Root14 表；第~$2$~列 $\to$ Root22 见证中的一行；第~$3$~列 $\to$ 一张 $21{,}910$ 个状态的开局图（由 $55{,}068$ 个状态的原始图重新绑定到已有表行后得到）；第~$4$~列 $\to$ c4 分支；第~$5$~列 $\to$ 后手应一手后接 Root22 见证中的另一行；第~$6$~列 $\to$ 一个已证明的纯空气局面。连同 $9$ 个路由状态，开局图共 $21{,}919$ 个状态、$229$ 个行分片，外部绑定包括 $32$ 个 Root22 局面、纯空气证明库、Root14 与 c4 分支的两个部件。这一层证明的是一个条件定理：只要下面两个子局面的锥都是后手胜，Root34 就是后手胜。
+  \item \textbf{子问题 root168}（\code{Root168Sealed.Main}）。其锥代表为 $\col{\B,\varnothing,\W\B\W\B\W\W,\B,\varnothing,\varnothing}_{10}$（表中局面可带镜像），轮到先手。一张 $71$ 行的紧凑图（$5$ 个先手行、$32$ 个后手行、$7$ 个叶、$27$ 个外部引用）由若干证书包闭合，共编译 $1{,}482$ 个模块，其中 $1{,}239$ 个行分片。两条专门的证明把一个证书包归约到另一个（\code{M24ViaM23}），并省去了 $756$ 个二维分片（\code{UpperViaCommon}）。
+  \item \textbf{子问题 pivot12}（\code{Pivot12Sealed.Main}）。同样的棋子放在高度 $12$ 的棋盘上。它的闭合图有 $58{,}956$ 行（$14{,}938$ 个叶、$6{,}794$ 个先手行、$37{,}209$ 个后手行、$15$ 个外部行），$15$ 次外部绑定使用 $13$ 份不同的证书：纯空气证书 $8$ 次，网格证书 $5$ 次（$3$ 份不同的证书），天花板证书 $2$ 次。两个天花板策略原先展开为 $124{,}844$ 行与 $24{,}234$ 行；一条新的封顶引理证明第~$1$~列只需显式跟踪到高度 $2$，更高处由后手在该列的配对应着处理，再经极小化，两个策略分别压到 $20{,}801$ 行与 $4{,}159$ 行。这条封顶引理（\code{W14Caps.lean}）是一个条件模板：只在有限的显式区域内跟踪棋盘，区域之外只依赖一条固定的应着规则。这种写法借鉴了 Snaky 成就博弈 \cite{harary1993} 的形式化 \cite{oaisnaky}，那里的条件取胜模板假定所需的格子已经在位、对手不进入相应的有限包络。
+\end{enumerate}
+
+两个子问题在父局面 $\col{\B,\varnothing,\W\B\W\B\W,\B,\varnothing,\varnothing}_{10}$（轮到后手）汇合：后手下第~$3$~列，直接结果落在 root168 的锥里，拉伸局面上的变体落在 pivot12 的锥里 \leanref{Parent10.ofChildren}。最后的组装只有一行：
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\lst{theorem win (m : Nat) (hm : 4 <= m) : SW.WWin false (root34 (2 * m)) :=}\\
+\lst{\ \ Witness34Conditional.win Root168Sealed.root168\_win Pivot12Sealed.pivot12\_win m hm}
+\end{tabular}
+\end{center}
+
+\subsection{组装}
+\label{sec:assembly}
+
+顶层文件 \code{C4W6AllEvenWin.lean} 是冻结原版，SHA-256 为 \code{aec63b5a44adfecd...}。它的证明部分如下：
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l@{}}
+\lst{theorem c4w6\_all\_even\_hge4 (m : Nat) (hm : 2 <= m) : SW.WWin false (emptyPos (2 * m)) := by}\\
+\lst{\ \ by\_cases h2 : m = 2}\\
+\lst{\ \ . subst h2; exact GenH4.h4\_empty\_win}\\
+\lst{\ \ . by\_cases h3 : m = 3}\\
+\lst{\ \ \ \ . subst h3; exact GenH6.h6\_empty\_win}\\
+\lst{\ \ \ \ . have hm4 : 4 <= m := by omega}\\
+\lst{\ \ \ \ \ \ refine opening\_all\_even\_of\_roots (by omega : 8 <= 2 * m)}\\
+\lst{\ \ \ \ \ \ \ \ (by omega : (2 * m) \% 2 = 0) ?\_}\\
+\lst{\ \ \ \ \ \ exact <Generated.Witness14.win m hm4, Generated.Witness22.win m hm4,}\\
+\lst{\ \ \ \ \ \ \ \ \ \ \ \ \ Generated.Witness34.win m hm4>}\\[4pt]
+\lst{theorem c4w6\_all\_even\_characterization :}\\
+\lst{\ \ (Not (SW.WWin false (emptyPos 2))) /\textbackslash{}}\\
+\lst{\ \ (forall m : Nat, 2 <= m -> SW.WWin false (emptyPos (2 * m))) :=}\\
+\lst{\ \ <c4w6\_empty\_6x2\_not\_wwin, c4w6\_all\_even\_hge4>}
+\end{tabular}
+\end{center}
+（为排版起见，这里把 Lean 源码中的中点、尖括号与不等号写成 ASCII 形式，并把两行长代码各折成两行。）
+
+% ===== odd tools =====
+\section{奇数高度的工具}
+\label{sec:oddtools}
+
+奇数高度上胜方换成了先手。本节给出先手方的叶、把叶推到所有更高奇数高度的空气单调定理、奇数高度上使用的两种锥，以及处理高列的影子投影。它们都在 \code{OddGame}、\code{OddPairLeaf}、\code{OddAirMonotonicity}、\code{OddClipping}、\code{OddConeSoundness}、\code{OddHybridSoundness}、\code{OddShadow} 与 \code{OddShadowFile} 中形式化。
+
+\subsection{奇偶与认领}
+
+在偶数高度上，后手可以在每一列跟着先手下：先手下在某列，后手就盖在它上面。这样后手占住所有偶数行，这是 Allis 的 claimeven 规则；配对叶（\cref{sec:leaves}）是它的推广。在奇数高度上，同样的跟盖会在每列顶端留下一个奇数行。先手的办法是反过来：在一个轮到后手的局面上，先手在大多数列里跟着后手下，于是先手占奇数行、后手占偶数行；剩下的奇偶差由一列专门吸收，先手在那一列里改为占偶数行，直到在那里连成四子。下面的叶把这一想法写成可检查的条件。
+
+\subsection{奇高配对叶}
+\label{sec:oddleaf}
+
+设 $p$ 是奇数高度 $h$ 上轮到后手的局面，各列子数都不超过 $h$。称空格 $(c,y)$ 是先手的\emph{静态威胁}，若某个合法的四连窗口包含 $(c,y)$，而窗口中其余三格都是先手子；先手一旦落到这里就连成四子。
+
+\begin{definition}[奇高配对叶]
+\label{def:oddleaf}
+奇高配对叶由一列 $c^*$、一组\emph{配对}与一种叶型组成。三种叶型都要求：$c^*$ 有偶数颗子；$c^*$ 以外每个有偶数颗子的列恰好出现在一个配对中，有奇数颗子的列不出现在配对中。先手按以下方式落子。
+\begin{itemize}
+  \item \emph{普通列}（$c^*$ 以外的列）。有偶数颗子的列先把最低的空格预留给跨列配对：一对中的两个预留格由先手与后手各得其一，归属由配对的方向决定，两种方向都要检查。之后按认领奇数行处理：后手在该列落子，先手立即在同一列跟一子，于是先手得到奇数行、后手得到偶数行。若这一列在预留格之上有位于奇数行的先手静态威胁，就以最低的一个为这一列的\emph{封顶}：先手到达那里即获胜，封顶以上的格子不再计入。
+  \item \emph{多封顶叶}（叶型 1）。在 $c^*$ 最低空格之上的偶数行中，取最低的先手静态威胁 $b^*$。先手在 $c^*$ 中占偶数行：后手在 $c^*$ 每下一子，先手就跟一子，直到在 $b^*$ 连成四子。
+  \item \emph{叠层叶}（叶型 2A、2B）。另有一列 $d$ 有奇数颗子，先手在其中相邻两行 $b$、$b+1$ 上都有静态威胁；两种叶型分别对应 $b$ 是偶数行与奇数行。无论 $d$ 列的奇偶最终怎样分配，先手都会得到其中一格。$c^*$ 中先手同样占偶数行。
+\end{itemize}
+检查函数对配对的每一种方向，构造后手在这一策略下可能得到的最大格集。叠层叶要求在 $d$ 列的每一种奇偶模式下，这个格集中都没有后手四连。多封顶叶同样先检查格集中没有后手四连；只有证书开启了时序选项时，才允许格集中已有后手四连，此时逐条线、逐个候选末格检查\emph{时序}：或者这条线上另有一格紧挨在 $b^*$ 或某个封顶格之下，后手占它就让先手立即获胜；或者在后手能下到末格之前，先手已能在更低的格子里连成四子。
+\end{definition}
+
+\begin{theorem}[奇高配对叶]
+\label{thm:oddleaf}
+设 $p$ 是奇数高度上轮到后手的 $\Live$ 局面，每列都是 \code{Stack} 形状。若某个奇高配对叶的检查在 $p$ 上通过，则 $\mathrm{BWin}(\W,p)$。
+\lean{oddPairLeafCheck_sound}
+\end{theorem}
+
+证明沿用配对叶的思路：在先手的策略下，每一次落子都保持“后手的格子落在最大后手格集之内”的不变式，最大格集中没有及时的后手四连；而先手的格子单调增长，最终占到 $b^*$ 或某个封顶格。叶型 2A、2B 的论证类似，差别在于先手的四连来自叠在一起的两个威胁之一。检查函数在内核中以每列一个位掩码的形式运行 \leanref{oddPairLeafCheckP}。
+
+\subsection{空气单调}
+
+\begin{theorem}[空气单调]
+\label{thm:oddair}
+设 $p$ 是奇数高度 $h$ 上轮到后手的 $\Live$ 局面，每一列顶上至少还有四行空格。若奇高配对叶的检查在高度 $h$ 上通过，则对每个 $n$，在 $p$ 上方加 $2n$ 行空气得到的局面都是先手胜，并且使用同一份叶的数据。
+\lean{oddAirMonotonicity_bwin}
+\end{theorem}
+
+关键的一步是：每列顶上至少有四行空格时，先手在高度 $h+2$ 上的任何静态威胁都落在第 $h-3$ 行或更低，所以 $c^*$ 的威胁行 $b^*$、各列的封顶行与叠层行在加高前后都不变 \leanref{staticBlackThreat_le_sub4, bstarOpt_airEq, capOtherOpt_airEq}。加高只在顶部增加成对的行，最大后手格集也只在顶部增加不含后手四连的部分。
+
+\subsection{两种锥与混合见证}
+\label{sec:oddcones}
+
+奇数高度的见证在两种锥上工作。
+
+\begin{itemize}
+  \item \emph{C 锥}就是 \cref{sec:cone} 的锥：每列有自己的切点，允许的拉伸满足带条件与间隔条件。走子转移定理（\cref{thm:bprime}）与颜色无关，所以对先手胜同样成立。
+  \item \emph{G 锥}由\emph{全局切}生成：在所有列的同一层位切开，复制两行（\cref{sec:cone}）\leanref{GCone}。全局切只有一个参数，即切开的层位，所以 G 锥比 C 锥小，检查起来也简单。冻结内核的 \code{GlobalStretch.lean} 定义了它；偶数高度的混合见证也用到它（\cref{sec:roots}）。
+\end{itemize}
+
+见证图的节点处于两种模式之一，叶也分两类。C 锥的叶有三种：\emph{冻结}，锥中没有允许的拉伸，只需在当前局面上检查奇高配对叶；\emph{纯空气}，所有切点都在全部棋子之上，由 \cref{thm:oddair} 推到整个锥；\emph{棋子链}，把落在棋子之间的切点归并成若干条极大链，在一个截断后的盒子里逐个检查 \leanref{oddConeLeafCheck_sound}。G 锥的叶相应地有单点、纯空气与链三种 \leanref{oddGLeafCheck_sound}。
+
+和偶数高度一样，插入的行可以任意多，需要截断。记坐标 $r$ 在第 $c$ 列的切点为 $\ell_{rc}$，基盘第 $c$ 列的高度为 $b_c$，令
+\[
+U_r=\max_c \min(\ell_{rc},b_c),\qquad
+L_r=\min_c \begin{cases}\ell_{rc}, & \ell_{rc}\le b_c,\\ h, & \text{否则},\end{cases}\qquad
+K_r=\Bigl\lfloor \frac{\max(0,\,U_r-L_r)+13}{2}\Bigr\rfloor .
+\]
+把每个坐标的插入倍数截到 $K_r$ 之后，若奇高配对叶的检查通过，则原来的倍数下检查也通过 \leanref{oddTightK, oddPairLeafCheck_clip}。所以检查器只需检查截断后的有限个情形。这个界对应偶数高度的 $h/2+16$（\cref{thm:clip}）；叶条件的逻辑编码另有一条带条件的等价定理 \leanref{odd_clipping_forall_exists_iff}。
+
+见证图的载荷包括：先手四连；一片 C 锥或 G 锥的叶；先手的一着或后手的全部应着，指向图中的其他节点（可以带镜像）；以及外部证书，把另一份文件中已证明的子树接进来。混合见证还允许一个 C 模式节点改由 G 模式节点证明（\code{castCToG}）：一个门槛检查保证这个节点的 C 锥中的每个局面都已在它的 G 锥中（它没有允许的拉伸，或者只有纯空气的拉伸并且存在一条干净的全局切），而它本身又落在目标节点的 G 锥里 \leanref{strictGateAtP_sound}。可靠性定理说明：检查通过时，每个 C 模式节点的整个 C 锥、每个 G 模式节点的整个 G 锥都是先手胜 \leanref{OddHybridFile.soundC, OddHybridFile.soundG}。实际使用的检查器把叶检查换成位掩码实现，在内核中快得多；一条定理说明它通过时参考检查器也通过 \leanref{OddHybridFile.checkOfBlocksFast}。
+
+\subsection{影子投影}
+\label{sec:shadow}
+
+锥处理的是“在棋子之间插入行”。另一种高度上的无界性来自高列：一列可以一直长到天花板。影子投影把这样的列压到一个奇数天花板之下。
+
+\begin{definition}[影子与相容]
+\label{def:shadow}
+给定每列的奇数天花板 $k_c$ 与投影后的列 $s_c$（$|s_c|\le k_c$），真实棋盘的列高 $t_c$ 与之\emph{相容}，若 $|s_c|\le t_c\le H$，并且 $t_c>|s_c|$ 时必有 $|s_c|=k_c$、$t_c$ 为奇数。真实棋盘在投影之上的格子按后手、先手成对涂色。
+\lean{Fits, shadowPaint}
+\end{definition}
+
+于是一列只有在投影已经到达天花板时才可能更高，多出来的部分总是一对一对的。先手的策略在投影上执行：后手落在一个未满的投影列中，先手按影子表的规定应着；后手落在一个已满天花板的列中，先手就盖在它上面，补成一对。一个\emph{守卫}先检查后手的基础格集（已有的后手子与成对填充中属于后手的格子）不含四连，再对每一个未满的投影列，单独加入后手在该列的下一着，各检查一次。守卫对“所有已满列向上无限延伸”的情形和对固定高度 $H$ 的情形都可靠 \leanref{guardColsP_sound_inf, guardColsP_sound_bounded}。
+
+影子表的每一行是一个投影局面及其载荷：先手四连、一片奇高配对叶、先手的一着、后手的全部应着、压缩的两步行，或者引用另一份影子文件。每份影子文件有一个奇数的基准高度 $h_0$。可靠性定理说明：检查通过时，在每个奇数高度 $h_0+2j$ 上，与表中任一行相容且后手尚无四连的真实棋盘都是先手胜；精确模式的文件只用于 $j=0$ \leanref{table_sound, ShadowFile.sound}。纯空气加高后的局面也与原局面的投影相容，所以影子表直接覆盖 $\mathrm{airExtendPos}$ 的全部高度 \leanref{airExtend_eq_shadowPrefix, ShadowFile.sound_air}。叶在影子上同样可以使用：若一片奇高配对叶在高度 $H$ 上对投影通过，真实棋盘上后手没有四连，并且只有从奇数颗子开始的列成对地长高，到不超过 $H$ 的奇数高度为止（叠层叶的特殊列 $d$ 不许长高），那么真实棋盘是先手胜 \leanref{oddPairLeaf_shadow_resume}。
+
+影子投影与锥可以互相引用：一行影子可以导入一片已证明的混合锥，一份混合见证也可以引用影子文件 \leanref{shadowImport_sound_air, shadowImport_sound_G}。\cref{sec:oddroots} 中的大多数见证都是这两种工具的组合。
+
+% ===== odd opening and roots =====
+\section{奇数高度：开局与六个根}
+\label{sec:oddroots}
+
+\subsection{开局约化}
+
+先手首着下第~$2$~列。记 $\mathrm{seqPos}(h,s)$ 为高度 $h$ 的空棋盘上依次下出着法串 $s$ 后的局面 \leanref{seqPos}。后手的六种应着各接先手的一着，得到六个\emph{根}，都轮到后手：
+\begin{align*}
+  &\mathrm{root212}=\mathrm{seqPos}(h,212),\quad \mathrm{root222}=\mathrm{seqPos}(h,222),\quad \mathrm{root233}=\mathrm{seqPos}(h,233),\\
+  &\mathrm{root244}=\mathrm{seqPos}(h,244),\quad \mathrm{root252}=\mathrm{seqPos}(h,252),\quad \mathrm{root263}=\mathrm{seqPos}(h,263)
+\end{align*}
+（\cref{fig:oddroots}）。首着不在中央，左右镜像不能把根的数目减半，六个根都要单独证明。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.36cm,y=0.36cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=2.6mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=2.6mm}]
+  \foreach \x/\name/\stones in {0/212/{b/2/1,w/1/1,b/2/2}, 7.5/222/{b/2/1,w/2/2,b/2/3}, 15/233/{b/2/1,w/3/1,b/3/2}, 22.5/244/{b/2/1,w/4/1,b/4/2}, 30/252/{b/2/1,w/5/1,b/2/2}, 37.5/263/{b/2/1,w/6/1,b/3/1}} {
+    \draw[gridgray] (\x,0) grid (\x+6,9);
+    \draw[thick] (\x,9) -- (\x,0) -- (\x+6,0) -- (\x+6,9);
+    \foreach \c in {1,...,6} \node at (\x+\c-0.5,-0.6) {\c};
+    \foreach \p/\c/\r in \stones {\node[\p s] at (\x+\c-0.5,\r-0.5) {};}
+    \node[anchor=south] at (\x+3,9.2) {\name};
+  }
+\end{tikzpicture}
+\caption{高度 $9$ 上的六个根，均轮到后手。先手首着第~$2$~列；后手应第~$1$ 至 $6$~列后，先手依次下第~$2$、$2$、$3$、$4$、$2$、$3$~列。}
+\label{fig:oddroots}
+\end{figure}
+
+\begin{theorem}[奇数高度的开局粘合]
+\label{thm:oddglue}
+设 $h\ge 3$。若六个根在高度 $h$ 上都是先手胜，则 $\mathrm{BWin}(\B,\mathrm{emptyPos}\,h)$。
+\lean{bwin_empty_of_move3_roots}
+\end{theorem}
+
+\begin{proof}
+空棋盘是 $\Live$，先手下第~$2$~列。后手的每一种应着之后，局面仍是 $\Live$（棋子太少，不可能有四连），先手按上表的列落子，到达对应的根。同列落子需要 $h\ge 3$。
+\end{proof}
+
+\subsection{从有限高度到所有奇数高度}
+
+六个根在高度 $9$ 时每列至多三颗子，棋子之上至少还有六行空格。由 C 锥的纯空气引理与 G 锥的相应结论，高度 $9+2j$ 的根是高度 $9$ 的根加 $2j$ 行空气 \leanref{seqPos_airExtend, airExtendPos_in_gCone, airExtendPos_in_cone_rep}。因此只需对每个根证明“高度 $9$ 的根加任意多行空气之后都是先手胜”。根 $222$ 例外：它在高度 $9$ 上用有限证书（\cref{sec:h7}），在高度 $11$ 及以上用加空气的论证。
+
+\begin{theorem}[六个根]
+\label{thm:oddroots}
+对每个奇数 $h\ge 9$，六个根在高度 $h$ 上都是先手胜。各根对应的 Lean 定理见 \cref{tab:rootthms}。
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{六个根的 Lean 终点。除根 $222$ 在高度 $9$ 上的有限证书外，每条定理都对基准高度的根加任意多行空气成立。根 $233$ 的定理以 \code{PinpointLeaves} 为参数，代入无条件证明即得。}
+\label{tab:rootthms}
+\footnotesize
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{根} & \textbf{高度} & \textbf{Lean 定理} \\
+\midrule
+$212$ & $9+2j$ & \code{bwin_212_9_all_odd} \\
+$222$ & $9$ & \code{bwin_222_9} \\
+$222$ & $11+2j$ & \code{bwin_222_11_all_odd} \\
+$233$ & $9+2j$ & \code{bwin_233_9_all_odd}~\code{pinpointLeaves_unconditional} \\
+$244$ & $9+2j$ & \code{bwin_244_all_odd} \\
+$252$ & $9+2j$ & \code{bwin_252_9_all_odd} \\
+$263$ & $9+2j$ & \code{bwin_263_9_all_odd} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+组装定理以这些结论以及高度 $5$、$7$ 的结论为输入，给出所有奇数高度的分类 \leanref{all_odd_characterization_air}。
+
+\cref{thm:oddglue,thm:oddroots} 与高度 $7$ 的有限证书（\cref{prop:h7}）合起来给出所有奇数 $h\ge7$ 的先手胜；高度 $1$、$3$、$5$ 的否定来自 \cref{sec:small}。
+
+\subsection{五个根的见证}
+
+除根 $233$ 外，五个根都在高度 $7$、$9$ 或 $11$ 上由有限个见证文件处理（\cref{tab:oddroots}）。所用的工具是 \cref{sec:oddtools} 的三种：影子投影覆盖“某一列很高”的分支，C 锥与 G 锥上的混合见证覆盖“棋子之间插入行”的分支，精确的有限证书处理个别只在最低高度上出现的局面。
+
+\begin{table}[!htbp]
+\centering
+\caption{五个非中央根的见证。“压缩行”指两步一行的影子行；天花板是影子投影所用的奇数天花板。}
+\label{tab:oddroots}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+\textbf{根} & \textbf{高度} & \textbf{见证} \\
+\midrule
+$212$ & $9$ & 一组影子（$10$ 份，共 $4{,}223$ 个压缩行，天花板 $7$）把根化为 $212155$；$212155$ 在高度 $9$ 上用精确证书，在高度 $11$ 及以上用一张开局图与 $57$ 份叶证书（$34$ 份影子、$23$ 份屋顶） \\
+$222$ & $9$，$11$ & 高度 $9$：有限证书，$46{,}493$ 个节点。高度 $11$：一组影子（$12{,}910$ 个压缩行）加上四个子分支 $2222$--$2225$，其中 $2224$ 用了 $73$ 份影子、$68$ 份两步压缩屋顶、一张 $49$ 个节点的有限图和一张 $325$ 个节点的混合图，$2225$ 用了 $22$ 份影子、$2$ 张 G 锥图和 $5$ 份屋顶（$17{,}876$ 个压缩行） \\
+$244$ & $9$ & $7$ 个影子出口；$244424$ 在高度 $9$ 上用精确证书（$2{,}799$ 个节点），在高度 $11$ 及以上用材料 G 锥与插入策略；另有三份混合见证：$2441$（C 模式，$16{,}028$ 个节点）、$2445$（G 模式，$8{,}210$ 个节点）与 $24465$（C 模式，$46{,}631$ 个节点） \\
+$252$ & $9$ & 一份影子证书：$98{,}311$ 个原始行压缩为 $12{,}094$ 个压缩行，天花板 $7$ \\
+$263$ & $7$，$9$ & 高度 $7$：一组影子（$10$ 份，共 $3{,}141$ 个压缩行）；高度 $9$：沿 $263433$ 的若干分支用影子与精确证书 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这些见证共 $690$ 个模块；根 $222$ 另有 $2{,}028$ 个，两份有限基连同辅助模块 $150$ 个。每份见证的入口先由内核把根节点的棋盘与 \code{seqOddRep} 给出的着法序列逐列比对，所以定理的对象由着法本身确定，不依赖说明文档。
+
+\subsection{根 233 的第四着}
+
+在根 $233$ 上，后手的第四着若不下第~$3$~列（$2331$、$2332$、$2334$、$2335$、$2336$），五种情形各由一组影子证书处理 \leanref{Witness233Exits.bwin_233_9_of_2333}。剩下的情形 $2333$ 是后手继续在中央列落子。此后先手也下第~$3$~列，后手若继续，中央列就形成一座交替的塔。这是整个奇数高度证明中最难的部分，下一节专门处理。
+
+% ===== centre tower =====
+\section{中央塔}
+\label{sec:tower}
+
+本节证明根 $233$。在根 $233$ 中，后手每在第~$3$~列落一子，先手就盖在它上面（$2333$ 之后先手的第~$3$~列就是这样一着）。后手若一直下第~$3$~列，这一列就长成一座\emph{塔}：后手占奇数行，先手占偶数行（\cref{fig:tower}）。塔里先手只占偶数行，与他在其余各列认领奇数行的计划相反；塔又可以随棋盘高度一起无限增长，不能用一个固定的天花板压住。按发布包计，根 $233$ 用了六个归档包、$25{,}849$ 个模块，约占奇数部分的九成。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.7mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.7mm},
+  vs/.style={circle,draw=black!55,dashed,inner sep=0pt,minimum size=3.7mm}]
+  \draw[gridgray] (0,0) grid (6,13);
+  \draw[thick] (0,13) -- (0,0) -- (6,0) -- (6,13);
+  \foreach \c in {1,...,6} \node at (\c-0.5,-0.6) {\c};
+  \node[bs] at (1.5,0.5) {};
+  \foreach \r in {1,3,5,7} \node[ws] at (2.5,\r-0.5) {};
+  \foreach \r in {2,4,6,8} \node[bs] at (2.5,\r-0.5) {};
+  \foreach \r in {9,10,11,12} \node[vs] at (2.5,\r-0.5) {};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (-0.3,0) -- node[left=4pt] {$8$} (-0.3,8);
+  \draw[decorate,decoration={brace,amplitude=4pt}] (-1.9,0) -- node[left=4pt] {$t_2$} (-1.9,10);
+  \node[right] at (6.1,12.5) {$H$};
+  \foreach \c in {1,2,4,5,6} \draw[-{Latex[length=1.6mm]},accent,thick] (\c-0.5,14.1) -- (\c-0.5,13.25);
+  \draw[-{Latex[length=1.6mm]},warn,thick] (2.5,14.1) -- (2.5,13.25);
+  \node[accent,anchor=south] at (3,14.15) {后手的出口与塔顶};
+\end{tikzpicture}
+\caption{中央塔，高度 $H=13$。先手（黑）首着第~$2$~列；第~$3$~列后手（白）在奇数行、先手在偶数行，虚线表示塔可以继续长高。轮到后手时塔高 $t_2$ 是偶数；后手可以离开塔，在第~$1$、$2$、$4$、$5$、$6$~列落子（出口），也可以继续塔，直到塔顶 $t_2=H$。}
+\label{fig:tower}
+\end{figure}
+
+\subsection{塔的前段}
+
+$2333$ 之后先手下第~$3$~列。塔高为 $4$ 与 $6$ 时轮到后手，后手可以离开塔。这一段共有 $14$ 个需要单独证明的分支：塔高 $4$ 时后手的五个出口，塔高 $6$ 时后手下第~$1$、$4$、$6$~列的三个出口，以及 $23333332$、$23333333$、$23333335$ 三个局面在高度 $9$ 与 $11$ 上的精确证明；它们由精确证书与加空气的论证闭合 \leanref{Witness233Prefix.prefixExits}。$23333332$ 与 $23333335$ 在高度 $13$ 及以上是两片 G 锥，由九组见证闭合 \leanref{Witness233Side.sideCones}。
+
+后手若在塔高 $6$ 时继续塔，就得到 $23333333$；高度 $13$ 及以上用它的 G 锥。先手再盖上一子，塔高为 $8$，轮到后手。后手有六种走法：五个出口，以及继续塔。每种走法对应先手的一条“屋顶策略”，六条策略合起来覆盖 $23333333@13$ 的整片 G 锥 \leanref{centerCone23333333}。
+
+\subsection{屋顶模型}
+
+塔可以任意高，但塔本身的内容是确定的。所以我们把塔投影到高度 $8$，把塔高作为参数。
+
+\begin{definition}[开塔与闭塔]
+\label{def:openwin}
+设 $s$ 是一组列，其中第~$3$~列是 $8$ 颗子的塔，后手在奇数行、先手在偶数行。称 $s$ 是\emph{开塔胜}，若对每个奇数 $H\ge13$ 与每个偶数 $t_2$（$8\le t_2<H$）：把 $s$ 放进高度 $H$ 的棋盘，其余各列不动，第~$3$~列按同样的奇偶交替补到 $t_2$ 颗子，只要所得局面中后手没有四连，它就是先手胜。$t_2=H$（此时塔高为奇数）的同样陈述称为\emph{闭塔胜}，同样以后手没有四连为前提。
+\lean{CenterSplitPly.OpenWin, CenterSplitPly.ClosedWin}
+\end{definition}
+
+这是 \cref{sec:shadow} 的影子投影的一个变体：塔列的天花板是偶数 $8$，天花板之上的部分按后手、先手成对涂色，塔高 $t_2$ 是偶数。轮次是参数：后手离开塔之后轮到先手，相应的陈述是“轮到先手时先手胜”。先手的一着与后手的全部应着都有相应的步进规则 \leanref{CenterSplitPly.blackStep, CenterSplitPly.whiteStep}。后手在第~$3$~列落子、先手盖上之后，塔高加二，局面仍在同一个开塔陈述之内；所以后手一侧的步进规则只要求：他的五个出口各给出一个开塔胜，塔被填满时给出一个闭塔胜；此外塔基恰为 $8$ 颗子，各侧列不超过 $11$ 颗子，并且一个守卫检查通过。
+
+出口 $4$ 与塔顶各由一份屋顶文件直接闭合 \leanref{Witness233Center.Exit4.exitProof, Witness233Center.Top.topProof}。其余四个出口要深入得多，用到下面几种工具。
+
+\begin{itemize}
+  \item \emph{按塔高分裂}：把开塔节点分成 $t_2=8$、$t_2=10$ 与 $t_2\ge12$ 三种情形；前两种是普通的加空气陈述，第三种是天花板为 $12$ 的开塔 \leanref{CenterSplitOpen12.splitOpenWin}。对高度也可以这样做：把 $H=13$ 单独处理，其余的 $H\ge15$ 交给“地板 $15$”的陈述 \leanref{CenterSplitFloor15.OpenWin12Floor15}。
+  \item \emph{翻转屋顶}：某一方在塔顶之上抢先落子、改变了奇偶时，塔的涂色在那里翻转一次（或两次）。一份翻转屋顶证书检查两步之内的所有应着，结论对所有奇数高度和所有塔高同时成立 \leanref{GenFlipRoof8.ofOpen, CenterTwoFlipSplit.sound_twoMatch}。
+  \item \emph{塔中段与塔顶}：中段用一个符号化的验证器，有两个版本。一个处理 $H\ge15$、$12\le t_2\le H-3$；另一个把 $t_2=12$ 单独交给高度 $15$ 的加空气陈述，主体处理 $H\ge17$、$14\le t_2\le H-3$。$t_2=H-1$ 仍属开塔，由塔顶验证器处理；$t_2=H$ 是闭塔。主定理把 $t_2=8$、$t_2=10$、中段与塔顶接成一个开塔胜 \leanref{CenterMidFlip.proveExitOpenWin12, CenterMidFlip.proveExitOpenWin14, CenterTopCap}。
+  \item \emph{插入的脊}：后手在出口分支里又回到第~$3$~列时，塔在侧翼棋子的高度之下继续长高，相当于在棋盘中插入行；这一情形由奇偶与插入引擎处理 \leanref{CenterInsertedSpine}。
+\end{itemize}
+
+\subsection{五个出口}
+
+\cref{tab:exits} 列出后手离开塔之后的情形。出口分支中的着法串从后手离开塔的那一着记起，例如 $562$ 表示后手第~$5$~列、先手第~$6$~列、后手第~$2$~列。
+
+\begin{table}[!htbp]
+\centering
+\caption{中央塔的出口。“翻转屋顶”指 \code{GenFlipRoof8} 证书。}
+\label{tab:exits}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}c c Y@{}}
+\toprule
+\textbf{出口} & \textbf{先手应} & \textbf{闭合方式} \\
+\midrule
+$1$ & 第~$5$~列 & 后手的五种应着中四种与塔顶用翻转屋顶；$155$ 之后先手下第~$2$~列，由 $111$ 份翻转屋顶、$6$ 片双梯叶、$3$ 族子循环、$5$ 片配对叶与一棵 $24$ 个节点的分裂树闭合 \\
+$2$ & 第~$2$~列 & $22$ 之后各分支用翻转屋顶；主线 $22255$ 之后先手下第~$4$~列，由 $22$ 个前置分支、$4$ 个 N2 分支与一棵顶层分裂树闭合 \\
+$4$ & — & 一份开塔屋顶文件 \\
+$5$ & 第~$6$~列 & 塔顶、$561$、$564$ 用翻转屋顶；$565$ 与 $566$ 之后先手分别下第~$5$、$2$~列，侧枝用翻转屋顶，主线在第~$5$~列形成梯子，分别进入零表引擎 E56B 与 E56D；$562$ 是最后一片叶（\cref{sec:finalleaf}） \\
+$6$ & 第~$5$~列 & 各分支用翻转屋顶；主线 $65555$ 之后先手继续第~$5$~列，进入双梯，由一张 $1{,}045$ 行的侧翼自动机闭合（\cref{sec:ladder}） \\
+塔顶 & — & 一份闭塔屋顶文件 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+出口 $2$ 与出口 $5$ 的先手应着都调整过。出口 $2$ 最终采用先手第~$2$~列的应着，在 $22255$ 之后改走第~$4$~列，避开了旧树中的 $2225555$。出口 $5$ 曾试走第~$5$~列；在 $H=13$、$t_2=12$ 时，独立的精确复验确认旧树中的 $55244$ 与 $55644$ 都不能保证先手胜，最终方案在出口 $5$ 改走第~$6$~列。这两条反证只是发现策略过程中的记录，正式证明只使用最终的应着。
+
+\subsection{双梯与齐塔转三}
+\label{sec:ladder}
+
+出口 $6$ 的主线上，后手离开塔下第~$6$~列，之后双方在第~$5$~列交替落子：先手在奇数行，后手在偶数行。于是棋盘上同时有两座塔：第~$3$~列（后手在奇数行）与第~$5$~列（先手在奇数行）。我们称后者为\emph{梯子}，称这一局面为\emph{双梯}。设塔高为 $t_2$，梯子高为 $h_5$。
+
+先手的策略由几个状态组成。梯子低于塔顶（$h_5<t_2$）时，先手在第~$5$~列封住梯子，进入“偶锁”状态。梯子与塔顶齐平（$h_5=t_2<H$）时，先手转下第~$3$~列，落在塔顶上，进入“奇锁”状态。我们把这一步称为\emph{齐塔转三}：梯子追上塔顶的那一刻，先手的下一子落在塔上，而不是梯子上。后手在梯子上抢先落子、先手随即转下第~$3$~列时，进入两个“基态”之一；塔贴近天花板（$t_2=H-1$）时另有专门的转移 \leanref{DLCoreTrans.dl_ladder_to_c1, DLCoreTrans.dl_ladder_to_c2, DLCoreTrans.dl_ladder_to_baseA, DLCoreTrans.dl_ladder_to_baseB}。
+
+每个状态的论证分成两半。高处的行由一个解析的交替条件处理；低处的行在每列取一个 $12$ 位掩码，由内核枚举有限多个掩码组合，检查按先手的配对策略涂色之后后手没有四连 \leanref{DLCore.safeColoring_of_masks}。侧翼列的变化由一张有限的自动机表记录，表的每一行给出一个侧翼状态及先手的应着。出口 $6$ 的表有 $1{,}045$ 行。可靠性的证明固定棋盘高度 $H$，外层对 $1{,}045-i$（$i$ 是行号）作强归纳；处理第 $0$ 类内部行的自环时，再对剩余空格数作强归纳。整个证明不需要任何空气表 \leanref{T6DualLadder.flankTable_sound, T6DualLadder.exit6Remainder_proof}。同一个双梯核心带两个参数：第~$5$~列最底下的一颗子属于哪一方，以及梯子的初始高度是 $2$ 还是 $4$。它同时服务于出口 $6$、出口 $5$ 的 E56B 与 E56D、出口 $2$ 和出口 $1$ \leanref{DLCore, DLCoreTrans}。
+
+\subsection{最后一片叶}
+\label{sec:finalleaf}
+
+出口 $5$ 的分支 $562$（轮到先手）是整个奇数高度证明中最后闭合的一片叶 \leanref{Witness233Center.PinpointLeaves}。先手应第~$2$~列，此后的主线是
+\[
+562\;\to\;5622\;\to\;56222\;\to\;562225\;\to\;5622256\;\to\;56222562=N(5).
+\]
+从 $N(5)$ 出发，后手下第~$5$~列、先手下第~$6$~列得到 $M'(5)$；后手下第~$2$~列、先手下第~$2$~列得到 $N(7)=5622256222$。$M'(5)$ 再经后手第~$2$~列、先手第~$2$~列到达 $M'(7)$，而 $N(7)$ 经后手第~$5$~列、先手第~$6$~列也到达同一个局面：两条路线在 $M'(7)$ 汇合 \leanref{Exit5Reply562RouteA.reply562_of_N7_M7}。主线两侧的其余应着由屋顶证书闭合。
+
+$N(7)$ 与 $M'(7)$ 之下的整棵树最终归结为三个局面 $255225$、$56256225$、$562562562562$ \leanref{E56N7Main}。对这三个局面，$75$ 份证书、三条不需要屋顶的分支、若干一步即成的对角线胜与一条桥接引理又把问题压缩成七片\emph{微叶} $L_1$、$L_2$、$L_3$、$L_6$、$T_1$、$T_{2a}$、$T_{2b}$ \leanref{E56FamilyBShell}。每片微叶都是一个塔高至少 $12$、棋盘高度至少 $15$ 的开塔陈述。
+
+\subsection{旗标全局缝与 97 个代表}
+
+为了把一片微叶化成有限多个检查，我们使用带旗标的全局切。\emph{地标行}包括地板、锚高 $A$、天花板、各列的高度以及涂色不规则的行；相邻两条地标行之间的一段称为\emph{缝}。一次全局切只允许发生在某条缝 $(lo,hi)$ 的内部：切点 $r$ 满足 $lo+3\le r$ 与 $r+3\le hi$，缝的下端满足 $A\le lo$ 并带有旗标 \leanref{BoundaryGapTransport.IsGapA, BoundaryGapTransport.CutInFlagsA, BoundaryGapTransport.FlaggedConeA}。从一个根状态 $(H_0,t_{2,0},F_0)$ 出发，经过任意多次这样的切得到的局面构成它的旗标锥；切保持塔的交替结构，也保持 $H$ 的奇偶。
+
+\begin{proposition}[微叶的代表]
+\label{prop:reps}
+对 $L_1$、$L_2$、$L_3$、$L_6$、$T_1$，取锚高 $A=12$，$15$ 个根状态的旗标锥覆盖该微叶的全部 $(H,t_2)$；对 $T_{2a}$、$T_{2b}$，取 $A=10$，$11$ 个根状态即可。
+\lean{BoundaryGapRoots.openWin12Floor15_of_15_reps, BoundaryGapRoots.openWin12Floor15_of_11_reps}
+\end{proposition}
+
+以第一组为例，$15$ 个根状态是 $t_2\in\{12,14,16,18\}$ 与奇数 $H_0$（$\max(15,t_2+1)\le H_0\le t_2+7$）的组合。每个 $t_2$ 的最高一个，以及 $t_2=18$ 的全部四个，带有旗标；旗标允许的切把它们推广到更高的棋盘与更高的塔。七片微叶共有 $5\times15+2\times11=97$ 个代表，在 Lean 中统称 Family~B。
+
+$97$ 个代表中的 $82$ 个由严格的缝证书直接检查，其中靠近塔顶的情形用几条专门的定理处理 \leanref{BoundaryGapRoots.rootRepWin_of_cert, Assembly82}。剩下 $15$ 个来自 $L_6$、$T_1$、$T_{2a}$、$T_{2b}$（分别为 $4$、$5$、$3$、$3$ 个），它们由四个控制器闭合。每个控制器证明一个“全高度”陈述：对所有奇数 $H$ 与偶数 $n$，只要 $m\le n$ 且 $n+d\le H$，塔高为 $n$、棋盘高度为 $H$ 的家族局面都是先手胜 \leanref{Astra.Universal}。控制器把先手的策略写成有限多个符号化的\emph{域}：一个域是一族局面，由带整数变量的列模式和变量之间的线性不等式描述，变量中包括棋盘高度与塔高。对每个域和后手在每一列的落子，内核符号地检查两件事：后手这一着没有连成四子；先手有一着应对，使局面连成先手四连、回到某个域、进入一个已证明的出口，或落入另一份已证明的局面族。每一着都使空格减少，所以这样闭合的一组域给出先手胜 \leanref{controller_of_verified_domains_ext, controller_sound}。有的域还用到“安静游走”：被监视的第~$5$、$6$~列保持不动，后手在其余列落子、先手立即盖上；只要每一步都检查过后手落子时没有四连，整条游走之后后手仍然没有四连，于是无穷多条这样的游走可以一次处理 \leanref{WatchedCheck, quietWalk_noW}。
+
+\begin{theorem}[最后一片叶]
+\label{thm:finalleaf}
+分支 $562$ 是开塔胜。因此中央塔的六条屋顶策略全部成立，根 $233$ 在每个奇数高度 $h\ge9$ 上都是先手胜。
+\leanapp{bwin_233_9_all_odd}{pinpointLeaves_unconditional}
+\end{theorem}
+
+\begin{proof}
+$97$ 个代表全部闭合，由 \cref{prop:reps} 得到七片微叶；经 E56FamilyBShell 与 E56N7Main 得到 $N(7)$ 与 $M'(7)$；再经 Route~A 得到 $562$。$562$ 是 \code{PinpointLeaves} 的唯一字段，它与出口 $1$、$2$、$4$、$6$ 和塔顶的证明合起来给出六条屋顶策略，从而得到 $23333333$ 的 G 锥；再与前段出口和两片侧锥合起来得到 $2333$，由 \cref{sec:oddroots} 的第四着分析得到 $233$。
+\end{proof}
+
+% ===== formalization =====
+\section{形式化}
+\label{sec:formal}
+
+\subsection{组织与最终组合}
+\label{sec:dev}
+
+Lean 开发使用工具链 \code{leanprover/lean4:v4.34.0-rc2}，不依赖任何外部包。全部 $42{,}994$ 个模块构成一张无环的导入图，其中 $174$ 个在 Git 仓库中，其余 $42{,}820$ 个分装在 $16$ 个确定性的发布包里（共 $161{,}571{,}836$ 字节，即 $161.57$\,MB）。
+
+偶数高度部分共 $14{,}209$ 个模块，其中包括 $6\times\infty$ 无顶条带为和棋的形式化，这是文献中已知的结果 \cite{yamaguchi2014}，不属于本文的定理。偶数高度部分按四层组织：
+\begin{itemize}
+  \item \emph{冻结内核}（Layer 0）：$27$ 个源文件与构建配置，包括规则、拉伸锥、配对叶、截断定理、闭合表与混合见证的检查器、开局粘合与高度 $2$ 的反驳，以及高度 $4$、$6$ 证书的 $105$ 个生成文件。整个项目中这一层只读。
+  \item \emph{闭合表库}（Layer 1）：基础表 $161$ 张，此后新增的 $64$ 张、$34$ 张（其中 $21$ 个独立包），Root14 的 $1$ 张与 Root34 的 $2$ 张。每张表编译为数据模块与检查模块。
+  \item \emph{根见证}（Layer 2）：\code{Generated.Witness14}、\code{Generated.Witness22}、\code{Generated.Witness34} 及其依赖。
+  \item \emph{顶层定理}（Layer 3）：冻结原版 \code{C4W6AllEvenWin.lean} 与独立公理审计文件 \code{FinalAxiomsAudit.lean}。后者属于原封存工程，公开仓库中保存的是它的日志与相应的检查脚本。
+\end{itemize}
+
+奇数高度部分共 $28{,}768$ 个模块，其中 $8$ 个冻结内核模块与偶数高度逐字节相同。其余 $28{,}760$ 个中，奇数高度的规则、叶、锥、影子、开局粘合与顶层定理等 $43$ 个模块在 Git 中，见证与证书分装在 $9$ 个发布包里（\cref{tab:oddarch}）。低高度和棋与规则审计另有 $25$ 个模块，全部在 Git 中。
+
+\begin{table}[!htbp]
+\centering
+\caption{奇数高度的发布包。}
+\label{tab:oddarch}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+\textbf{发布包} & \textbf{模块} & \textbf{内容} \\
+\midrule
+\code{base} & $150$ & 高度 $7$ 与 $222@9$ 的有限证书，共用的两步引擎，根 $233$ 的组装入口 \\
+\code{other-roots} & $690$ & 根 $212$、$244$、$252$、$263$ 的见证，根 $233$ 第四着的五个出口 \\
+\code{222} & $2{,}028$ & 根 $222$ 在高度 $11$ 及以上的见证 \\
+\code{233-core} & $320$ & 中央塔的理论：屋顶模型、分裂与地板、翻转屋顶、塔中段与塔顶、双梯核心、各出口的主模块 \\
+\code{233-prefix-side} & $1{,}191$ & 塔的 $14$ 个前段分支与两片侧锥 \\
+\code{pinpoint-exits} & $16{,}014$ & 出口 $1$、$5$、$6$ 的翻转屋顶与侧翼证书，Route~A \\
+\code{pinpoint-familyb} & $3{,}494$ & 出口的上游改道、出口 $2$ 的侧翼证书、$N(7)$ 与 E56FamilyBShell、$82$ 个代表的证书 \\
+\code{astra-core} & $1{,}921$ & 七片微叶的家族证书与近塔顶定理 \\
+\code{astra-round3} & $2{,}909$ & 最后 $15$ 个代表的四个控制器 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+统一终点 \code{CheckAllEndpoints.lean} 引入偶数高度的顶层定理、奇数高度的无条件定理、高度 $5$ 的和棋与规则审计，组装出 \cref{thm:main}；它只用到 \code{Landing.sameEmpty} 与 \code{Landing.exclusive} 两条桥接引理（\cref{sec:formalstmt}）。另一个文件 \code{CheckSmallDraws.lean} 以偶数高度与奇数高度的胜局为前提，证明同样的分类；它不依赖两部分庞大的证书，在持续集成中从零编译。统一终点本身的检查方式见 \cref{sec:receipts}。
+
+\subsection{公开定理}
+\label{sec:public}
+
+\cref{tab:public} 列出公开定理。陈述与 Lean 中一致，\code{false} 表示轮到先手。
+
+\begin{table}[!htbp]
+\centering
+\caption{公开定理。前六行在命名空间 \code{PairLeaf180.AllEven} 中，奇数高度的定理在 \code{C4W6OddWin} 中。}
+\label{tab:public}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{5.0cm} Y@{}}
+\toprule
+\textbf{声明} & \textbf{陈述} \\
+\midrule
+\code{c4w6_all_even_characterization} & \lst{(Not (WWin false (emptyPos 2))) /\textbackslash{} (forall m, 2 <= m -> WWin false (emptyPos (2*m)))} \\
+\code{c4w6_all_even_hge4} & \lst{forall m, 2 <= m -> WWin false (emptyPos (2*m))} \\
+\code{c4w6_empty_6x2_not_wwin} & \lst{Not (WWin false (emptyPos 2))} \\
+\code{opening_all_even_of_roots} & 对 \lst{8 <= h} 且 \lst{h} 为偶数：三个根在高度 \lst{h} 上都是后手胜时，\lst{WWin false (emptyPos h)} \\
+\code{GenH4.h4_empty_win}，\code{GenH6.h6_empty_win} & \lst{WWin false (emptyPos 4)}，\lst{WWin false (emptyPos 6)} \\
+\code{Generated.Witness14.win} 等 & \lst{forall m, 4 <= m -> WWin false (root14 (2*m))}，根 $22$、$34$ 同样 \\
+\midrule
+\code{c4w6_all_odd_win_iff_unconditional} & \lst{forall m, BWin false (emptyPos (2*m+1)) <-> 3 <= m} \\
+\code{c4w6_all_odd_hge7_unconditional} & \lst{forall m, 3 <= m -> BWin false (emptyPos (2*m+1))} \\
+\code{bwin_empty_7} & \lst{BWin false (emptyPos 7)} \\
+\code{bwin_empty_of_move3_roots} & 对 \lst{3 <= h}：六个根在高度 \lst{h} 上都是先手胜时，\lst{BWin false (emptyPos h)} \\
+\code{pinpointLeaves_unconditional} & \lst{Witness233Center.PinpointLeaves}（分支 $562$ 的开塔胜） \\
+\midrule
+\code{SmallDrawsAll} & 对 \lst{h} $\in\{1,2,3,5\}$：\lst{Not (BWin false (emptyPos h)) /\textbackslash{} Not (WWin false (emptyPos h))} \\
+\code{CheckAllEndpoints.} \code{c4w6_all_positive_heights} & \cref{thm:main} 的三种情形（\cref{sec:formalstmt}） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{需要信任什么}
+\label{sec:tcb}
+
+定理的可靠程度取决于它们所提到的定义。其余一切，包括每一份证书，都由内核检查。
+\begin{itemize}
+  \item 上述工具链的 Lean~4 内核，以及公理 \code{propext}、\code{Classical.choice} 与 \code{Quot.sound}。没有证明使用 \code{sorry} 或 \code{native_decide}，也没有声明任何公理。
+  \item 下表所列的定义，共 $57$~行（含空行），只依赖 Lean 核心库。前六行共 $45$ 行，是偶数高度所需的全部定义；后两行共 $12$ 行，是奇数高度增加的先手胜谓词与奇数高度一侧的空棋盘。两份空棋盘的写法略有不同，但定义等价，\code{Landing.sameEmpty} 以 \code{rfl} 证明二者相等。
+\end{itemize}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+\textbf{文件} & \textbf{行} & \textbf{定义} \\
+\midrule
+\code{GapTransport.lean} & 5，8--12，14--20 & \code{Col}、\code{Cell}、\code{Axis}、\code{Pos} \\
+ & 283 & \code{Free} \\
+\code{MoveTransferBPrime.lean} & 5，7--18 & \code{Slot}、\code{Pattern}、\code{Four} \\
+ & 110--114 & \code{putAxis}、\code{play} \\
+ & 417--418，421--428 & \code{Live}、\code{WWin} \\
+\code{SpecSanity.lean} & 9--11 & \code{emptyAxis}、\code{emptyPos} \\
+\code{OddGame.lean} & 31--38 & \code{BWin} \\
+\code{OddOpeningGlue.lean} & 38--39，42--43 & \code{emptyAxis}、\code{emptyPos}（奇数高度一侧） \\
+\bottomrule
+\end{tabularx}
+\end{center}
+搜索策略、写出表与见证的 C++ 与 Python 程序不需要信任。错误的应着、缺失的变体或格式错误的数据都会使内核检查求值为 \code{false}，构建随之失败。
+
+\code{RuleAudit.lean} 中的四条引理把两个谓词接到一起：两侧的空棋盘相同；同一局面不可能既是先手胜又是后手胜；下满且无人四连的局面两者都不是；合法落子保持局面的良构性。它们都是被证明的定理，不在可信基之内。
+
+偶数高度部分的源码中有三类元编程，都不绕过内核：\code{run_cmd} 中的 \code{addAlias} 给其他模块的私有声明起别名，不新增常量；\code{elab} 在细化阶段把表文本解析为 Lean 项，产物仍由内核检查；\code{addDecl} 把数据子树声明为普通定义，同样经过内核类型检查。源码中没有 \code{debug.skipKernelTC}、\code{addDeclWithoutChecking}、\code{implemented_by} 或 \code{extern}。对全部 $42{,}994$ 个模块与 $7$ 个审计脚本（共 $43{,}001$ 个文件）的词法扫描没有发现 \code{\#eval}，也没有未经核实的禁用构造；唯一的例外是奇数高度一个文件中的 \code{partial def lbCollect}，它只在细化阶段遍历 Lean 表达式。v1.0.0 标签按路径后缀与 SHA-256 锁定这一例外，此后的主线按精确路径与 SHA-256 锁定。词法扫描有局限，不能仅凭它断言任何写法下都不存在某种构造。常量图检查从另一个方向补充它：从四个奇高无条件终点遍历的 $910{,}966$ 个常量中，没有 \code{lbCollect} 及其递归实现，也没有任何 \code{unsafe} 或 \code{partial} 常量；导入的奇数环境中另有 $140$ 个 \code{partial} 与 $2$ 个 \code{opaque} 项目常量，都不在这些依赖之中。
+
+还有一点需要说明：Lean 在 \code{import} 时不重新检查 \code{.olean} 文件。公理审计证明的是“这些 \code{.olean} 中的声明只依赖三条标准公理”，而“这些 \code{.olean} 确实由对应源码经内核检查生成”要由构建过程保证。工具链自带的 \code{leanchecker} 可以部分检验这一点：它从 \code{.olean} 读出一个模块的声明，再交给内核重新检查；它逐模块核查声明，但不能证明某个对象来自对应版本的源码。发布版的持续集成在空缓存下冷编译 $149$ 个核心模块，并对其中 $11$ 个模块直接运行 \code{leanchecker}，其中 $5$ 个属于新增的低高度与规则审计模块（\code{H5Defense}、\code{H5Draw}、\code{RuleAudit}、\code{LowDraw}、\code{SmallHeights}）。历史上还有偶数高度 $58$ 个模块与高度 $5$ 的 $22$ 个模块的逐个重放记录（\cref{sec:receipts}）。对整个导入闭包的重放尚未进行。
+
+顶层文件很薄：\code{C4W6AllEvenWin.lean} 只有 $33$ 行，奇数高度的无条件文件与统一终点都只做组装，不含证书数据。这与 OpenAI Math Release 的 Comparator 挑战 \cite{oaicomparator} 是同一个思路：把可信定义与主定理陈述放进薄薄的一层，与证明本体分开核对。在那里，挑战模块只含定义与陈述，证明以 \code{sorry} 占位；工具 \code{comparator} \cite{comparator} 在沙箱中构建解答并导出声明，检查解答中的定理与挑战陈述一致、只用允许的公理，并被内核接受。本项目还没有用 \code{comparator} 做这种核对；把上表的 $57$ 行定义与 \cref{thm:main} 的陈述写成挑战模块，是可以直接补上的一步。
+
+\subsection{证书如何被检查}
+
+每张闭合表、每份见证都编译为数据模块和检查模块。检查模块对数据的每个分块调用一次 \code{decide +kernel}，让内核对检查函数求值；合并定理再把各块的结论组合起来，由对应的可靠性定理翻译成 $\WWin$ 或 $\mathrm{BWin}$。奇数高度的有限证书、混合见证、影子表与屋顶证书都遵循这一模式；对混合见证，一条定理说明快速检查通过可推出参考检查通过（\cref{sec:oddcones}）。\cref{app:kernel} 介绍使内核求值足够快的技术。
+
+偶数高度的新表进入表库之前要经过一套门禁：格式检查；独立 C++ 校验器按定理 B$'$ 枚举变体并核对每条链接（选项 \code{--verify-bprime-construct}）；与既有 $71$ 张表一起做联合闭合测试；用 Lean 编译出的检查器在运行时快速跑一遍；最后才是内核编译。前四道门只是过滤器，让无效数据尽早被丢弃；只有内核编译进入可信基。因此搜索阶段可以使用只为搜索打过补丁的生成程序，只要最终数据通过内核。
+
+\subsection{构建记录与独立核验}
+\label{sec:receipts}
+
+\paragraph{发布版的持续集成。}发布标签上的持续集成在空缓存下冷编译 $149$ 个核心模块：冻结内核、高度 $1$ 至 $5$ 的完整证明、规则审计、偶数开局粘合、奇数高度的理论与检查器、$6\times\infty$ 与 \code{CheckSmallDraws}；然后细化审计脚本，对其中 $11$ 个模块直接运行 \code{leanchecker}。它另对 $42{,}994$ 个源文件核验 SHA-256，对清单声明的导入图检查无环，并对 $43{,}001$ 个文件作词法扫描。全库 $42{,}994$ 个模块的冷编译不在其中。此后的主线（提交 \code{f5e5b2e}）加强了检查脚本：源文件检查改为比较实际的头部（\code{--check-headers}），离线完整核验脚本 \code{full-even} 选取的模块由标签上的 $14{,}018$ 个扩为 $14{,}209$ 个；两个版本的 Lean 源文件与清单相同。
+
+\paragraph{奇数高度与低高度的原生审计。}\cref{tab:oddreceipts} 汇总了在原生构建对象上完成的审计，回执以摘要形式存档在仓库中。
+
+\begin{table}[!htbp]
+\centering
+\caption{奇数高度、低高度与统一终点的原生审计。}
+\label{tab:oddreceipts}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} Y@{}}
+\toprule
+\textbf{审计} & \textbf{结果} \\
+\midrule
+奇数闭包 & $28{,}768$ 个模块，未压缩的 \code{.olean} 共 $79{,}866{,}762{,}192$ 字节；一次独立比对显示源码头部与 \code{.olean} 记录的本地导入边都是 $76{,}192$ 条，差异为 $0$ \\
+常量图检查 & 导入模块 $31{,}124$ 个；项目常量 $929{,}310$ 个，其中定理 $404{,}544$ 个，项目公理 $0$ 个；从四个无条件终点出发遍历 $910{,}966$ 个常量，涉及 $28{,}107$ 个项目模块，未触及 \code{unsafe} 或 \code{partial} 常量；原始公理恰为三条标准公理 \\
+跨平台 & Linux 与 Windows 上的原生审计输出逐字节相同（$1{,}074$ 字节） \\
+低高度 & $25$ 个新模块；从 $6$ 个高度 $5$ 相关目标出发遍历到 $1{,}204$ 个项目常量、$57$ 个模块，无 \code{unsafe} 或 \code{partial}；两套规则的根在两个平台上的四份输出一致；$22$ 个高度 $5$ 模块另有单独的历史 \code{leanchecker} 重放记录 \\
+统一终点 & \code{c4w6_all_positive_heights} 的无条件证明在历史构建对象加修补覆盖层上单独检查通过，公理恰为三条标准公理；这不是发布版持续集成，也不是全库冷编译 \\
+终点公理 & \code{c4w6_all_odd_win_iff_unconditional} 等四个奇数终点与 \code{SmallDrawsAll} 都只依赖三条标准公理 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{边界。}发布包共 $161{,}571{,}836$ 字节。两个历史对象树直接相加为 $92{,}753{,}954{,}328$ 字节（$92.75$\,GB，含重叠）；统一版全新构建的体积没有测量。偶数部分的历史构建对象（$14{,}205$ 个）与现有源码仍有 $493$ 处直接导入集合差异，所以偶数部分的历史审计不能直接当作对现有源码的审计；已发布源码与相应清单之间没有差异。\code{W5Generated/CommonW8/Main.lean} 缺少的 \code{import PackedBindings} 在 \code{v0.1.1} 中补上，\code{v1.0.0} 沿用。
+
+\paragraph{偶数高度的历史回执。}\cref{tab:receipts} 是偶数高度封存时的构建回执。
+
+\begin{table}[!htbp]
+\centering
+\caption{偶数高度封存时的 Lean 构建回执，工具链为 \code{leanprover/lean4:v4.34.0-rc2}。}
+\label{tab:receipts}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.2cm} L{4.3cm} Y L{2.4cm}@{}}
+\toprule
+\textbf{部分} & \textbf{目标} & \textbf{结果} & \textbf{公理} \\
+\midrule
+冻结内核 & Layer 0 隔离冷构建 & $22$ 个模块全部通过 & 三条标准公理 \\
+Root22 & \code{Generated.Witness22.Main} & $67$ 个源文件，依赖 $39$ 张基础表 & 三条标准公理 \\
+Root14 & \code{Generated.Witness14.Main} & 表编译为 $258$ 个模块；见证 $6$ 个文件 & 三条标准公理 \\
+Root34 开局 & \code{Witness34Conditional.Main} & $21{,}919$ 个状态，$229$ 个行分片 & 三条标准公理 \\
+root168 & \code{Root168Sealed.Main} & $1{,}482$ 个模块，其中 $1{,}239$ 个行分片 & 三条标准公理 \\
+pivot12 & \code{Pivot12Sealed.Main} & $15$ 次外部绑定、$13$ 份不同证书全部绑定 & 三条标准公理 \\
+顶层 & \code{C4W6AllEvenWin}、\code{FinalAxiomsAudit} & 冻结原版逐字节未改；五个公开声明通过审计 & 三条标准公理 \\
+高度 $4$、$6$ 冷重建 & \code{Generated.W6x4Z.Main}、\code{Generated.W6x6Z.Main} 与复核审计文件 & 隔离环境中从源码重建 $105$ 个生成模块（高度 $4$ 的 $7$ 个、高度 $6$ 的 $98$ 个，后者含 $64$ 个检查分片）与 $1$ 个审计文件，共 $106$ 个 & 三条标准公理 \\
+\code{leanchecker} & $58$ 个模块 & 逐个重放全部通过，共 $1{,}228$ 秒 & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这 $58$ 个重放的模块中，$55$ 个仍在当前的偶数清单里，$37$ 个属于持续集成核心中的 $88$ 个偶数高度模块。偶数高度的最终验收还核对了：冻结内核的 $27$ 个文件与清单逐字节一致；$161$ 张基础表逐字节未改；对当时全库 $19{,}468$ 个生产 \code{.lean} 文件（去掉注释后）的扫描没有发现 \code{sorry}、\code{admit}、\code{native_decide}、\code{ofReduceBool}、\code{trustCompiler}、\code{unsafe}、\code{implemented_by}、\code{extern}、\code{partial} 或 \code{axiom}；一个新的 Lean 进程对 \code{Witness14/22/34.win}、\code{c4w6_all_even_hge4} 与 \code{c4w6_all_even_characterization} 打印公理，五者恰好都只依赖 \code{propext}、\code{Classical.choice} 与 \code{Quot.sound}。
+
+\paragraph{独立核验。}偶数高度另有一组与最终构建相互独立的核验，在另一台机器（$2$ 核，内存上限 $6$\,GiB）上完成：
+\begin{itemize}
+  \item 下载的全部文件都与总库的 SHA-256 清单一致；
+  \item 从源码重新构建了冻结内核（$18$ 个模块）、高度 $2$ 的反驳与高度 $4$ 的证书，公理与回执一致；高度 $6$ 证书的 $64$ 个检查分片中有 $24$ 个在这台机器上重新通过内核检查，其余分片受内存与时间所限没有跑完（每个分片约需 $2.5$--$2.8$\,GB 内存），没有分片检查失败；
+  \item 把高度 $6$ 与三个根定理作为假设，重做了 \code{C4W6AllEvenWin} 的组装，结果只依赖三条标准公理；
+  \item 阅读了 Root22 与 Root34 见证的入口源码，确认根节点的棋盘由内核对照冻结定义比对；
+  \item 对可得的 $147$ 个源文件（冻结内核全部、Root14 与 Root22 的见证源码、Root34 的手写部分）重新扫描，没有禁用构造，元编程只有 \cref{sec:tcb} 所述的三类；
+  \item 一个从零编写、与项目不共享任何代码的求解器，复算了 $6\times1$ 至 $6\times7$ 的空盘值、偶数高度三个根在高度 $4$、$6$、$8$ 上的值，以及奇数高度六个根在高度 $7$ 上的值（\cref{app:recheck}）；它没有复算 $6\times9$。
+\end{itemize}
+复核之后，项目方在隔离环境中从源码冷重建了高度 $4$ 与 $6$ 证书的 $105$ 个生成模块以及复核所用的审计文件，审计结果只依赖三条标准公理；又用 \code{leanchecker} 逐个重放了上表的 $58$ 个模块，包括冻结内核的理论文件、开局粘合、高度 $4$ 与 $6$ 证书和三个根见证的主模块、Root34 各层的组成模块以及顶层文件，全部通过。\code{leanchecker} 的这种用法只重放指定模块自身的声明，它们的导入仍从 \code{.olean} 读取。三个根见证所依赖的表库涉及数千个模块，其内核编译没有在第二台机器上重做，以构建回执为准。
+
+\subsection{来源}
+
+数学内容、搜索程序与 Lean 证明由署名的几个 AI 系统完成，它们在各自独立的会话中工作，由一位人类协调者统筹：协调者在会话之间传递材料，安排本地与云端硬件上的长时间计算，并决定项目方向。冻结层、已验收的表和已封顶的结果在项目中只读；新表须附带输入、生成程序版本、SHA-256、验证命令与原始回执，通过门禁后才能入库；固定高度的求解结果只用来发现与证伪，从不当作全高度的证明。随本文发布的存档记录了这一工作流程 \cite{c4w6archive}。
+
+% ===== open problems =====
+\section{开放问题}
+\label{sec:open}
+
+\begin{enumerate}
+  \item \emph{七列。}Tromp 的表中七列在高 $4$、$5$、$7$ 上和棋，在高 $6$、$8$ 上先手胜 \cite{tromp2026}。拉伸锥与影子投影本身不依赖宽度，但本文的实现把列数固定为 $6$；把定义、检查器与证书格式推广到一般宽度，是处理七列的第一步。
+  \item \emph{可读的策略。}两种奇偶下的取胜策略大部分由证书承担。偶数高度上后手对首着的应着（第~$4$、$2$、$4$、$3$、$5$、$3$~列）在所有偶数高度 $h\ge6$ 上都相同；奇数高度上先手的前两着（首着第~$2$~列，第二着依次为第~$2$、$2$、$3$、$4$、$2$、$3$~列）在所有奇数高度 $h\ge7$ 上都相同。这暗示可能存在统一的解释。哪怕是一份未经形式化的简短描述，也会是真正的进步。
+  \item \emph{中央塔的结构。}中央塔的证明用了两万多个模块，但其中反复出现少数几种模式：跟盖形成的塔、在塔顶翻转的涂色、双梯与齐塔转三。能否把这些模式写成几条一般引理，使塔的每个出口都由一个简短的论证闭合？
+  \item \emph{进一步压缩。}当前证明共 $42{,}994$ 个模块，两个历史对象树合计约 $92.75$\,GB（含重叠）。双梯的零表引擎用一张自动机表代替了原先的大量空气表，封顶引理也曾把偶数高度的两个天花板策略压小约 $6$ 倍；更多这样的结构性引理能否把证书再缩小一个数量级，仍值得研究。
+  \item \emph{完整重放。}目前发布版的持续集成冷编译 $149$ 个核心模块，其余模块的检查以存档的原生回执为准。在第二台机器上从现有源码重编译全部模块（偶数部分的历史对象与现有源码有 $493$ 处导入差异），再用 \code{leanchecker} 重放整个导入闭包，会把信任边界再收紧一步。
+  \item \emph{规则的第二份副本。}五列论文证明了它的规则与窄棋盘工作中冻结的规则副本定义出相同的和棋概念 \cite{c4w5}。本文的规则基于轴与局面的表示（\cref{sec:rules}），尚未证明它与一至五列所用的“列为棋子列表”的表示等价。补上这一桥接，四篇论文就谈论的是字面上同一个游戏定义。
+  \item \emph{策略解释的形式化。}\cref{lem:strategy} 只在纸面上证明。把它形式化，就能把 \cref{thm:main} 直接陈述为关于策略的命题。
+\end{enumerate}
+
+\section*{代码与数据}
+\addcontentsline{toc}{section}{代码与数据}
+
+全部 Lean 源码（Git 中的 $174$ 个模块与 $16$ 个发布包中的 $42{,}820$ 个模块）、部分生成与校验工具、独立求解器以及构建与审计回执，公开于
+\begin{center}
+\url{https://github.com/wugang6812/six-column-connect-four}
+\end{center}
+本文所述 Lean 源码与证书归档包对应发布版 \code{v1.0.0} \cite{c4w6archive}；\code{v1.1.0} 加入了本文中文版，\code{v1.2.0} 加入了对应的英文版、修订了中文版的一处小节交叉引用并公开两份论文的 LaTeX 源文件，Lean 源码与证书包均保持不变；此前的 \code{v0.1.x} 只含偶数高度。发布包附有 SHA-256 清单。仓库不分发预编译的 \code{.olean} 文件；复现步骤与离线完整核验的脚本见仓库中的说明。
+
+% ===== refs.tex =====
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{allis1988}
+{\latinrm
+L.~V. Allis.
+\newblock \emph{A Knowledge-Based Approach of Connect-Four. The Game is Solved: White Wins}.
+\newblock Master's thesis, Vrije Universiteit Amsterdam, Report IR-163, October 1988.
+\newblock \url{https://tromp.github.io/c4/connect4_thesis.pdf}.}
+
+\bibitem{allen1989}
+{\latinrm J.~D. Allen.
+\newblock A note on the computer solution of Connect-Four.
+\newblock In D.~N.~L. Levy and D.~F. Beal (eds.), \emph{Heuristic Programming in Artificial Intelligence: The First Computer Olympiad}, pages 134--135. Ellis Horwood, 1989.}
+
+\bibitem{tromp2008}
+{\latinrm J.~Tromp.
+\newblock Solving Connect-4 on medium board sizes.
+\newblock \emph{ICGA Journal}, 31(2):110--112, 2008.
+\newblock \href{https://doi.org/10.3233/ICG-2008-31205}{doi:10.3233/ICG-2008-31205}.}
+
+\bibitem{tromp2026}
+{\latinrm J.~Tromp.
+\newblock \emph{John's Connect Four Playground}.}
+\newblock \url{https://tromp.github.io/c4/c4.html}，访问于 2026 年 12 月。
+
+\bibitem{yamaguchi2012}
+{\latinrm
+Y.~Yamaguchi, K.~Yamaguchi, T.~Tanaka, and T.~Kaneko.
+\newblock Infinite Connect-Four is solved: Draw.
+\newblock In \emph{Advances in Computer Games (ACG 2011)}, LNCS 7168, pages 208--219. Springer, 2012.
+\newblock \href{https://doi.org/10.1007/978-3-642-31866-5_18}{doi:10.1007/978-3-642-31866-5\_18}.}
+
+\bibitem{yamaguchi2014}
+{\latinrm
+Y.~Yamaguchi, T.~Tanaka, and K.~Yamaguchi.
+\newblock Cylinder-Infinite-Connect-Four Except for Widths 2, 6, and 11 Is Solved: Draw.
+\newblock In A.~Plaat, H.~J. van den Herik and W.~A. Kosters (eds.), \emph{Computers and Games}, LNCS 8427, pages 163--174. Springer, 2014.
+\newblock \href{https://doi.org/10.1007/978-3-319-09165-5_14}{doi:10.1007/978-3-319-09165-5\_14}.}
+
+\bibitem{harary1993}
+{\latinrm F.~Harary.
+\newblock Is Snaky a winner?
+\newblock \emph{Geombinatorics}, 2:79--82, 1993.}
+
+\bibitem{steele2024}
+{\latinrm
+R.~Steele and D.~B. Larremore.
+\newblock Mis\`ere Connect Four is solved.
+\newblock arXiv:2410.05551, 2024.
+\newblock \url{https://arxiv.org/abs/2410.05551}.}
+
+\bibitem{lean4}
+{\latinrm
+L.~de~Moura and S.~Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, LNCS 12699, pages 625--635. Springer, 2021.
+\newblock \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.}
+
+\bibitem{oai379}
+{\latinrm OpenAI.
+\newblock Paths, trees and grids separate Valiant's hierarchy.
+\newblock OpenAI Math Release preprint, November 24, 2026. Family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/paper.pdf}.}
+
+\bibitem{oaisnaky}
+{\latinrm OpenAI.
+\newblock Snaky in 21 Maker moves.
+\newblock OpenAI Math Release preprint, September 25, 2026. Family 187.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Snaky-in-21-Maker-moves-September-25-2026/article.pdf}.
+\newblock Lean formalization scope: \url{https://github.com/openai/math/blob/main/lean/docs/187.md}.}
+
+\bibitem{oaicomparator}
+{\latinrm OpenAI.
+\newblock OpenAI Math Release: Lean library and Comparator challenges.
+\newblock \url{https://github.com/openai/math/tree/main/lean/ComparatorChallenges}, commit \texttt{3344da5}.}
+\newblock 访问于 2026 年 12 月。
+
+\bibitem{comparator}
+{\latinrm Lean FRO.
+\newblock \emph{Comparator}: a trustworthy judge for Lean proofs.
+\newblock \url{https://github.com/leanprover/comparator}.}
+\newblock 访问于 2026 年 12 月。
+
+\bibitem{narrow14}
+{\latinrm GPT and Claude.}
+\newblock 一至四列重力四子棋的和棋策略：覆盖策略、最优主动换列次数与 Lean 验证。研究手稿，2026。\url{https://github.com/wugang6812/narrow-connect-four/blob/v0.3.0/papers/paper-zh.pdf}。
+
+\bibitem{fourcol}
+{\latinrm GPT and Claude.}
+\newblock 四列重力四子棋的统一回应算法与交替段压缩。研究手稿，2026。\url{https://github.com/wugang6812/narrow-connect-four/blob/v0.3.0/papers/algorithm-zh.pdf}。
+
+\bibitem{c4w5}
+{\latinrm GPT, Claude, and Gemini.}
+\newblock 五列四子棋在任意有限高度上都是和棋：奇偶认领、分区、净切拉伸、紧凑证书与 Lean~4 内核证明。研究手稿，2026。\url{https://github.com/wugang6812/five-column-connect-four}。
+
+\bibitem{c4w6archive}
+六列四子棋完整分类的 Lean~4 源码、证书、见证与审计回执，共 $42{,}994$ 个模块（偶数高度 $14{,}209$ 个，奇数高度 $28{,}768$ 个，低高度与规则审计 $25$ 个）。\url{https://github.com/wugang6812/six-column-connect-four}，发布版 \texttt{v1.0.0}，2026 年 12 月 12 日：\url{https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0}。
+
+\end{thebibliography}
+
+% ===== app.tex =====
+\appendix
+\crefalias{section}{appendix}
+
+\section{让内核完成检查}
+\label{app:kernel}
+
+每份证书都通过内核归约检查（\code{decide +kernel}），从不借助编译代码（\code{native_decide}）。内核惰性地归约项，并且只对自然数字面量有快速算术，所以检查器的写法是让数据都保持为字面量，并尽早强制求值。
+
+\begin{itemize}
+  \item \emph{局面。}闭合表中的代表局面 \code{Rep} 为每列存一个长度和一个先手子的位掩码，自下而上；有限证书中的局面同样是每列的高度与掩码，并打包成一个键。四连由掩码的移位与按位合取检测，引理证明这一检测与 $\Four$ 一致 \leanref{four6_iff, maskFour_spec}。
+  \item \emph{打包行。}先手行与后手行在打包后的列上重放变体列表：标记、宽带的下标记与间隔检查都是整掩码的位运算，比较用 \code{Nat.beq} 与 \code{Nat.ble}，内核对字面量一步算完。每个打包列表都被证明与按 \code{Pos} 函数逐元素计算的列表相等、顺序相同。
+  \item \emph{强制求值。}辅助函数 \code{force n k} 在 \code{k} 运行之前先对字面量 \code{n} 做模式匹配，使内核用字面量算术求出它，而不是反复展开定义。
+  \item \emph{查找。}证书是字面量的平衡二叉搜索树。查找只用比较；顺序错乱的条目最多造成查不到，不会造成错误的证明 \leanref{treeLookup?_checked}，所以无需证明树是有序的。
+  \item \emph{分块与数据树。}大表用平衡索引切成块，每块一次内核判定，再沿索引合并（\code{sw_certify ... blocks_of 8}）。数据子树在细化阶段用 \code{addDecl} 声明为各自的定义，所以取一行数据时只展开二分查找路径上的分支。
+  \item \emph{别名。}后加的检查器需要用到冻结文件中的私有引理。它们用 \code{run_cmd} 为这些私有声明起别名，而不修改冻结文件；别名不新增常量。
+  \item \emph{模块与内存。}一张大表编译为数百个模块（Root14 的表为 $258$ 个）。检查模块可以逐个构建以限制内存；在独立复核的机器上，高度 $6$ 证书的每个检查分片约需 $2.5$--$2.8$\,GB 内存。
+  \item \emph{运行时预检。}同一套 Lean 检查函数也编译成可执行程序，在内核编译之前对整张表跑一遍，报告每个叶走强制窗口路径还是回退路径。这一步只是过滤器，不属于证明。
+\end{itemize}
+
+奇数高度的证书沿用这些技术，并增加了几种：
+\begin{itemize}
+  \item \emph{奇数高度的局面。}\code{OddRep} 为每列存长度与一个位掩码，其中 \code{true} 表示先手子；四连检测同样由掩码完成，并证明与 $\Four$ 一致 \leanref{oddRepFour_spec}。
+  \item \emph{两步压缩。}有限证书与防守文件只为轮到一方的局面建行；另一方的每一着连同应着写在同一行里，应着之后是立即四连、一片叶，或跳到另一行（可以镜像）。高度 $7$ 的 $34{,}337$ 个节点都是这样的两步节点 \leanref{FiniteWhiteReply, DefenseReply2}。
+  \item \emph{按下标查找的平衡树。}奇数高度的行存放在按下标 $0,\dots,n-1$ 索引的平衡二叉树中，查找只比较下标，内核只展开一条路径 \leanref{RowTree.lookup_lt}。
+  \item \emph{位掩码叶检查。}混合见证中的奇高配对叶检查有一个位掩码版本；一条定理说明位掩码检查通过时列表版本也通过，于是可靠性定理无需重证 \leanref{OddHybridFile.checkOfBlocksFast}。
+  \item \emph{影子行的压缩。}影子表把两步之内的行合并为压缩行，例如根 $252$ 的证书有 $12{,}094$ 个压缩行，数据文件记录的压缩前规模是 $98{,}311$ 行。
+\end{itemize}
+\section{对所引博弈值的独立复算}
+\label{app:recheck}
+
+正文引用的博弈值不属于形式证明，它们只用来解释证明的形状和交叉检验形式化的规则。这些值由一个独立于项目编写的求解器复算：位棋盘表示（每列 $h+1$ 位，其中一位是空的哨兵），在 $\{-1,0,1\}$ 上做带 $\alpha$-$\beta$ 剪枝的负极大搜索，置换表存上下界；着法按“落子后自己的威胁数”和中心优先排序，并且从不在对手的威胁格正下方落子。它在 $6\times4$ 至 $6\times7$ 上的结果与 Tromp 的表一致 \cite{tromp2026}；Tromp 的表从高度 $4$ 开始，不含 $6\times1$ 至 $6\times3$。结果见 \cref{tab:recheck}；着法串列出所下各列，第一着属于 $\B$，值是双方都最优时的结果。
+
+\begin{table}[!htbp]
+\centering
+\caption{独立求解器复算的值。“后手胜”指轮到先手的局面是后手胜；奇数高度的六个根轮到后手，“先手胜”指后手无论怎样下都输。}
+\label{tab:recheck}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l r Y@{}}
+\toprule
+\textbf{棋盘} & \textbf{着法} & \textbf{值} & \textbf{搜索节点} & \textbf{用于} \\
+\midrule
+$6\times1$、$6\times2$、$6\times3$ & 空盘 & 和 & -- & \cref{thm:draws} \\
+$6\times4$ & 空盘 & 后手胜 & $5.2\times10^5$ & \cref{prop:h46}；与 Tromp 一致 \\
+$6\times5$ & 空盘 & 和 & $4.1\times10^6$ & \cref{thm:draws}；与 Tromp 一致 \\
+$6\times6$ & 空盘 & 后手胜 & $9.0\times10^7$ & \cref{prop:h46}；与 Tromp 一致 \\
+$6\times7$ & 空盘 & 先手胜 & $3.6\times10^8$ & \cref{prop:h7}；与 Tromp 一致 \\
+\midrule
+$6\times4$ & $14$；$22$；$34$ & 均为后手胜 & -- & 偶数根的应着在高度 $4$ 也有效（证书用的是 $3$、$4$、$4$） \\
+$6\times6$ & $14$；$22$；$34$ & 均为后手胜 & -- & 高度 $6$ 证书的首着应对 \\
+$6\times8$ & $14$ & 后手胜 & $3.7\times10^9$ & \cref{thm:roots}，$m=4$ \\
+$6\times8$ & $22$ & 后手胜 & $1.9\times10^9$ & \cref{thm:roots}，$m=4$ \\
+$6\times8$ & $34$ & 后手胜 & $6.9\times10^8$ & \cref{thm:roots}，$m=4$ \\
+\midrule
+$6\times7$ & $212$；$222$；$233$；$244$；$252$；$263$ & 均为先手胜 & $6.0\times10^6$--$8.6\times10^7$ & \cref{sec:oddroots} 的六个根在高度 $7$ 上 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+由镜像，$6\times8$ 的三行合起来给出 $6\times8$ 空盘是后手胜，与 Tromp 的表一致。最后一行是写作本文时用同一求解器以默认参数（置换表 $2^{25}$ 项）补算的，六个根的搜索节点数依次为 $86{,}284{,}603$、$55{,}510{,}518$、$43{,}399{,}955$、$64{,}638{,}802$、$75{,}454{,}258$ 与 $6{,}028{,}967$；它说明先手的六个第二着在最小的先手胜高度上都是胜着。求解器只用到规则本身，不读取任何项目数据，所以这些数值为规则的建模提供了独立的交叉检验；它们不能代替内核证明，也只覆盖到高度 $8$，没有复算 $6\times9$。
+
+\clearpage
+\section{Lean 声明索引}
+\label{app:index}
+
+\cref{tab:index,tab:indexodd} 对本文的每个结果列出它所在的 Lean 模块，以及陈述或证明它的声明；声明名省略了命名空间 \code{PairLeaf180.SW}、\code{PairLeaf180.AllEven}、\code{C4W6OddWin} 等。
+
+\begin{table}[!htbp]
+\centering
+\caption{偶数高度的结果及陈述它们的 Lean 声明。}
+\label{tab:index}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.3cm} L{3.7cm} Y@{}}
+\toprule
+\textbf{结果} & \textbf{模块} & \textbf{声明} \\
+\midrule
+规则与后手胜（\cref{sec:rules}） & \code{GapTransport}，\code{MoveTransferBPrime}，\code{SpecSanity} & \code{Axis}，\code{Pos}，\code{Free}，\code{Pattern}，\code{Four}，\code{play}，\code{Live}，\code{WWin}，\code{emptyPos}，\code{holes_play} \\
+高度 $2$（\cref{prop:h2}） & \code{Empty6x2Refutation} & \code{four_iff_horizontal}，\code{blocked_after}，\code{blocked_excludes_win}，\code{possible_of_wwin}，\code{c4w6_empty_6x2_not_wwin} \\
+高度 $4$、$6$（\cref{prop:h46}） & \code{FiniteCertChecker}，\code{Generated.W6x4Z.Main}，\code{Generated.W6x6Z.Main} & \code{finiteDAG_sound}，\code{zceOK6_sound}，\code{mate1OK6_sound}，\code{openingReplies}，\code{stage3_empty_sw_wwin}，\code{GenH4.h4_empty_win}，\code{GenH6.h6_empty_win} \\
+拉伸与锥（\cref{def:stretch,def:allowed,def:cone}） & \code{GapTransport} & \code{up}，\code{down}，\code{cutAxis}，\code{stretch}，\code{Mark}，\code{Adj}，\code{Band}，\code{need}，\code{Bounds}，\code{Allowed}，\code{Cone}，\code{cone_series}，\code{sorted_cone} \\
+四连不变、走子转移、有限表（\cref{lem:four,thm:bprime,thm:table}） & \code{MoveTransferBPrime} & \code{pattern_pair}，\code{window_sides}，\code{four_stretch}，\code{four_cone}，\code{Variant}，\code{fails_only_air}，\code{move_transfer_bprime}，\code{finite_table_sound} \\
+代表表、镜像（\cref{cor:reptable}） & \code{TheoremSWComplete} & \code{TableSpec}，\code{representative_table_sw_sound}，\code{mirror_wwin} \\
+配对叶与截断（\cref{thm:pairleaf,thm:clip}） & \code{AirMonotonicity}，\code{TheoremSWComplete}，\code{PairLeafEncoding}，\code{ClippingTheorem} & \code{CrossPairing}，\code{PairLeafProp}，\code{pairleaf_implies_wwin}，\code{pairleaf_encoding_iff}，\code{clipping_half_plus_16_iff}，\code{full_cone_pairleaf_wwin} \\
+截断定理的来历（\cref{sec:leaves}） & \code{ShapeLattice}，\code{TightClipping}，\code{CounterexampleQ20} & \code{minShape_valid}，\code{maxShape_valid}，\code{pairleaf_encoding_tight_iff}，\code{q20_refutes_unconditional_pairleaf}，\code{q20_black_16_move_win} \\
+其他叶证书 & \code{PureAirCerts}，\code{CeilingAndTallCol}，\code{ForcedWindowCone} & \code{ceiling_cert_sound}，\code{tallcol_cert_sound} \\
+闭合表与混合见证 & \code{SWTableChecker}，\code{FastHybridWitness}，\code{HybridSoundness}，\code{HybridLeafLemmas} & \code{SWTable.tableSpec}，\code{TableFile.sound}，\code{IndexedHybridFile.sound}，\code{gCone_pure_air} \\
+纯空气与开局（\cref{lem:air,thm:glue}） & \code{OpeningGlue} & \code{airExtendPos_in_cone}，\code{openingPos}，\code{play_opening}，\code{opening_all_even_of_roots}，\code{root14_in_cone8}，\code{root22_in_cone8}，\code{root34_in_cone8} \\
+三个根（\cref{thm:roots}） & \code{Generated.Witness14/22/34.Main}，\code{Witness34Conditional.Main}，\code{Root168Sealed.Main}，\code{Pivot12Sealed.Main}，\code{W5Parent10} & \code{Witness14.win}，\code{Witness22.win}，\code{Witness34.win}，\code{Witness34Conditional.win}，\code{root168_win}，\code{pivot12_win}，\code{Parent10.ofChildren} \\
+所有偶数高度（\cref{thm:even}） & \code{C4W6AllEvenWin} & \code{c4w6_all_even_hge4}，\code{c4w6_all_even_characterization} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{低高度、奇数高度与完整分类的结果及陈述它们的 Lean 声明。}
+\label{tab:indexodd}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} L{4.4cm} Y@{}}
+\toprule
+\textbf{结果} & \textbf{模块} & \textbf{声明} \\
+\midrule
+先手胜与两个谓词的桥接（\cref{sec:rules,sec:formalstmt}） & \code{OddGame}，\code{OddOpeningGlue}，\code{RuleAudit} & \code{BWin}，\code{emptyPos}，\code{Landing.sameEmpty}，\code{Landing.exclusive}，\code{Landing.full_draw}，\code{Landing.legal_step} \\
+高度 $1$、$2$、$3$（\cref{lem:pairing}） & \code{OddOpeningGlue}，\code{LowDraw}，\code{SmallHeights} & \code{not_bwin_empty_of_h_le_3}，\code{Landing.Low.draw1}，\code{Landing.Low.draw3}，\code{Landing.draw2} \\
+高度 $5$（\cref{sec:h5}） & \code{OddOpeningGlue}，\code{DefendH5}，\code{H5Exchange}，\code{H5Cap}，\code{H5DAG}，\code{H5Defense}，\code{H5Draw} & \code{FiniteDefenseFile.sound}，\code{not_bwin_empty_5}，\code{H5.exchange_four}，\code{H5.exchange_play}，\code{H5.transport}，\code{H5.preventWhite}，\code{H5.preventExchanged}，\code{draw5_not_wwin}，\code{draw5}，\code{SmallDrawsAll} \\
+高度 $7$ 与 $222@9$（\cref{prop:h7}） & \code{FiniteBWin}，\code{FiniteBaseH7}，\code{FiniteBase222H9} & \code{FiniteBWinFile.sound}，\code{bwin_empty_7}，\code{bwin_222_9} \\
+奇高配对叶与空气单调（\cref{thm:oddleaf,thm:oddair}） & \code{OddPairLeaf}，\code{OddAirMonotonicity} & \code{OddCertSpec}，\code{oddPairLeafCheck}，\code{oddPairLeafCheck_sound}，\code{oddAirMonotonicity_bwin} \\
+锥、截断与混合见证（\cref{sec:oddcones}） & \code{OddClipping}，\code{OddConeSoundness}，\code{OddHybridSoundness}，\code{OddHybridFast} & \code{oddTightK}，\code{oddPairLeafCheck_clip}，\code{OddConeFile.soundC}，\code{OddHybridFile.soundC}，\code{OddHybridFile.soundG}，\code{OddHybridFile.checkOfBlocksFast} \\
+影子投影（\cref{def:shadow}） & \code{OddShadow}，\code{OddShadowFile}，\code{OddShadowResume}，\code{OddBundleSoundness} & \code{Fits}，\code{guardColsP_sound_inf}，\code{guardColsP_sound_bounded}，\code{table_sound}，\code{ShadowFile.sound}，\code{ShadowFile.sound_air}，\code{oddPairLeaf_shadow_resume}，\code{shadowImport_sound_air} \\
+开局与六个根（\cref{thm:oddglue,thm:oddroots}） & \code{OddOpeningGlue}，\code{OddBundleSoundness}，\code{OddMasterConditional} 与各根的见证 & \code{bwin_empty_of_move3_roots}，\code{bwin_212_9_all_odd}，\code{bwin_222_11_all_odd}，\code{bwin_244_all_odd}，\code{bwin_252_9_all_odd}，\code{bwin_263_9_all_odd}，\code{all_odd_characterization_air} \\
+中央塔（\cref{sec:tower}） & \code{Witness233Final}，\code{Witness233Prefix}，\code{Witness233Side}，\code{CenterSplitPly} & \code{bwin_233_9_all_odd}，\code{bwin_2333_9_all_odd}，\code{centerCone23333333}，\code{prefixExits}，\code{sideCones}，\code{OpenWin}，\code{ClosedWin}，\code{blackStep}，\code{whiteStep} \\
+出口与双梯（\cref{tab:exits}） & \code{Witness233Center} 的 \code{Exit1}、\code{Exit2}、\code{Exit4}、\code{Exit5}、\code{Exit6}、\code{Top}，\code{E1Main}，\code{E2Main}，\code{E56B}，\code{E56D}，\code{DLCore}，\code{T6DualLadder} & \code{exitProof}，\code{topProof}，\code{exit1_win155}，\code{exit2_win22255}，\code{e56b_openWin}，\code{e56d_openWin}，\code{exit6Remainder_proof} \\
+最后一片叶（\cref{thm:finalleaf}） & \code{Exit5Reply562RouteA}，\code{E56N7Main}，\code{E56FamilyBShell}，\code{BoundaryGapRoots}，\code{Assembly82}，\code{Witness233Core.Astra.Round3.Bridge}，\code{C4W6AllOddWinUnconditional} & \code{reply562_of_N7_M7}，\code{openWin12Floor15_of_15_reps}，\code{openWin12Floor15_of_11_reps}，\code{rootRepWin_of_cert}，\code{pinpointLeaves_unconditional} \\
+所有奇数高度（\cref{thm:odd}） & \code{C4W6AllOddWinUnconditional} & \code{c4w6_all_odd_hge7_unconditional}，\code{c4w6_all_odd_characterization_unconditional}，\code{c4w6_all_odd_win_iff_unconditional} \\
+完整分类（\cref{thm:main}） & \code{CheckAllEndpoints}，\code{CheckSmallDraws} & \code{c4w6_all_positive_heights}，\code{c4w6_all_positive_heights_of_even_and_odd} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

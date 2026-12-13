@@ -57,7 +57,7 @@ jobs:
           if-no-files-found: error
 
   paper-and-tools:
-    name: Complete manuscript and solver tools
+    name: Complete bilingual manuscripts and solver tools
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -82,5 +82,5 @@ jobs:
           done
           g++ -std=c++17 -O2 -fopenmp tools/a4air_colclosure_v19_fullcone.cpp -lz -o "$RUNNER_TEMP/a4air_colclosure"
           g++ -std=c++17 -O2 -fopenmp tools/hybrid_v19_export_unfolded.cpp -lz -o "$RUNNER_TEMP/hybrid_export"
-      - name: Verify the complete manuscript and export the pinned PDF
+      - name: Verify both complete manuscripts and export the pinned PDFs
         run: python3 scripts/build_paper.py --out _build/paper

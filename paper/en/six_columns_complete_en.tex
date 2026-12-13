@@ -1,0 +1,1596 @@
+% A Complete Classification of Six-Column Connect Four
+% Single-file source. Build: pdflatex six_columns_complete_en.tex (run three times from a clean directory).
+% ===== preamble.tex =====
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[scaled=0.90]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\definecolor{primary}{RGB}{20,54,93}
+\definecolor{accent}{RGB}{18,110,98}
+\definecolor{warn}{RGB}{168,50,50}
+\definecolor{gold}{RGB}{176,120,20}
+\definecolor{softbg}{RGB}{244,247,251}
+\definecolor{gridgray}{RGB}{176,184,194}
+\definecolor{stoneB}{RGB}{30,30,30}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=accent,
+  urlcolor=primary,
+  pdftitle={A Complete Classification of Six-Column Connect Four},
+  pdfauthor={GPT, Claude, and Gemini}
+}
+
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Float placement: allow fuller pages of floats and text
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 2fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+% TeX Live 2025+ cleveref compatibility for shared theorem counters and appendices
+\makeatletter
+\@ifundefined{AddToHook}{}{%
+  \AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}%
+  \AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}%
+  \AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}%
+  \AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}%
+  \AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}%
+  \AddToHook{env/example/begin}{\crefalias{theorem}{example}}%
+}
+\makeatother
+
+% Lean identifiers and pointers
+\newcommand{\code}[1]{{\upshape\texttt{\small\nolinkurl{#1}}}}
+% Lean pointer at the end of a statement: on the last line if it fits, otherwise flush right on its own line
+\newcommand{\lean}[1]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil
+  \hbox{\small(Lean: \code{#1})}\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\leanref}[1]{(Lean: \code{#1})}
+% Lean pointer to a theorem applied to one argument
+\newcommand{\leanapp}[2]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil
+  \hbox{\small(Lean: \code{#1}~\code{#2})}\parfillskip=0pt\finalhyphendemerits=0\par}}
+
+% Board notation
+\newcommand{\B}{\mathrm{B}}
+\newcommand{\W}{\mathrm{W}}
+\newcommand{\col}[1]{[#1]}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\WWin}{\mathrm{WWin}}
+\newcommand{\Four}{\mathrm{Four}}
+\newcommand{\Live}{\mathrm{Live}}
+\newcommand{\Free}{\mathrm{Free}}
+\newcommand{\Cone}{\mathrm{Cone}}
+\newcommand{\Allowed}{\mathrm{Allowed}}
+\newcommand{\Stretch}{\mathrm{stretch}}
+\newcommand{\down}{\mathrm{down}}
+\newcommand{\play}{\mathrm{play}}
+\newcommand{\holes}{\mathrm{holes}}
+\newcommand{\need}{\mathrm{need}}
+
+\newcommand{\takeaway}[1]{%
+  \par\smallskip\noindent\colorbox{softbg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{2pt}#1\vspace{2pt}}}\par\smallskip}
+
+% Stones for TikZ boards
+\tikzset{
+  bst/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=4.6mm},
+  wst/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=4.6mm},
+  cellbox/.style={draw=gridgray,thin},
+}
+
+% Lean statements typed with TeX escapes (for use inside tables and other arguments)
+\newcommand{\lst}[1]{{\upshape\frenchspacing\texttt{\small #1}}}
+% ===== front =====
+\title{\vspace{-10mm}\textbf{A Complete Classification of Six-Column Connect Four}\\[6pt]
+\large Second-player wins at even heights, first-player wins at odd heights, and a kernel-checked Lean~4 proof}
+\author{\normalsize GPT, Claude, and Gemini}
+\date{\normalsize December 12, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-5mm}
+
+\begin{abstract}
+\noindent
+We determine the game value of gravity Connect Four on the empty board with six columns at every positive height $h$: the game is a draw for $h\in\{1,2,3,5\}$, a second-player win for $h=2m\ge 4$, and a first-player win for $h=2m+1\ge 7$. Tromp's exhaustive tables give the values for $4\le h\le 9$; we prove the classification for all heights at once, which answers the open problem that the five-column paper left for six columns.
+
+The central tool at even heights is the \emph{stretch cone}: one chooses a cut point in every column and duplicates the two rows at the cut. A stretch that satisfies a band condition and a spacing condition neither creates nor destroys a four, and every move on the stretched board corresponds to one of finitely many variants of the representative position in the same column. Hence a finite closed table covers the positions of the same shape at every greater even height. The leaves of the tables are pairing strategies of the second player, and a clipping theorem reduces ``for arbitrarily many inserted rows'' to finitely many checks. Mirroring reduces the six first moves to three roots, each with a hybrid witness at height $8$.
+
+Odd heights need a different leaf. The \emph{odd-height pairing leaf} lets the first player claim the odd rows in most columns, absorbs the parity with a static threat in one capped column, and checks the timing of the second player's fours; an air-monotonicity theorem carries a leaf to every greater odd height. The first player opens in column $2$, and the six replies of the second player give six roots. Five of them are handled at heights $7$, $9$ or $11$ by shadow projections, finite certificates and hybrid witnesses on C-cones and G-cones. The sixth root is a central tower: the first player follows the second player in column $3$, and the second player may leave the tower at any height. The obligations at the exits are proved uniformly in the board height and the tower height, using roof and shadow models, a dual-ladder automaton parametrized by the heights of the tower and the ladder, and $97$ representative positions on flagged cones, in which global cuts are allowed only inside flagged gaps. The replies at exits $2$ and $5$ were changed during the work; at exit $5$, an exact recheck at a finite height ruled out two branches of the original plan.
+
+The win theorems for both height families and the draw theorems for the four small heights all have unconditional Lean~4 proofs, in $42{,}994$ modules, without Mathlib, \code{sorry}, \code{native_decide} or added axioms. The $910{,}966$ kernel constants reached from the four odd-height endpoints depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}, and the native audit of the odd closure produces byte-identical output on Linux and Windows.
+
+\medskip
+\noindent\textbf{Keywords:} gravity Connect Four; complete classification; second-player win; first-player win; stretch cones; pairing strategies; odd-height pairing leaves; central tower; dual ladder; Lean~4.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+{\small\tableofcontents}
+\bigskip
+
+% ===== intro =====
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The result}
+
+Gravity Connect Four is played on a board of $w$ columns and $h$ rows. Two players alternately drop a stone into a column that is not full; the stone occupies the lowest empty cell of that column. A player who first owns four cells in a horizontal, vertical or diagonal line wins, and the game stops at once; if the board fills up without such a line, the game is a draw. We call the first player $\B$ (Black) and the second player $\W$ (White).
+
+\begin{theorem}[Complete classification]
+\label{thm:main}
+Let $h\ge 1$. On the empty six-column board $6\times h$:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item if $h\in\{1,2,3,5\}$, neither player has a winning strategy, so the game is a draw;
+  \item if $h$ is even and $h\ge 4$, the second player has a winning strategy;
+  \item if $h$ is odd and $h\ge 7$, the first player has a winning strategy.
+\end{enumerate}
+\lean{CheckAllEndpoints.c4w6_all_positive_heights}
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{Game values of the empty six-column board.}
+\label{tab:values}
+\small
+\begin{tabular}{@{}l c c c c c c c c c@{}}
+\toprule
+$h$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $2m\ge 8$ & $2m+1\ge 9$ \\
+\midrule
+value & draw & draw & draw & $\W$ & draw & $\W$ & $\B$ & $\W$ & $\B$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{thm:main} is assembled from three theorems.
+
+\begin{theorem}[All even heights]
+\label{thm:even}
+For every $m\ge 2$, the second player has a winning strategy on the empty $6\times 2m$ board: however the first player plays, the second player completes a four before the first player does and before the board is full. On $6\times 2$ the second player has no winning strategy.
+\lean{PairLeaf180.AllEven.c4w6_all_even_characterization}
+\end{theorem}
+
+\begin{theorem}[All odd heights]
+\label{thm:odd}
+For every $m\ge 0$, the first player has a winning strategy on the empty $6\times(2m+1)$ board if and only if $m\ge 3$.
+\lean{C4W6OddWin.c4w6_all_odd_win_iff_unconditional}
+\end{theorem}
+
+\begin{theorem}[Draws at low heights]
+\label{thm:draws}
+On $6\times1$, $6\times2$, $6\times3$ and $6\times5$ neither the first nor the second player has a winning strategy.
+\lean{SmallDrawsAll}
+\end{theorem}
+
+In the even-height proof the second player's replies to a first move in columns $1$ to $6$ are columns $4$, $2$, $4$, $3$, $5$, $3$ in turn (from height $6$ on). In the odd-height proof the first player opens in column $2$; when the second player answers in columns $1$ to $6$, the first player's second move is in column $2$, $2$, $3$, $4$, $2$, $3$ respectively. The two proofs use two predicates: $\WWin$ for a second-player win and $\mathrm{BWin}$ for a first-player win. They speak about literally the same empty board, and no position satisfies both (\cref{sec:formalstmt}); this lets the three theorems combine into \cref{thm:main}. The precise relation between ``winning strategy'' and the formal predicates is given in \cref{sec:rules}.
+
+\subsection{Background}
+
+Connect Four on the standard $7\times 6$ board was solved as a first-player win by Allen and Allis. Allis's master's thesis appeared in 1988, and Allen's note on the computer solution appeared in 1989 \cite{allen1989,allis1988}. Allis's thesis also introduced strategic rules such as \emph{claimeven}; in his convention the first player is called White, the opposite of the colours used here, so we mostly speak of the ``first player'' and the ``second player''. Tromp computed by exhaustive search the game values of the boards whose width and height both lie between $4$ and $11$ and whose width plus height is at most $15$ \cite{tromp2008,tromp2026}. For six columns his table covers heights $4$ to $9$: $6\times5$ is a draw, $6\times4$, $6\times6$ and $6\times8$ are second-player wins, and $6\times7$ and $6\times9$ are first-player wins; heights $1$ to $3$ are not in the table. These are fixed-board computations; the theorem of this paper treats all heights at once.
+
+For one to four columns, the companion papers \cite{narrow14,fourcol} give non-losing strategies for both players at every finite height; the five-column paper \cite{c4w5} proves that five-column Connect Four is a draw at every finite height. Among its open problems, the five-column paper points out that on six columns the game value changes with the height, so a general theorem about six columns has to prove wins, not merely non-losses; its shift-down, claim and zone reductions are all stated for not losing, and it was unclear whether stretching could provide certificates for forced wins. This paper answers the question in the affirmative for both parities. An earlier version of this paper treated only the even heights; the present version supersedes it and adds the odd heights and the draws at low heights.
+
+All-height results also have precedents in related games. Yamaguchi et al.\ proved that Connect Four on a board unbounded to the left, to the right and upwards is a draw \cite{yamaguchi2012}; they then gave non-losing strategies for both players on ceiling-free cylindrical boards of every width except $2$, $6$ and $11$, and deduced from this that the ceiling-free strip of every finite width is a draw \cite{yamaguchi2014}. Steele and Larremore proved that under the mis\`ere rule (whoever first connects $k$ loses) every board of even height with $k\le w$ is a second-player win \cite{steele2024}.
+
+\subsection{What is different about six columns}
+\label{sec:why6}
+
+\begin{itemize}
+  \item \textbf{The goal is a win, and the winner depends on the parity.} The five-column tools only need to stop the opponent's fours. Here the second player must win at even heights, the first player must win at odd heights, and height $5$ is a draw. Every opponent node of a table must give, for every move of the opponent, a winning reply, and the leaves must force a four of one's own, not merely block the opponent's.
+  \item \textbf{Parity.} A stretch inserts two rows at a time and preserves the parity of the height, so the even and the odd heights can share the same cones. They cannot share leaves: the even-height pairing leaf generalizes the second player's claimeven, and its soundness depends on the height being even (\cref{sec:leaves}); the odd heights need a leaf that serves the first player, in which one column is capped by a static threat (\cref{sec:oddleaf}).
+  \item \textbf{The opening needs computation.} We found no simple covering rule that handles the six-column opening. At even heights the proof computes an opening graph at height $8$ for each of three roots; at odd heights it computes witnesses at heights $7$ to $13$ for six roots. Pairings are used only at the leaves.
+  \item \textbf{Cut points are chosen per column.} The clear-cut stretch of the five-column paper cuts all columns at the same level \cite{c4w5}. In the winning strategies on six columns some columns grow tall towers while others stay low, and often no single level can be cut. The stretches of this paper allow each column its own cut point, at the price of a spacing condition between columns and more move variants (\cref{sec:cone}).
+  \item \textbf{A tower without a fixed height.} In the odd-height root $233$ the second player can keep stacking stones in the centre column, the first player covers each of them, and the second player may leave at any height. The tower height and the board height are independent parameters, and no fixed-height certificate covers both; the argument has to hold for both at once (\cref{sec:tower}).
+\end{itemize}
+
+\subsection{Overview of the proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{The cases and how each is proved.}
+\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+\textbf{Height} & \textbf{Value} & \textbf{Method} & \textbf{Section} \\
+\midrule
+$1$, $3$ & draw & horizontal lines only; a column pairing of the second player stops the first player, and finite plan trees of the first player stop the second & \cref{sec:h13} \\
+$2$ & draw & column pairing against the first player; blocking a centre column against the second & \cref{sec:h2} \\
+$4$, $6$ & $\W$ wins & finite strategy certificates & \cref{sec:h46} \\
+$5$ & draw & a finite defence file of the second player; after a colour exchange, capped pairings and a pruned graph for the first player & \cref{sec:h5} \\
+$7$ & $\B$ wins & finite certificate with $34{,}337$ nodes & \cref{sec:h7} \\
+$2m\ge 8$ & $\W$ wins & mirroring to three roots; hybrid witnesses at height $8$; closed tables and stretch cones & \cref{sec:cone,sec:leaves,sec:roots} \\
+$2m+1\ge 9$ & $\B$ wins & first move in column $2$, six roots; odd-height pairing leaves, cones, shadow projections; exits of the central tower and the dual ladder; $97$ representative positions & \cref{sec:oddtools,sec:oddroots,sec:tower} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The even heights of at least $8$ use four tools, all stated in \cref{sec:cone,sec:leaves}:
+\begin{enumerate}
+  \item \textbf{Stretches and cones.} At the cut point of each column the two rows there are duplicated, and the board grows by two rows. A stretch that satisfies the band condition and the spacing condition is called allowed; all positions obtained from a position by finitely many allowed stretches form its \emph{cone}. A position in the cone has exactly the same fours as the original position.
+  \item \textbf{Move transfer.} A move in a position of the cone lands in the cone of some \emph{variant} of the original position in the same column; there are only finitely many variants.
+  \item \textbf{Finite tables.} If a set of representative positions is closed in the sense that ``all variants return to the table'', then every position in their cones is a second-player win. The proof is by induction on the number of empty cells.
+  \item \textbf{Pairing leaves and clipping.} The leaves of the tables are pairing strategies. Arbitrarily many rows may be inserted, and the clipping theorem shows that it suffices to check the cases in which every multiplicity is at most $h/2+16$.
+\end{enumerate}
+
+The odd heights reuse the first three tools and add four more (\cref{sec:oddtools,sec:tower}):
+\begin{enumerate}[resume]
+  \item \textbf{Odd-height pairing leaves and air monotonicity.} The first player claims the odd rows in the other columns, and a static threat in a capped column absorbs the parity; the possible fours of the second player are checked for timing. If a leaf holds at some odd height and every column has four rows of air above it, the leaf holds at every greater odd height.
+  \item \textbf{Two kinds of cones and hybrid witnesses.} C-cones are the stretch cones of the even heights; G-cones are generated by global cuts, which cut every column at the same level. One witness graph may mix nodes of both kinds.
+  \item \textbf{Shadow projection.} Tall columns are projected below an odd ceiling, and the cells above the ceiling are filled in pairs, one stone of the second player and then one of the first. One shadow table covers every greater odd height at once.
+  \item \textbf{The central tower.} In the root $233$ the tower height $t_2$ is an independent parameter. We describe every exit of the tower by a statement that holds for all $(H,t_2)$ at once, and prove these statements with roof models, a dual-ladder automaton parametrized by the heights of the tower and the ladder, and flagged cones, in which global cuts are allowed only inside flagged gaps.
+\end{enumerate}
+
+\subsection{What is machine-checked}
+
+The win theorems for both height families and the draw theorems for the four small heights all have unconditional proofs in Lean~4 \cite{lean4} (toolchain \code{v4.34.0-rc2}), using only Lean's core library and \code{Std}, without Mathlib. The proof consists of $42{,}994$ modules: $14{,}209$ for the even heights, $28{,}768$ for the odd heights (eight of the low-level modules are byte-identical to those of the even heights), and $25$ for the low-height draws and the rule audit. Every certificate is checked by kernel reduction (\code{decide +kernel}); no proof uses \code{sorry} or \code{native_decide}, and no axiom is added. The endpoint theorems depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The continuous integration of the release compiles $149$ core modules from scratch; the checks of the whole library rest on archived native build and audit records. The certificates were generated by C++ and Python programs, but these programs need not be trusted: a wrong or missing entry makes a kernel check fail. \Cref{sec:formal} lists the definitions that must be trusted, explains the coverage of each check, and describes the build receipts and the independent checks.
+
+The text explains the proof; the formal statement of each result is the Lean theorem named next to it. Only \cref{lem:strategy} is proved on paper alone; it shows that the formal $\WWin$ and $\mathrm{BWin}$ agree with the usual notion of a winning strategy.
+
+\subsection{Conventions}
+\label{sec:conventions}
+
+Columns are numbered $1$ to $6$ from left to right, and rows from $1$ at the bottom upwards. Lean uses $0$-based column numbers, so column $c$ of the paper is \code{c-1} in Lean; row numbers agree with Lean, where row $0$ is the floor. A position is written as six \emph{column words}, each read from bottom to top, with the height as a subscript, for example $\col{\,\varnothing,\ \varnothing,\ \B,\ \W,\ \varnothing,\ \varnothing\,}_8$. The player to move is determined by the number of stones: $\B$ is to move when both players have the same number of stones. A move sequence is written as the string of the columns played, the first move being $\B$'s: $34$ means that $\B$ plays column $3$ and $\W$ plays column $4$. The Lean position type \code{Pos} uses \code{false} for the first player and \code{true} for the second. When the odd-height certificates pack a column into a list of Booleans, \code{true} denotes a stone of the first player; this convention appears only in the certificate formats.
+
+\subsection{Organization}
+
+\Cref{sec:rules} gives the rules and the formal statements. \Cref{sec:small} treats heights $1$ to $7$. \Cref{sec:cone} develops stretch cones, \cref{sec:leaves} introduces pairing leaves and the clipping theorem, and \cref{sec:roots} gives the reduction of the even-height opening and the three roots. \Cref{sec:oddtools} introduces the tools for the odd heights, \cref{sec:oddroots} gives the odd-height opening and the six roots, and \cref{sec:tower} treats the central tower. \Cref{sec:formal} describes the formalization, and \cref{sec:open} lists open problems. The appendices explain how the kernel checks certificates efficiently, independently recompute the game values quoted in the text, and index the Lean declarations.
+
+% ===== rules =====
+\section{Rules and the formal statements}
+\label{sec:rules}
+
+This section states the definitions that the theorems are about. They are the trusted part of the formalization (\cref{sec:tcb}), so we give them exactly as Lean states them, in mathematical notation.
+
+\subsection{Boards and moves}
+
+A column is an \emph{axis}: a natural number $\mathrm{top}$ and a reading function $\mathrm{read}:\mathbb N\to\mathrm{Cell}$, where
+\[
+  \mathrm{Cell}=\{\mathrm{floor},\ \mathrm{air}\}\cup\{\mathrm{stone}(x) : x\in\{\B,\W\}\}.
+\]
+Here $\mathrm{top}$ is the row of the first empty cell of the column. A position is a height $h$ together with six axes: $p=(h,\ \mathrm{col}:\mathrm{Fin}\,6\to\mathrm{Axis})$. In the empty board $\mathrm{emptyPos}\,h$ every column has $\mathrm{top}=1$, row $0$ reads as floor, and all other rows read as air. Moves and legality are
+\begin{align*}
+  \play(p,c,x) &= p \text{ with column } c \text{ replaced by } \bigl(\mathrm{top}+1,\ y\mapsto \mathrm{read}'(y)\bigr),\\
+  &\qquad\text{where } \mathrm{read}'(y)=\mathrm{stone}(x) \text{ if } y=\mathrm{top} \text{ and } \mathrm{read}'(y)=\mathrm{read}(y) \text{ otherwise},\\
+  \Free(p,c) &\iff \mathrm{top}(p,c)\le h .
+\end{align*}
+A column holding $k$ stones has $\mathrm{top}=k+1$, so $\Free(p,c)$ says exactly that $k<h$. In every position reached from the empty board by $\play$ alone, each column has the shape ``floor, some stones, nothing but air above''; Lean records this with the predicate \code{Stack}.
+
+\subsection{Fours}
+
+A line consists of four cells, given by a column function $cs:\mathrm{Fin}\,4\to\mathrm{Fin}\,6$ and row offsets $\mathit{off}:\mathrm{Fin}\,4\to\mathbb N$. The shape $\mathrm{Pattern}(cs,\mathit{off})$ of a line is one of the following:
+\begin{itemize}
+  \item vertical: $cs(i)=cs(0)$ and $\mathit{off}(i)=i$;
+  \item horizontal or one of the two diagonals: $cs(i)=cs(0)+i$ (added as natural numbers), and $\mathit{off}(i)=0$, $\mathit{off}(i)=i$ or $\mathit{off}(i)=3-i$.
+\end{itemize}
+A four of colour $x$ is
+\begin{align*}
+  \Four(p,x) \iff{}& \exists\,cs,\ \mathit{off},\ \mathit{base}:\ \mathrm{Pattern}(cs,\mathit{off})\ \wedge\ 0<\mathit{base}\\
+  & \wedge\ \forall i,\ \ \mathit{base}+\mathit{off}(i)\le h\ \wedge\ \mathrm{read}_{cs(i)}(\mathit{base}+\mathit{off}(i))=\mathrm{stone}(x).
+\end{align*}
+Column numbers are added as natural numbers, not modulo $6$ in $\mathrm{Fin}\,6$, so horizontal and diagonal lines do not wrap around from column $6$ to column $1$; row numbers are restricted to $1,\dots,h$, so cells above the ceiling take no part in a four.
+
+\subsection{First-player and second-player wins}
+
+$\Live(p)$ says that neither player has a four and that at least one column is not full. $\WWin(t,p)$ is the inductive definition of ``the second player wins'', where $t$ is the player to move ($t=\B$ for the first player):
+\begin{gather*}
+\frac{\Four(p,\W)\quad \neg\Four(p,\B)}{\WWin(t,p)}\ (\mathrm{terminal})\qquad\quad
+\frac{\Live(p)\quad \Free(p,c)\quad \WWin(\B,\play(p,c,\W))}{\WWin(\W,p)}\ (\mathrm{white})\\[6pt]
+\frac{\Live(p)\quad \forall c,\ \Free(p,c)\to\WWin(\W,\play(p,c,\B))}{\WWin(\B,p)}\ (\mathrm{black})
+\end{gather*}
+The three rules say: terminal, the second player has completed a four and the first player has none; black, with the first player to move, every legal move of the first player leads to a second-player win; white, with the second player to move, some legal move of the second player leads to a second-player win.
+
+``The first player wins'', $\mathrm{BWin}(t,p)$, is the symmetric definition; the three rules only exchange the roles of the two colours:
+\begin{gather*}
+\frac{\Four(p,\B)\quad \neg\Four(p,\W)}{\mathrm{BWin}(t,p)}\ (\mathrm{terminal})\qquad\quad
+\frac{\Live(p)\quad \Free(p,c)\quad \mathrm{BWin}(\W,\play(p,c,\B))}{\mathrm{BWin}(\B,p)}\ (\mathrm{black})\\[6pt]
+\frac{\Live(p)\quad \forall c,\ \Free(p,c)\to\mathrm{BWin}(\B,\play(p,c,\W))}{\mathrm{BWin}(\W,p)}\ (\mathrm{white})
+\end{gather*}
+\lean{BWin}
+
+Three points of these definitions deserve mention. First, a position in which the opponent has a four never satisfies terminal, so a position already won by the opponent is not a win. Second, a full board without a four is neither $\Live$ nor terminal, so a draw is neither a $\WWin$ nor a $\mathrm{BWin}$ \leanref{Landing.full_draw}. Third, the non-terminal rules require $\Live$, so derivations pass only through positions whose outcome is not yet decided.
+
+\begin{lemma}[Strategy interpretation]
+\label{lem:strategy}
+Let $p$ be a position reachable from the empty board, with $t$ to move. Then $\WWin(t,p)$ holds if and only if the second player has a strategy from $p$ such that, however the first player plays, the game ends with a four of the second player and no four of the first player. The same holds for $\mathrm{BWin}$ and the first player, with the colours exchanged.
+\end{lemma}
+
+\begin{proof}
+Suppose that $\WWin(t,p)$ holds. Its derivation tree is a strategy: at first-player nodes it branches on every move of the first player, and at second-player nodes it gives one move. The tree is finite, and every path ends at terminal, that is, at a position in which the second player has just completed a four and the first player has none. Conversely, every move reduces the number of empty cells by one \leanref{holes_play}, so the game tree from $p$ is finite. We argue by induction on the number of empty cells. If the second player's strategy has already won at $p$, terminal applies. Otherwise $p$ must be $\Live$ (the game is neither over nor decided); by the induction hypothesis every successor that the strategy reaches is a second-player win, so black or white applies. The case of $\mathrm{BWin}$ is the same.
+\end{proof}
+
+The formal statements use only $\WWin$ and $\mathrm{BWin}$; \cref{lem:strategy} is proved on paper alone. In Lean, terminal holds whoever is to move, and this introduces no extra ``wins'': in a position reached by one move from a $\Live$ position, the opponent of the player who has just moved cannot have a new four.
+
+\subsection{The formal statements}
+\label{sec:formalstmt}
+
+The even-height and the odd-height proofs were developed separately, the former in the namespace \code{PairLeaf180.AllEven} and the latter in \code{C4W6OddWin}. Both use the position type, $\Four$, $\play$, $\Live$ and $\WWin$ of the frozen core; $\mathrm{BWin}$ is a new definition of the odd-height development. Four bridge lemmas ensure that they speak about the same game:
+\begin{itemize}
+  \item the empty boards of the two developments are equal by definition: \code{C4W6OddWin.emptyPos H = PairLeaf180.AllEven.emptyPos H}, proved by \code{rfl} \leanref{Landing.sameEmpty};
+  \item $\mathrm{BWin}(t,p)$ and $\WWin(t,p)$ cannot both hold for the same position \leanref{Landing.exclusive};
+  \item a full board without a four satisfies neither \leanref{Landing.full_draw};
+  \item a legal move preserves the \code{Stack} shape and the height bound \leanref{Landing.legal_step}.
+\end{itemize}
+
+In Lean, \cref{thm:even,thm:odd,thm:draws} read
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\lst{theorem PairLeaf180.AllEven.c4w6\_all\_even\_characterization :}\\
+\lst{\ \ (Not (SW.WWin false (emptyPos 2))) /\textbackslash}\\
+\lst{\ \ (forall m : Nat, 2 <= m -> SW.WWin false (emptyPos (2 * m)))}\\[4pt]
+\lst{theorem C4W6OddWin.c4w6\_all\_odd\_win\_iff\_unconditional :}\\
+\lst{\ \ forall m : Nat, BWin false (emptyPos (2 * m + 1)) <-> 3 <= m}\\[4pt]
+\lst{theorem SmallDrawsAll :}\\
+\lst{\ \ ((Not (BWin false (emptyPos 1))) /\textbackslash{} (Not (WWin false (emptyPos 1)))) /\textbackslash{} ...}
+\end{tabular}
+\end{center}
+where \code{false} means that the first player is to move; \code{SmallDrawsAll} gives a pair of negations for each of the heights $1$, $2$, $3$ and $5$. \Cref{thm:main} is the unified endpoint \code{CheckAllEndpoints.c4w6_all_positive_heights}: for every $H\ge1$ it gives the three conclusions above, case by case according to $H$, and uses \code{Landing.exclusive} to add the half that says the other player does not win; for example, for odd $H\ge7$ it gives both $\mathrm{BWin}$ and $\neg\WWin$. Another version, \code{CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd}, which does not depend on the release archives, takes the even and the odd theorems as hypotheses and performs the same assembly.
+
+% ===== small heights =====
+\section{Heights 1 to 7}
+\label{sec:small}
+
+These heights do not need cones. At heights $1$, $2$ and $3$ only horizontal fours are possible, and short arguments show that neither player loses; heights $4$, $6$ and $7$ are proved directly by finite strategy certificates; the draw at height $5$ needs two certificates, one against each player.
+
+\subsection{Heights 1 and 3}
+\label{sec:h13}
+
+At heights of at most $3$ neither vertical nor diagonal lines fit, so a four can only be horizontal \leanref{four_iff_horizontal}. The three horizontal windows are columns $1$--$4$, $2$--$5$ and $3$--$6$.
+
+\begin{lemma}[Column pairing]
+\label{lem:pairing}
+Let $h\le 3$. Pair the columns as $\{1,2\}$, $\{3,4\}$ and $\{5,6\}$, and let the second player always play in the partner of the column just played by the first player. Then the first player never completes a four, so $\neg\,\mathrm{BWin}(\B,\mathrm{emptyPos}\,h)$.
+\lean{not_bwin_empty_of_h_le_3}
+\end{lemma}
+
+\begin{proof}
+After each reply of the second player, the two columns of every pair have the same height. So whenever the first player can play in a column, its partner also has an empty cell, the second player's reply is always legal, and it lands in the same row as the first player's stone. Hence every row of columns $3$ and $4$ contains exactly one stone of the second player. All three horizontal windows contain both columns $3$ and $4$, so every horizontal line of the first player misses a cell; and at heights of at most $3$ there are only horizontal lines.
+\end{proof}
+
+The second player cannot win either, but the first player cannot defend merely by following, because the first player has to move first. For $h=1$ and $h=3$ we give a finite plan tree for the first player: every node prescribes a move of the first player and gives, for every legal reply of the second player, a subtree, or declares that the second player can no longer complete a four. The checker verifies that after every move the second player has no horizontal four and that the subtrees cover every reply of the second player, and the kernel evaluates it on the tree \leanref{Landing.Low.draw1, Landing.Low.draw3}. The tree for $h=1$ has a single move (the first player plays column $3$): afterwards column $3$ is occupied, and no horizontal four of the second player in the single row of six cells avoids column $3$. The tree for $h=3$ has $391$ move nodes of the first player, and its deepest line has $9$ moves of the first player; the checker is given a bound of $10$ moves.
+
+\subsection{Height 2: blocking a centre column}
+\label{sec:h2}
+
+The first player cannot win at height $2$; this follows from \cref{lem:pairing}. We now show that the second player cannot win either. At height $2$ neither vertical nor diagonal lines fit, so only horizontal fours are possible \leanref{four_iff_horizontal}. The three horizontal windows are columns $1$--$4$, $2$--$5$ and $3$--$6$, and each of them contains both column $3$ and column $4$.
+
+\begin{lemma}[Blocking]
+\label{lem:blocked}
+If both cells of a centre column (column $3$ or column $4$) hold stones of the first player, then from that position on the second player cannot complete a four; this property is preserved by every later move.
+\lean{blocked_excludes_win, blocked_after}
+\end{lemma}
+
+\begin{proof}
+Every horizontal window contains this column, and both of its rows hold stones of the first player, so the second player cannot complete a four in either row. The column is full, so all later moves are in other columns and do not change it.
+\end{proof}
+
+\begin{proposition}
+\label{prop:h2}
+On $6\times 2$ the second player has no winning strategy.
+\lean{c4w6_empty_6x2_not_wwin}
+\end{proposition}
+
+\begin{proof}
+Define a Boolean function $\mathrm{possible}(n,t,p)$ as follows. It is false if $p$ is blocked or the first player already has a horizontal four, and true if the second player already has a horizontal four. Otherwise, with the second player to move, it is the disjunction over the legal moves; with the first player to move, it is the conjunction over the legal moves, taken in the column order $3$, $4$, $2$, $5$, $1$, $6$. At depth $n=0$ it is true. This over-approximates $\WWin$: induction on $n$ together with \cref{lem:blocked} gives $\WWin(t,p)\Rightarrow \mathrm{possible}(n,t,p)$ \leanref{possible_of_wwin}. The kernel computes $\mathrm{possible}(8,\B,\mathrm{emptyPos}\,2)$ to be false, so $\WWin(\B,\mathrm{emptyPos}\,2)$ does not hold.
+\end{proof}
+
+The first-player strategy behind this search is to contest column $3$ or column $4$ first and try to block it; if the second player covers both centre columns, the first player takes column $2$ and threatens horizontal fours through column $1$ and through column $5$ at the same time. Together with \cref{lem:pairing}, $6\times 2$ is a draw \leanref{Landing.draw2}.
+
+\subsection{Heights 4 and 6: finite strategy certificates}
+\label{sec:h46}
+
+The proofs for these two heights are ordinary finite strategy certificates; they are checked by \code{FiniteCertChecker.lean}. Each entry of a certificate is a position with the first player to move, and it gives a reply of the second player for every legal column of the first player. The position $q$ after a move of the first player and the reply of the second player must satisfy one of the following:
+\begin{itemize}
+  \item the second player has completed a four and the first player has none;
+  \item $q$ or its mirror image is another entry of the certificate;
+  \item \emph{mate in one}: after every move of the first player in $q$, the second player can complete a four at once;
+  \item \emph{virtual-ceiling claimeven}: a target column is selected, and until it reaches a virtual ceiling the second player always covers in the column just played by the first player; when the target column fills up, the second player's stone at its top completes a four with stones that the second player already has.
+\end{itemize}
+The entries are stored, keyed by encoded positions, in a balanced binary search tree, and the kernel checks every entry block by block. Each pair of moves consumes two empty cells \leanref{reply_progress}, so induction on the number of remaining empty cells gives soundness \leanref{finiteDAG_sound}.
+
+\begin{proposition}
+\label{prop:h46}
+Both $6\times 4$ and $6\times 6$ are second-player wins.
+\lean{GenH4.h4_empty_win, GenH6.h6_empty_win}
+\end{proposition}
+
+The certificate for height $4$ has $7$ files, about $135$\,KB, with $32$ kernel decisions; its replies to a first move in columns $1$ to $6$ are columns $3$, $4$, $4$, $3$, $3$, $4$. The certificate for height $6$ has $98$ files, about $4.2$\,MB, with $1{,}024$ kernel decisions; its replies to the first move are columns $4$, $2$, $4$, $3$, $5$, $3$, the same as for the three roots at height $8$ and above. Both certificates fix one reply to each of the six first moves of the first player, and entries may refer to one another through mirroring \leanref{openingReplies, stage3_empty_sw_wwin}.
+
+\subsection{Height 5}
+\label{sec:h5}
+
+$6\times5$ is a draw \leanref{draw5}, and the two halves are proved separately.
+
+\emph{The first player cannot win.} The defence of the second player is written as a finite defence file with $10{,}937$ nodes. Each node is a position with the first player to move and gives a reply of the second player to every move of the first player; the position reached is either one in which the second player has completed a four or the board is full, or another node of the file (possibly mirrored), or a generalized pairing-defence leaf, in which the second player follows a pairing in the remaining columns and thereby keeps the first player from completing a four. The kernel checks the file in $16$ blocks \leanref{DefendH5.not_bwin_empty_5, FiniteDefenseFile.sound}.
+
+\emph{The second player cannot win.} Exchange the colour of every stone: the colour of every four is exchanged with it, and so is the colour of every move, while the empty board stays the same. Hence ``a second-player win with the first player to move'' is equivalent, after the exchange, to ``a first-player win with the second player to move'' \leanref{H5.exchange_four, H5.exchange_play, H5.transport}, and it suffices to show that on the empty $6\times5$ board the first player cannot force a win if the second player moves first \leanref{H5.preventWhite}. Back in the original colours this is a defence certificate of the first player. It starts with the first player's move in column $3$ and has $3{,}426$ rows; each row is a position with the second player to move and prescribes a reply of the first player to every move of the second player. The checker requires that the move of the second player does not complete a four, and that the position after the first player's reply is of one of four kinds: the first player has completed a four; every window in which a four could still appear already holds a stone of the first player, so the second player can never complete a four; a capped pairing leaf; or another row of the certificate (possibly mirrored). Capped pairing leaves rest on the following lemma: if the defender already has a winning capped cell in some column, the defender wins before that column reaches the top; only the columns without a cap need an even number of empty cells after the cross pairing \leanref{H5Cap}. The kernel checks the certificate in $16$ blocks; together with the theory files, this half consists of $22$ modules \leanref{H5.preventExchanged, draw5_not_wwin}.
+
+\subsection{Height 7}
+\label{sec:h7}
+
+\begin{proposition}
+\label{prop:h7}
+$6\times7$ is a first-player win.
+\lean{bwin_empty_7}
+\end{proposition}
+
+The proof is a finite first-player win certificate with $34{,}337$ nodes, checked by the kernel in $32$ blocks \leanref{FiniteBWinFile.sound}. Its nodes are positions with the second player to move; for every move of the second player, the certificate gives a reply of the first player and states that the resulting position is one of the following:
+\begin{itemize}
+  \item the first player has completed a four and the second player has none;
+  \item an odd-height pairing leaf (\cref{sec:oddleaf}), checked at the current height;
+  \item another node of the certificate, or its mirror image.
+\end{itemize}
+This ``two plies per row'' compression folds the first-player nodes, the mates in one and the leaves into the reply lists of the second-player nodes, so that rows are built only for second-player nodes. The same format also gives the first-player win at root $222$ at height $9$, with $46{,}493$ nodes in $48$ blocks \leanref{bwin_222_9}; it serves as a finite base in \cref{sec:oddroots}.
+
+Height $7$ is the smallest odd height at which the first player wins: \cref{lem:pairing} and \cref{sec:h5} show that the first player cannot win at heights $1$, $3$ and $5$. From height $9$ on, \cref{sec:oddroots} covers all greater odd heights with cones and shadows.
+
+% ===== sec4_cone.tex =====
+\section{Stretch cones}
+\label{sec:cone}
+
+The definitions and theorems of this section are in \code{GapTransport.lean} and \code{MoveTransferBPrime.lean} in the frozen core. They turn ``a finite check of one position'' into ``a proof for the positions of the same shape at every greater even height''. A stretch inserts two rows at a time and preserves the parity of the height, so the same definitions also serve the odd heights: the C-cones of \cref{sec:oddcones} are the cones of this section, with the leaves replaced by odd-height pairing leaves.
+
+\subsection{Cuts and stretches}
+
+\begin{definition}[Cuts and stretches]
+\label{def:stretch}
+For a column $s=(\mathrm{top},\mathrm{read})$ and a cut point $a\in\mathbb N$, let
+\[
+  \down(a,y)=\begin{cases} y, & y\le a,\\ y-2, & y>a,\end{cases}\qquad
+  \mathrm{up}(a,m)=\begin{cases} m, & m\le a,\\ m+2, & m>a.\end{cases}
+\]
+Subtraction here is natural-number subtraction, truncated at $0$. The column \emph{cut at $a$} is $\bigl(\mathrm{up}(a,\mathrm{top}),\ y\mapsto \mathrm{read}(\down(a,y))\bigr)$. Given a cut point $k(c)$ for every column, the \emph{stretch} $\Stretch(p,k)$ cuts column $c$ at $k(c)$, and the height becomes $h+2$.
+\leanref{up, down, cutAxis, stretch}
+\end{definition}
+
+After the cut, rows $a+1$ and $a+2$ repeat the contents of the former rows $a-1$ and $a$, and the former rows from $a+1$ upwards move up by two rows as a block. When the cut point lies among the stones, a repeated pair of stones is inserted; when it lies above the stones, the stones of the column stay where they are and only the ceiling rises by two rows (\cref{fig:stretch}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.5cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.6mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.6mm}]
+  % (a) material cut
+  \begin{scope}
+    \node[anchor=west,font=\bfseries\small,text=primary] at (-1.2,9.2) {(a)};
+    \fill[accent!12] (0,1) rectangle (1,3);
+    \draw[gridgray] (0,0) grid (1,6);
+    \draw[thick] (0,6) -- (0,0) -- (1,0) -- (1,6);
+    \foreach \r in {1,...,6} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \foreach \p [count=\r] in {b,w,b,w} {\node[\p s] at (0.5,\r-0.5) {};}
+    \draw[warn,thick,dashed] (-0.3,3) -- (1.3,3);
+    \node[warn,anchor=west] at (1.35,3) {cut point $a=3$};
+    \node[anchor=south] at (0.5,6.4) {height $6$};
+  \end{scope}
+  \draw[-{Latex},thick] (2.9,5.2) -- node[above]{stretch} (4.5,5.2);
+  \begin{scope}[xshift=3.4cm]
+    \fill[accent!12] (0,1) rectangle (1,3);
+    \fill[accent!25] (0,3) rectangle (1,5);
+    \draw[gridgray] (0,0) grid (1,8);
+    \draw[thick] (0,8) -- (0,0) -- (1,0) -- (1,8);
+    \foreach \r in {1,...,8} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \foreach \p [count=\r] in {b,w,b,w,b,w} {\node[\p s] at (0.5,\r-0.5) {};}
+    \node[anchor=west,text=accent,align=left] at (1.2,4) {rows $2$, $3$\\copied};
+    \node[anchor=south] at (0.5,8.4) {height $8$};
+  \end{scope}
+  % (b) air cut
+  \begin{scope}[xshift=8.2cm]
+    \node[anchor=west,font=\bfseries\small,text=primary] at (-1.2,9.2) {(b)};
+    \draw[gridgray] (0,0) grid (1,6);
+    \draw[thick] (0,6) -- (0,0) -- (1,0) -- (1,6);
+    \foreach \r in {1,...,6} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \node[bs] at (0.5,0.5) {}; \node[ws] at (0.5,1.5) {};
+    \draw[warn,thick,dashed] (-0.3,4) -- (1.3,4);
+    \node[warn,anchor=west,align=left] at (1.35,4) {cut point\\$=\mathrm{top}+1$};
+    \node[anchor=south] at (0.5,6.4) {height $6$};
+  \end{scope}
+  \draw[-{Latex},thick] (17.9,3.5) -- node[above]{stretch} (19.7,3.5);
+  \begin{scope}[xshift=12.6cm]
+    \fill[accent!25] (0,4) rectangle (1,6);
+    \draw[gridgray] (0,0) grid (1,8);
+    \draw[thick] (0,8) -- (0,0) -- (1,0) -- (1,8);
+    \foreach \r in {1,...,8} \node[anchor=east,text=gridgray] at (-0.1,\r-0.5) {\r};
+    \node[bs] at (0.5,0.5) {}; \node[ws] at (0.5,1.5) {};
+    \node[anchor=west,text=accent,align=left] at (1.2,5) {two rows of\\air inserted};
+    \node[anchor=south] at (0.5,8.4) {height $8$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two ways to cut a column. (a) The cut point lies among the stones: rows $2$ and $3$ are copied once, and $\B\W\B\W$ becomes $\B\W\B\W\B\W$. (b) The cut point lies above the stones: the stones stay where they are, and the ceiling rises by two rows. A stretch cuts every column in this way at the same time, and the cut points of different columns may differ.}
+\label{fig:stretch}
+\end{figure}
+
+\subsection{Allowed stretches}
+
+A stretch must preserve fours, so the cut points cannot be chosen arbitrarily. For the reading function $f$ of a column, row $y$ is a \emph{mark} if $y\in\{h+1,h+2\}$, or if $0<y\le h$ and $f(y)\ne f(y-2)$: either the $2$-periodicity of the colours breaks there, or the ceiling has been reached. Between two adjacent marks $l<u$ the column is strictly $2$-periodic.
+
+\begin{definition}[Allowed stretches]
+\label{def:allowed}
+Let $l,u:\mathrm{Fin}\,6\to\mathbb N$. Suppose that for every column $c$
+\begin{itemize}
+  \item (\emph{band condition}) $l(c)<u(c)$ are adjacent marks of column $c$, $2\le l(c)$ and $u(c)\le h+1$, and either $l(c)<\mathrm{top}$ and rows $l(c)$ and $l(c)-1$ have different colours, or $l(c)=\mathrm{top}+1$ and $u(c)=h+1$;
+\end{itemize}
+and that for any two columns $i,j$ at distance at most $3$
+\begin{itemize}
+  \item (\emph{spacing condition}) $l(i)+\need(i,j)\le u(j)$, where $\need(i,i)=4$ and $\need(i,j)=|i-j|+1$ for $i\ne j$.
+\end{itemize}
+Then $(l,u)$ is a set of \emph{bounds} for $p$. A cut $k$ is \emph{allowed}, written $\Allowed(p,k)$, if there is a $u$ such that $(k,u)$ are bounds for $p$.
+\leanref{Mark, Adj, Band, need, Bounds, Allowed}
+\end{definition}
+
+The second case of the band condition is the pure-air cut: the cut point lies one row above the landing cell, and the band extends all the way to the ceiling. The definition implies $k(c)+4\le u(c)$ \leanref{width}, that is, every band is at least four rows wide.
+
+\begin{definition}[Cones]
+\label{def:cone}
+$\Cone(b,b)$ holds; if $\Allowed(b,k)$ and $\Cone(\Stretch(b,k),r)$, then $\Cone(b,r)$.
+\leanref{Cone, cone_trans}
+\end{definition}
+
+The positions in the cone are the results of finitely many successive allowed stretches of $b$, each of which adds $2$ to the height. Equivalently, all the cut points can be written as cuts allowed on $b$ itself and then applied one after another \leanref{cone_series}.
+
+\subsection{Invariance of fours}
+
+\begin{lemma}[Invariance of fours]
+\label{lem:four}
+If $\Allowed(p,k)$, then $\Four(\Stretch(p,k),x)\iff\Four(p,x)$ for both colours $x$. Consequently $\Cone(p,r)$ implies $\Four(r,x)\iff\Four(p,x)$.
+\lean{four_stretch, four_cone}
+\end{lemma}
+
+\begin{proof}
+Any two cells $i,j$ of a line lie in columns at distance at most $3$, and $\mathit{off}(j)<\mathit{off}(i)+\need(cs(i),cs(j))$ \leanref{pattern_pair}. Let $(k,u)$ be bounds. By the spacing condition, either every cell of a line lies strictly below the upper mark $u$ of its column (the low case), or some cell is not below $u$, and then every cell lies strictly above the cut point of its column (the high case) \leanref{window_sides}. Within the band a column is $2$-periodic, so in the rows below $u$ the readings before and after the stretch agree \leanref{same_below_upper}: a line of the low case is identical on the two boards. A line of the high case lies entirely above the cut points, and the stretch moves it up by exactly two rows; moving it down by two rows gives a four of the same colour on the original board, and conversely. Induction on the number of stretches in the cone gives the second statement.
+\end{proof}
+
+A stretch does not change whether a column is full (\code{free_stretch}), so the legal moves also correspond one to one.
+
+\subsection{Move transfer}
+
+A move in a position of the cone does not necessarily land in the cone of the same move on the original position: if the cut point of some column lies just above the landing cell, the move disturbs the structure of the band. One then has to perform this stretch on the original position first and make the move afterwards.
+
+\begin{definition}[Variants]
+\label{def:variant}
+A \emph{variant} of a position $a$ for a move of colour $x$ in column $c$ is of one of two kinds: the direct move, giving $\play(a,c,x)$; or an allowed stretch $k$ followed by the move in column $c$, giving $\play(\Stretch(a,k),\,c,\,x)$. The second kind requires that column $c$ is not full after the stretch and that the resulting position cannot be obtained from $\play(a,c,x)$ by one allowed stretch.
+\leanref{Variant}
+\end{definition}
+
+\begin{theorem}[Move transfer, Theorem B$'$]
+\label{thm:bprime}
+Suppose that every column of $a$ is a proper stack of stones, that $\Cone(a,r)$, and that column $c$ is not full in $r$. Then there is a variant $v$ of $a$ for a move of colour $x$ in column $c$ such that $\Cone(v,\play(r,c,x))$.
+\lean{move_transfer_bprime}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Arrange the path in the cone as a sequence of cut points, each allowed on $a$, applied one after another \leanref{sorted_cone}. Call a cut point \emph{slack} in column $c$ if it cuts column $c$ among the stones, or if it leaves one row more than the spacing condition requires between itself and the upper marks of the columns near column $c$. If every cut point is slack, the move commutes with each stretch, so $\play(r,c,x)$ lies in the cone of $\play(a,c,x)$. Otherwise take the first cut point $k$ that is not slack: this can happen only when the cut point of column $c$ lies in the air immediately above the landing cell \leanref{fails_only_air}. Performing this stretch on $a$ first and then making the move gives the variant $\play(\Stretch(a,k),c,x)$; after rearrangement the remaining cut points are still allowed, so $\play(r,c,x)$ lies in the cone of this variant.
+\end{proof}
+
+There are only finitely many variants: at most one direct move, together with the cuts near column $c$ that disturb the band structure. Every first-player row of a closed table lists these variants column by column.
+
+\subsection{The finite table theorem}
+
+\begin{theorem}[Finite tables]
+\label{thm:table}
+Let $\mathcal B$ and $\mathcal W$ be two sets of $\Live$ positions. Suppose that for every position in $\mathcal B$ either $\WWin(\B,\cdot)$ is already known or every legal move of the first player lands in $\mathcal W$, and that every position in $\mathcal W$ has a legal move of the second player that either completes a four of the second player while the first player has none, or lands in $\mathcal B$. Then every position in $\mathcal B$ satisfies $\WWin(\B,\cdot)$ and every position in $\mathcal W$ satisfies $\WWin(\W,\cdot)$.
+\lean{finite_table_sound}
+\end{theorem}
+
+\begin{proof}
+By strong induction on the number of empty cells $\holes(p)$. Every legal move reduces the number of empty cells by one \leanref{holes_play}. For $p\in\mathcal B$, if $\WWin(\B,p)$ is already known there is nothing to do; otherwise apply black: after every move of the first player the position lies in $\mathcal W$ and has fewer empty cells, so by the induction hypothesis it is a second-player win. For $p\in\mathcal W$, take the given move of the second player: if it completes a four, apply terminal; otherwise it lands in $\mathcal B$, and the induction hypothesis applies.
+\end{proof}
+
+Take $\mathcal B$ and $\mathcal W$ to be the unions of the cones of the representative positions of a table (in both mirror orientations). \Cref{thm:bprime} ensures that a move of the first player in any position of a cone lands in the cone of some variant listed in the table, and \cref{lem:four} ensures that the positions of a cone agree with their representative in fours and in legality. Hence the hypotheses of \cref{thm:table} need only be checked on finitely many representative positions.
+
+\begin{corollary}[Representative tables]
+\label{cor:reptable}
+Suppose that a table consists of three kinds of positions --- first-player leaves, first-player rows and second-player representatives --- and satisfies four obligations:
+\begin{enumerate}
+  \item every representative position has even height, its columns are proper stacks of stones, and it is $\Live$;
+  \item for every first-player row, every column $c$ that is not full and every variant $v$ of a move of the first player in column $c$: the first player has no four in $v$, $v$ still has a column that is not full, and $v$ lies in the cone of some second-player representative (or of its mirror image);
+  \item every second-player representative has a legal reply column $e$ (column $e$ is not full) such that every variant of the second player's move in column $e$ either already gives the second player a four, or still has a column that is not full and lies in the cone of some first-player leaf or first-player row (or of its mirror image);
+  \item every position in the cone of every first-player leaf has a pairing that satisfies the pairing condition (\cref{sec:leaves}).
+\end{enumerate}
+Then all positions in the cones of the first-player leaves and first-player rows satisfy $\WWin(\B,\cdot)$, and all positions in the cones of the second-player representatives satisfy $\WWin(\W,\cdot)$.
+\lean{representative_table_sw_sound}
+\end{corollary}
+
+\subsection{Pure-air stretches and global cuts}
+
+To go from height $8$ to the greater even heights, only the simplest stretch is needed: every column is cut above its stones.
+
+\begin{lemma}[Pure air]
+\label{lem:air}
+If every column of a position $p$ is a proper stack of stones and has at least $4$ rows above its landing row, then for every $n$ the position obtained by raising the ceiling by $2n$ rows lies in the cone of $p$.
+\lean{airExtendPos_in_cone}
+\end{lemma}
+
+The implementation also has a \emph{global cut}: all columns are cut at the same row (\code{GlobalStretch.lean}). The cones obtained in this way are called G-cones, and the cones of per-column cuts are called C-cones. The global cut corresponds to the clear cut of the five-column paper \cite{c4w5}. The root nodes of the hybrid witnesses use G-cones: if a row is ``clean'' in every column, cutting there adds exactly two rows of air \leanref{gBoardToPos_pure_air_stretch, gCone_pure_air}. A hybrid witness can convert a node from a C-cone to a G-cone.
+
+% ===== sec5_leaves.tex =====
+\section{Pairing leaves and clipping}
+\label{sec:leaves}
+
+The recursion of a closed table stops at its leaves. In a leaf position the second player has a way to win that needs no further search; like the other rows of the table, a leaf must hold for the whole cone, that is, for arbitrarily many pairs of inserted rows.
+
+\subsection{Pairing leaves}
+
+The simplest leaves come from Allis's claimeven: the second player always covers in the column just played by the first player, and so obtains all the remaining even rows in the columns of even height. Columns of odd height break this rhythm and have to be handled in pairs: the columns of odd height are matched two by two into \emph{cross pairs}, and when the first player takes the next cell of one column of a cross pair, the second player takes the next cell of the other column, after which both columns have even height again. A cross pair may change its orientation until its first stone is played.
+
+Given the cross pairs and an orientation, the colour of every empty cell is determined: existing stones keep their colour; the next cell of a column of odd height is coloured according to the orientation; of the remaining cells, the even rows go to the second player and the odd rows to the first player \leanref{claimColor}.
+
+\begin{definition}[Pairing-leaf condition]
+\label{def:pairleaf}
+Let the height $H$ be even, let every column have height at most $H$, and let $M$ be a set of cross pairs. Suppose that for every legal orientation of $M$:
+\begin{enumerate}
+  \item under the colouring above, the cells of the second player contain a four;
+  \item every line that the first player could fill under this colouring still has at least one empty cell; and whichever cell of the line the first player, under gravity, occupies last, the cells that the second player is forced to obtain before then already contain a four.
+\end{enumerate}
+Then $(H,b,M)$ satisfies the \emph{pairing-leaf condition}.
+\leanref{CrossPairing, PairLeafProp}
+\end{definition}
+
+\begin{theorem}[Pairing leaves]
+\label{thm:pairleaf}
+If $p$ is $\Live$, has even height, its columns are proper stacks of stones, and there are cross pairs that satisfy the pairing-leaf condition, then $\WWin(\B,p)$.
+\lean{pairleaf_implies_wwin}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The second player answers according to the pairing: when the first player plays into a vertical pair, the second player takes the other cell of that pair; when the first player plays one cell of a cross pair, the second player takes the other cell and thereby fixes the orientation of that pair. Whenever the first player is to move during the game, the actual board consists, column by column, of exactly a prefix of the completed colouring (\code{TheoremSWComplete.lean}). Condition~1 ensures that a four of the second player eventually appears; condition~2 ensures that any four of the first player comes later than some four of the second player. Induction on the number of remaining empty cells gives $\WWin$.
+\end{proof}
+
+This theorem requires an even height: the rhythm of the pairing relies on the fact that, once the cross-pair cells are reserved, every column has an even number of empty cells left. This pairing-leaf theorem is therefore used only at even heights; the odd heights use the odd-height pairing leaves of \cref{sec:oddleaf}.
+
+\subsection{The clipping theorem}
+
+A position in a cone is obtained from its representative by inserting $v_1,\dots,v_k$ pairs of rows into a number of bands and then adding some rows of air at the top. The pairing-leaf condition is therefore a family of statements about the multiplicity vector $(v_1,\dots,v_k)$, infinitely many of them. The formalization encodes them as a class of bounded Boolean--arithmetic expressions \leanref{pairleaf_encoding_iff} and then proves that such expressions are invariant under clipping.
+
+\begin{theorem}[Clipping]
+\label{thm:clip}
+Let $h$ be even and $\Phi,\Psi\in\mathrm{BExpr}\,h\,k$, where the constant $c$ on the right of every difference atom satisfies $-5\le c\le 5$ and $\Phi$ does not contain the variable $z$. Then for every multiplicity vector $n$ (with $y,z$ ranging over the integers),
+\[
+  \bigl(\forall y,\ \Phi(n,y,0)\to\exists z,\ \Psi(n,y,z)\bigr)\iff
+  \bigl(\forall y,\ \Phi(\bar n,y,0)\to\exists z,\ \Psi(\bar n,y,z)\bigr),
+\]
+where $\bar n$ clips every component of $n$ at $h/2+16$.
+\lean{clipping_half_plus_16_iff}
+\end{theorem}
+
+Thus ``holds for all multiplicities'' reduces to finitely many checks in which every component is at most $h/2+16$. In the checker, a \emph{material chart} covers every multiplicity from $0$ to $h/2+16$; incomparable ranks allow the cover to be split into several smaller charts. A \emph{pure-air leaf}, which inserts rows only in the air, needs just one pairing. A certificate can supply the concrete boards in the box together with their pairings, and the kernel need only replay the check \leanref{full_cone_pairleaf_wwin, leafCheck_sound}.
+
+\paragraph{History.} The clipping theorem was reached in several steps. Early leaf checks clipped every multiplicity at $h+16$ and compared the shapes of the cuts column by column; this weaker bound is kept in \code{ClippingTheorem.lean} as a corollary of \cref{thm:clip}. The $12$ tables of that time had $19{,}199$ leaves in all, of which $19{,}019$ could be handled in this way. The remaining $180$ leaves involve several columns, and their cuts are incomparable across columns: the constraints contain differences of indefinite sign such as $2(n_1-n_6)$, and clipping column by column misses a diagonal band $|n_1-n_6|\le 15$. The treatment given by Gemini has three steps: divide the space of multiplicities into chambers according to the order of the multiplicities, and use nonnegative increments as coordinates within each chamber; prove that the shapes of the cuts form a distributive lattice under columnwise minimum and maximum, so that they can be sorted (\code{ShapeLattice.lean}); and eliminate quantifiers from the bounded difference inequalities, taking parity into account. This yields the bound $h/2+16$ of \cref{thm:clip}; \code{TightClipping.lean} further gives a tighter bound for each coordinate. These proofs were formalized by GPT, and the Lean namespace \code{PairLeaf180} is named after these $180$ leaves.
+
+Another file records a path that does not work. Claude conjectured that a single stretch preserves the pairing-leaf condition as long as the stretch stays far enough from the ceiling. \code{CounterexampleQ20.lean} gives a counterexample: the live position $P_{20}$ of height $24$ satisfies the pairing-leaf condition; inserting a pair of rows in column $5$ gives the position $Q_{20}$ of height $26$, which by the criterion of the search program of that time is an allowed stretch and is again live, but which does not satisfy the pairing-leaf condition. The kernel also replays a sequence of $16$ Black moves against same-column replies: on $Q_{20}$, if the second player only answers in the column just played, the first player completes a four \leanref{q20_refutes_unconditional_pairleaf, q20_black_16_move_win}. So the pairing-leaf condition cannot be passed on from one stretch to the next; it has to be checked for the whole cone at once, which is exactly what the clipping theorem does.
+
+\paragraph{Heuristic.} There is a general reason why clipping is possible. On a board of fixed width that grows only in height, if the cells are ordered row by row, then only finitely many windows of four cross any row cut, and their number does not depend on the height; in the language of graphs, this family has bounded cutwidth. Theorem~7.1 of \cite{oai379} gives a precise form of such a criterion: for a family of graphs, the state sums on the graphs have algebraic branching programs of polynomial size if and only if the family has bounded cutwidth; the construction for sufficiency proceeds layer by layer in a vertex order, and each layer records only the finitely many labels that cross the current cut. Taking this as a heuristic, Gemini regarded the pairing-leaf condition as a test that reads the board layer by layer along the height and depends only on a finite boundary state: once enough pairs of rows have been inserted, the boundary state stops changing, and so does the outcome. The clipping theorem turns this intuition into a concrete bound; its proof does not depend on \cite{oai379}.
+
+\subsection{Other leaf certificates}
+
+A few leaves use special certificates, each with its own soundness theorem in the frozen core:
+\begin{itemize}
+  \item \textbf{Pure-air certificates} (\code{PureAirCerts.lean}): a batch of pure-air positions proved in advance. The opening of Root34 refers to a library of pure-air proofs consisting of $8{,}586$ files.
+  \item \textbf{Ceiling and tall-column certificates} (\code{CeilingAndTallCol.lean}): a ceiling certificate is a finite strategy table keyed by the contents of the columns, valid for every even actual height in the range chosen by the certificate \leanref{ceiling_cert_sound}; a tall-column certificate handles the case of one very tall column, in which both the initial odd length and the even board height are universally quantified \leanref{tallcol_cert_sound}.
+  \item \textbf{Virtual-ceiling claimeven} (\code{FiniteCertChecker.lean}): see \cref{sec:h46}.
+  \item \textbf{Forced windows} (\code{ForcedWindowCone.lean}): the checker first tries to decide quickly that the leaf lies in a forced window, and falls back to the full pairing check when it cannot.
+\end{itemize}
+Every leaf decision ultimately consists of the kernel running a Boolean checking function on concrete data, after which the corresponding soundness theorem translates ``the check returns \code{true}'' into $\WWin$.
+
+% ===== sec6_roots.tex =====
+\section{Even heights: the opening and the three roots}
+\label{sec:roots}
+
+\subsection{Reducing the opening}
+
+Left--right mirroring replaces column $c$ by column $7-c$. It preserves moves, legality and fours, so $\WWin(t,\mathrm{mirror}(p))\iff\WWin(t,p)$ \leanref{mirror_wwin}. Write $\mathrm{openingPos}(h,b,w)$ for the position on the empty board of height $h$ after the first player plays column $b$ and the second player plays column $w$ (in the same column, the second player's stone lies on top of the first player's) \leanref{openingPos, play_opening}. The three canonical roots are
+\begin{align*}
+  \mathrm{root14}(h)&=\mathrm{openingPos}(h,1,4),\\
+  \mathrm{root22}(h)&=\mathrm{openingPos}(h,2,2),\\
+  \mathrm{root34}(h)&=\mathrm{openingPos}(h,3,4),
+\end{align*}
+that is, $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_h$, $\col{\varnothing,\B\W,\varnothing,\varnothing,\varnothing,\varnothing}_h$ and $\col{\varnothing,\varnothing,\B,\W,\varnothing,\varnothing}_h$ (\cref{fig:roots}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.42cm,y=0.42cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.1mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.1mm}]
+  \foreach \x/\name/\stones in {0/Root14/{b/1/1,w/4/1}, 8/Root22/{b/2/1,w/2/2}, 16/Root34/{b/3/1,w/4/1}} {
+    \draw[gridgray] (\x,0) grid (\x+6,8);
+    \draw[thick] (\x,8) -- (\x,0) -- (\x+6,0) -- (\x+6,8);
+    \foreach \c in {1,...,6} \node at (\x+\c-0.5,-0.6) {\c};
+    \foreach \p/\c/\r in \stones {\node[\p s] at (\x+\c-0.5,\r-0.5) {};}
+    \node[anchor=south] at (\x+3,8.2) {\name};
+  }
+\end{tikzpicture}
+\caption{The three canonical roots at height $8$, each with the first player to move. First moves in columns $4$, $5$ and $6$ are reduced to these three positions by mirroring.}
+\label{fig:roots}
+\end{figure}
+
+\begin{theorem}[Opening glue]
+\label{thm:glue}
+Let $h\ge 8$. If the three roots are second-player wins at height $h$, that is, if $\WWin(\B,\mathrm{root14}(h))$, $\WWin(\B,\mathrm{root22}(h))$ and $\WWin(\B,\mathrm{root34}(h))$ all hold, then $\WWin(\B,\mathrm{emptyPos}\,h)$.
+\lean{opening_all_even_of_roots}
+\end{theorem}
+
+\begin{proof}
+The empty board is $\Live$. A first move cannot produce a four \leanref{first_no_four}. When the first player plays column $1$, $2$ or $3$, the second player answers in column $4$, $2$ or $4$ respectively and reaches the three roots; when the first player plays column $4$, $5$ or $6$, the second player answers in column $3$, $5$ or $3$ respectively and reaches the mirror images of $\mathrm{root34}$, $\mathrm{root22}$ and $\mathrm{root14}$, to which the mirror lemma applies. A reply in the same column needs $h\ge 2$ \leanref{winning_reply}.
+\end{proof}
+
+In Lean this theorem also carries the hypothesis $h\bmod 2=0$, but the proof does not use it: the glue itself needs no evenness, which is supplied by the witnesses of the three roots.
+
+\begin{theorem}[The three canonical roots]
+\label{thm:roots}
+For every $m\ge 4$, on $6\times 2m$, the three positions after the move sequences $14$, $22$ and $34$ (the first player plays column $1$, $2$ or $3$, and the second player answers in column $4$, $2$ or $4$ respectively), with the first player to move, are all second-player wins.
+\lean{Generated.Witness14.win, Generated.Witness22.win, Generated.Witness34.win}
+\end{theorem}
+
+By \cref{thm:glue}, \cref{thm:roots} gives the second-player win at every even height $h\ge 8$; heights $4$ and $6$ are handled by \cref{prop:h46}. The rest of this section proves \cref{thm:roots}.
+
+\subsection{From height 8 to all even heights}
+
+At height $8$ every column of the three roots holds at most two stones and has at least five rows above its landing row, so by \cref{lem:air}, for every $m\ge 4$ the root of height $2m$ lies in the cone of the root of height $8$ \leanref{root14_in_cone8, root22_in_cone8, root34_in_cone8}. Each of the three root witnesses proves that the whole cone of the root of height $8$ consists of second-player wins, so \cref{thm:roots} holds for every $m\ge4$.
+
+\subsection{Hybrid witnesses}
+
+The witness for each root is a \emph{hybrid witness} (\code{FastHybridWitness.lean}, \code{HybridSoundness.lean}): a graph of positions at a fixed height, in which every node is in C-cone or G-cone mode and carries one of the following payloads:
+\begin{itemize}
+  \item a direct four of the second player;
+  \item a pairing leaf;
+  \item a link to a row of some closed table, possibly with mirroring and a list of cut points;
+  \item an external certificate (for example the witness of another root, a pure-air certificate or a ceiling certificate);
+  \item a conversion from a C-cone to a G-cone;
+  \item a move of the second player, or a branch for each column of the first player.
+\end{itemize}
+The checker verifies this graph block by block in the kernel, and the soundness theorem \code{IndexedHybridFile.sound} states that when the check passes, the whole cone of every node consists of second-player wins. The entry point \code{win_of_check} of a witness first has the kernel compare the board of the root node column by column with the frozen definition (such as \code{root22G 8}), and then uses pure-air stretches on the G-cone to obtain all heights $2m\ge 8$ \leanref{gCone_pure_air}. The object of the theorem is therefore fixed by the frozen definitions and does not depend on any documentation.
+
+Closed tables use the format \code{CCLOSURE_TABLE_V1} (called S--W tables in the sources) and consist of three kinds of rows: a first-player row lists, for every column, the direct move and all its irreducible variants, each linked to a target row; a second-player row gives the reply column together with the destinations of the direct result and of each variant; a leaf row gives a pairing or a material-chart certificate. The checker \code{SWTableChecker.lean} proves that a table meets the four obligations of \cref{cor:reptable} (\code{SWTable.tableSpec}), and \code{TableFile.sound} yields the conclusion on the cone of the root position.
+
+\begin{table}[!htbp]
+\centering
+\caption{The witnesses of the three roots. Row and module counts are taken from the build receipts.}
+\label{tab:roots}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+\textbf{Root} & \textbf{Position at height $8$} & \textbf{Witness and dependencies} & \textbf{Lean entry point} \\
+\midrule
+Root22 & $\col{\varnothing,\B\W,\varnothing,\varnothing,\varnothing,\varnothing}_8$ & hybrid witness with $11{,}866$ states in $1{,}484$ blocks; $39$ tables of the base library; no external certificates & \code{Generated.Witness22.Main} \\
+Root14 & $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_8$ & opening graph with $7$ states; one new table with $178{,}706$ first-player rows (of which $132{,}389$ are leaves) and $272{,}079$ second-player rows, compiled into $258$ modules & \code{Generated.Witness14.Main} \\
+Root34 & $\col{\varnothing,\varnothing,\B,\W,\varnothing,\varnothing}_8$ & opening graph with $21{,}919$ states; two subproblems, root168 and pivot12 & \code{Generated.Witness34.Main} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Root22}
+
+The second player puts its stone on top of the first player's stone in column $2$. This root closes using only $39$ of the tables in the base library ($161$ tables); it was the first root to be completed, and it served as the template for the generation pipelines of the other two roots. The witness sources comprise $67$ files: data, the opening, $39$ table-link modules, $24$ row shards, the proof and the main module.
+
+\subsection{Root14}
+
+The opening graph has only $7$ states. When the first player answers in column $1$ or $4$, play enters a C-cone representative directly; when it answers in column $2$, $3$, $5$ or $6$, a conversion with per-column marks leads to a representative of height $6$. All six children link to rows of the same table \code{root8_14_claude_ROOT_b6.table} ($23{,}429{,}120$ bytes), whose root is $\col{\B,\varnothing,\varnothing,\W,\varnothing,\varnothing}_6$. This table was found only after seven rounds of joint search with $71$ tables; the key was to let the second player play column $1$ instead in one position, and to fold the tall tower in column $1$ into a cone at height $16$. In the run-time check all $132{,}389$ leaves take the forced-window path, with no fallback.
+
+\subsection{Root34}
+
+This is the hardest root, and its proof has three layers.
+
+\begin{enumerate}
+  \item \textbf{The opening} (\code{Witness34Conditional.Main}). The six moves of the first player at Root34 are connected as follows: column $1$ $\to$ the completed Root14 table; column $2$ $\to$ a row of the Root22 witness; column $3$ $\to$ an opening graph with $21{,}910$ states (obtained by rebinding a raw graph with $55{,}068$ states to existing table rows); column $4$ $\to$ the c4 branch; column $5$ $\to$ one reply of the second player, followed by another row of the Root22 witness; column $6$ $\to$ a pure-air position that has already been proved. Together with $9$ routing states, the opening graph has $21{,}919$ states in $229$ row shards, and its external bindings comprise $32$ Root22 positions, the pure-air proof library, and two components from Root14 and the c4 branch. This layer proves a conditional theorem: if the cones of the two subpositions below are second-player wins, then Root34 is a second-player win.
+  \item \textbf{The subproblem root168} (\code{Root168Sealed.Main}). Its cone representative, with the first player to move, is $\col{\B,\varnothing,\W\B\W\B\W\W,\B,\varnothing,\varnothing}_{10}$ (positions in the tables may be mirrored). A compact graph of $71$ rows ($5$ first-player rows, $32$ second-player rows, $7$ leaves and $27$ external references) is closed by several certificate packages; $1{,}482$ modules are compiled in all, of which $1{,}239$ are row shards. Two dedicated proofs reduce one certificate package to another (\code{M24ViaM23}) and save $756$ two-dimensional shards (\code{UpperViaCommon}).
+  \item \textbf{The subproblem pivot12} (\code{Pivot12Sealed.Main}). The same stones are placed on a board of height $12$. Its closure graph has $58{,}956$ rows ($14{,}938$ leaves, $6{,}794$ first-player rows, $37{,}209$ second-player rows and $15$ external rows), and its $15$ external bindings use $13$ distinct certificates: pure-air certificates $8$ times, grid certificates $5$ times ($3$ distinct certificates) and ceiling certificates twice. The two ceiling strategies originally expanded to $124{,}844$ and $24{,}234$ rows; a new cap lemma shows that column $1$ needs to be tracked explicitly only up to height $2$, the cells above being handled by the second player's pairing replies in that column, and after minimization the two strategies shrink to $20{,}801$ and $4{,}159$ rows. This cap lemma (\code{W14Caps.lean}) is a conditional template: it tracks the board only within a finite explicit region and relies, outside that region, only on a fixed reply rule. This formulation borrows from the formalization \cite{oaisnaky} of the Snaky achievement game \cite{harary1993}, whose conditional winning templates assume that the required cells are already in place and that the opponent stays out of the corresponding finite envelope.
+\end{enumerate}
+
+The two subproblems meet at the parent position $\col{\B,\varnothing,\W\B\W\B\W,\B,\varnothing,\varnothing}_{10}$ (with the second player to move): the second player plays column $3$, the direct result lies in the cone of root168, and the variants on stretched positions lie in the cone of pivot12 \leanref{Parent10.ofChildren}. The final assembly is a single line:
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\lst{theorem win (m : Nat) (hm : 4 <= m) : SW.WWin false (root34 (2 * m)) :=}\\
+\lst{\ \ Witness34Conditional.win Root168Sealed.root168\_win Pivot12Sealed.pivot12\_win m hm}
+\end{tabular}
+\end{center}
+
+\subsection{Assembly}
+\label{sec:assembly}
+
+The top-level file \code{C4W6AllEvenWin.lean} is the frozen original, with SHA-256 \code{aec63b5a44adfecd...}; its proof part reads:
+\begin{center}
+\footnotesize
+\renewcommand{\lst}[1]{{\upshape\frenchspacing\texttt{#1}}}
+\begin{tabular}{@{}l@{}}
+\lst{theorem c4w6\_all\_even\_hge4 (m : Nat) (hm : 2 <= m) : SW.WWin false (emptyPos (2 * m)) := by}\\
+\lst{\ \ by\_cases h2 : m = 2}\\
+\lst{\ \ . subst h2; exact GenH4.h4\_empty\_win}\\
+\lst{\ \ . by\_cases h3 : m = 3}\\
+\lst{\ \ \ \ . subst h3; exact GenH6.h6\_empty\_win}\\
+\lst{\ \ \ \ . have hm4 : 4 <= m := by omega}\\
+\lst{\ \ \ \ \ \ refine opening\_all\_even\_of\_roots (by omega : 8 <= 2 * m) (by omega : (2 * m) \% 2 = 0) ?\_}\\
+\lst{\ \ \ \ \ \ exact <Generated.Witness14.win m hm4, Generated.Witness22.win m hm4,}\\
+\lst{\ \ \ \ \ \ \ \ \ \ \ \ \ Generated.Witness34.win m hm4>}\\[4pt]
+\lst{theorem c4w6\_all\_even\_characterization :}\\
+\lst{\ \ (Not (SW.WWin false (emptyPos 2))) /\textbackslash{}}\\
+\lst{\ \ (forall m : Nat, 2 <= m -> SW.WWin false (emptyPos (2 * m))) :=}\\
+\lst{\ \ <c4w6\_empty\_6x2\_not\_wwin, c4w6\_all\_even\_hge4>}
+\end{tabular}
+\end{center}
+(For typesetting, the middle dots, angle brackets and inequality signs of the Lean source are written here in ASCII.)
+
+% ===== odd tools =====
+\section{Tools for the odd heights}
+\label{sec:oddtools}
+
+At odd heights the winner is the first player. This section gives the first player's leaves, the air-monotonicity theorem that carries a leaf to every greater odd height, the two kinds of cones used at odd heights, and the shadow projection that handles tall columns. They are formalized in \code{OddGame}, \code{OddPairLeaf}, \code{OddAirMonotonicity}, \code{OddClipping}, \code{OddConeSoundness}, \code{OddHybridSoundness}, \code{OddShadow} and \code{OddShadowFile}.
+
+\subsection{Parity and claiming}
+
+At even heights the second player can follow the first player in every column: whenever the first player plays in a column, the second player covers that stone. In this way the second player takes all the even rows; this is Allis's claimeven rule, and the pairing leaves of \cref{sec:leaves} generalize it. At odd heights the same covering would leave one odd row at the top of each column. The first player turns the idea around: in a position with the second player to move, the first player follows the second player in most columns, so that the first player gets the odd rows and the second player the even rows; the remaining parity difference is absorbed by one special column, in which the first player takes the even rows instead, until he completes a four there. The leaves below turn this idea into checkable conditions.
+
+\subsection{Odd-height pairing leaves}
+\label{sec:oddleaf}
+
+Let $p$ be a position at an odd height $h$ with the second player to move, every column holding at most $h$ stones. An empty cell $(c,y)$ is a \emph{static threat} of the first player if some legal four-window contains $(c,y)$ and its other three cells hold stones of the first player; once the first player drops a stone there, he completes a four.
+
+\begin{definition}[Odd-height pairing leaf]
+\label{def:oddleaf}
+An odd-height pairing leaf consists of a column $c^*$, a set of \emph{pairs} and a leaf kind. All three kinds require that $c^*$ hold an even number of stones, that every column other than $c^*$ with an even number of stones occur in exactly one pair, and that no column with an odd number of stones occur in a pair. The first player plays as follows.
+\begin{itemize}
+  \item \emph{Ordinary columns} (the columns other than $c^*$). A column with an even number of stones first reserves its lowest empty cell for the cross pairing: of the two reserved cells of a pair, one goes to the first player and one to the second, according to the orientation of the pair, and both orientations are checked. Above that the column is claimed odd: when the second player plays in the column, the first player at once plays in the same column, so the first player gets the odd rows and the second player the even rows. If the column has static threats of the first player on odd rows above the reserved cell, the lowest of them is the \emph{cap} of the column: the first player wins on reaching it, and the cells above the cap no longer count.
+  \item \emph{Multi-cap leaf} (kind 1). Among the even rows above the lowest empty cell of $c^*$, take the lowest static threat $b^*$ of the first player. The first player takes the even rows of $c^*$: whenever the second player plays in $c^*$, the first player follows, until he completes a four at $b^*$.
+  \item \emph{Stacked leaf} (kinds 2A and 2B). Another column $d$ holds an odd number of stones, and the first player has static threats on two adjacent rows $b$ and $b+1$ of it; the two kinds correspond to $b$ being an even or an odd row. However the parity of column $d$ is finally divided, the first player gets one of the two cells. In $c^*$ the first player again takes the even rows.
+\end{itemize}
+For every orientation of the pairs, the checker constructs the largest set of cells that the second player can obtain against this strategy. A stacked leaf requires that, for every parity pattern of column $d$, this set contain no four of the second player. A multi-cap leaf also first checks that the set contains no four of the second player; only if the certificate enables the timing option may the set already contain such a four, and then the \emph{timing} is checked line by line and for every candidate last cell: either another cell of the line lies directly below $b^*$ or below a cap, so that the second player's taking it lets the first player win at once, or, before the second player can reach the last cell, the first player can already complete a four in lower cells.
+\end{definition}
+
+\begin{theorem}[Odd-height pairing leaves]
+\label{thm:oddleaf}
+Let $p$ be a $\Live$ position at an odd height with the second player to move, every column in \code{Stack} shape. If the check of some odd-height pairing leaf passes on $p$, then $\mathrm{BWin}(\W,p)$.
+\lean{oddPairLeafCheck_sound}
+\end{theorem}
+
+The proof follows the idea of the pairing leaves: under the first player's strategy, every move preserves the invariant that the second player's cells lie within the largest set, which contains no timely four of the second player, while the first player's cells grow monotonically until he reaches $b^*$ or a cap. The argument for kinds 2A and 2B is similar; the difference is that the first player's four comes from one of the two stacked threats. In the kernel the checker runs with one bit mask per column \leanref{oddPairLeafCheckP}.
+
+\subsection{Air monotonicity}
+
+\begin{theorem}[Air monotonicity]
+\label{thm:oddair}
+Let $p$ be a $\Live$ position at an odd height $h$ with the second player to move, every column having at least four empty rows at its top. If the check of an odd-height pairing leaf passes at height $h$, then for every $n$ the position obtained by adding $2n$ rows of air above $p$ is a first-player win, with the same leaf data.
+\lean{oddAirMonotonicity_bwin}
+\end{theorem}
+
+The key step is that, when every column has at least four empty rows at its top, every static threat of the first player at height $h+2$ lies in row $h-3$ or lower; so the threat row $b^*$ of $c^*$ and the cap rows and stacked rows of the other columns do not change when the board grows \leanref{staticBlackThreat_le_sub4, bstarOpt_airEq, capOtherOpt_airEq}. Growing the board adds rows only at the top, in pairs, and the largest set of the second player gains only cells at the top that contain no four of the second player.
+
+\subsection{Two kinds of cones and hybrid witnesses}
+\label{sec:oddcones}
+
+The odd-height witnesses work on two kinds of cones.
+
+\begin{itemize}
+  \item \emph{C-cones} are the cones of \cref{sec:cone}: every column has its own cut point, and the allowed stretches satisfy the band condition and the spacing condition. The move-transfer theorem (\cref{thm:bprime}) does not depend on the colours, so it holds for first-player wins as well.
+  \item \emph{G-cones} are generated by \emph{global cuts}: all columns are cut at the same level and two rows are duplicated (\cref{sec:cone}) \leanref{GCone}. A global cut has a single parameter, the level of the cut, so a G-cone is smaller than a C-cone and simpler to check. It is defined in \code{GlobalStretch.lean} of the frozen core, and the even-height hybrid witnesses use it as well (\cref{sec:roots}).
+\end{itemize}
+
+Every node of a witness graph is in one of two modes, and the leaves come in two families. A C-cone leaf is of one of three kinds: \emph{frozen}, when the cone contains no allowed stretch, so that only the odd-height pairing leaf on the current position needs checking; \emph{pure air}, when all cut points lie above all stones, so that \cref{thm:oddair} carries the leaf to the whole cone; and \emph{stone chains}, in which the cut points that fall among the stones are merged into maximal chains and checked one by one in a clipped box \leanref{oddConeLeafCheck_sound}. G-cone leaves correspondingly come as singletons, pure air and chains \leanref{oddGLeafCheck_sound}.
+
+As at even heights, arbitrarily many rows may be inserted, and clipping is needed. Let $\ell_{rc}$ be the cut point of coordinate $r$ in column $c$, and $b_c$ the height of column $c$ of the base board; put
+\[
+U_r=\max_c \min(\ell_{rc},b_c),\qquad
+L_r=\min_c \begin{cases}\ell_{rc}, & \ell_{rc}\le b_c,\\ h, & \text{otherwise},\end{cases}\qquad
+K_r=\Bigl\lfloor \frac{\max(0,\,U_r-L_r)+13}{2}\Bigr\rfloor .
+\]
+If the check of an odd-height pairing leaf passes after the multiplicity of every coordinate has been clipped at $K_r$, then it also passes for the original multiplicities \leanref{oddTightK, oddPairLeafCheck_clip}. So the checker needs to check only finitely many clipped cases. This bound corresponds to the bound $h/2+16$ of the even heights (\cref{thm:clip}); the logical encoding of the leaf condition also has a conditional equivalence theorem \leanref{odd_clipping_forall_exists_iff}.
+
+The payloads of a witness graph are: a four of the first player; a C-cone or G-cone leaf; a move of the first player or all replies of the second player, pointing to other nodes of the graph (possibly mirrored); and external certificates, which plug in a subtree proved in another file. A hybrid witness may also prove a C-mode node by a G-mode node (\code{castCToG}): a gate check ensures that every position in the C-cone of the node already lies in its G-cone (the node has no allowed stretch, or only pure-air stretches and a clean global cut exists), and the node itself lies in the G-cone of the target node \leanref{strictGateAtP_sound}. The soundness theorems state that, when the check passes, the whole C-cone of every C-mode node and the whole G-cone of every G-mode node consist of first-player wins \leanref{OddHybridFile.soundC, OddHybridFile.soundG}. The checker actually used replaces the leaf checks by bit-mask implementations, which are much faster in the kernel; a theorem states that when it passes, the reference checker passes as well \leanref{OddHybridFile.checkOfBlocksFast}.
+
+\subsection{Shadow projection}
+\label{sec:shadow}
+
+Cones handle ``rows inserted among the stones''. The other source of unboundedness in the height is tall columns: a column may grow all the way to the ceiling. The shadow projection presses such columns below an odd ceiling.
+
+\begin{definition}[Shadows and fitting]
+\label{def:shadow}
+Given an odd ceiling $k_c$ and a projected column $s_c$ with $|s_c|\le k_c$ for every column, a real column height $t_c$ \emph{fits} if $|s_c|\le t_c\le H$, and $t_c>|s_c|$ implies $|s_c|=k_c$ and $t_c$ odd. The cells of the real board above the projection are painted in pairs, one stone of the second player and then one of the first.
+\lean{Fits, shadowPaint}
+\end{definition}
+
+So a column can be taller only when its projection has reached the ceiling, and the excess always comes in pairs. The first player's strategy runs on the projection: when the second player plays in a projected column that is not full, the first player replies as the shadow table prescribes; when the second player plays in a column whose projection has reached the ceiling, the first player covers that stone and completes a pair. A \emph{guard} first checks that the base set of the second player (his existing stones and his cells of the paired filling) contains no four, and then, for every projected column that is not full, adds the second player's next move in that column on its own and checks again. The guard is sound both when all full columns extend upwards without limit and at a fixed height $H$ \leanref{guardColsP_sound_inf, guardColsP_sound_bounded}.
+
+Every row of a shadow table is a projected position with a payload: a four of the first player, an odd-height pairing leaf, a move of the first player, all replies of the second player, a compressed two-ply row, or a reference to another shadow file. Every shadow file has an odd base height $h_0$. The soundness theorem states that, when the check passes, at every odd height $h_0+2j$ every real board that fits some row of the table and in which the second player has no four yet is a first-player win; files in exact mode are used only for $j=0$ \leanref{table_sound, ShadowFile.sound}. A position grown by pure air fits the projection of the original position, so a shadow table covers all heights of $\mathrm{airExtendPos}$ directly \leanref{airExtend_eq_shadowPrefix, ShadowFile.sound_air}. Leaves can be used on shadows too: if an odd-height pairing leaf passes on the projection at height $H$, the second player has no four on the real board, and only columns that start with an odd number of stones have grown, in pairs, up to odd heights of at most $H$ (the special column $d$ of a stacked leaf may not grow), then the real board is a first-player win \leanref{oddPairLeaf_shadow_resume}.
+
+Shadow projections and cones may refer to each other: a shadow row can import a proved hybrid cone, and a hybrid witness can refer to a shadow file \leanref{shadowImport_sound_air, shadowImport_sound_G}. Most witnesses of \cref{sec:oddroots} combine the two tools.
+
+% ===== odd opening and roots =====
+\section{Odd heights: the opening and the six roots}
+\label{sec:oddroots}
+
+\subsection{Reducing the opening}
+
+The first player opens in column $2$. Write $\mathrm{seqPos}(h,s)$ for the position reached by playing the move sequence $s$ on the empty board of height $h$ \leanref{seqPos}. Each of the six replies of the second player is followed by one move of the first player, which gives six \emph{roots}, all with the second player to move:
+\begin{align*}
+  &\mathrm{root212}=\mathrm{seqPos}(h,212),\quad \mathrm{root222}=\mathrm{seqPos}(h,222),\quad \mathrm{root233}=\mathrm{seqPos}(h,233),\\
+  &\mathrm{root244}=\mathrm{seqPos}(h,244),\quad \mathrm{root252}=\mathrm{seqPos}(h,252),\quad \mathrm{root263}=\mathrm{seqPos}(h,263)
+\end{align*}
+(\cref{fig:oddroots}). The first move is not in the centre, so left--right mirroring cannot halve the number of roots, and all six have to be proved separately.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.36cm,y=0.36cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=2.6mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=2.6mm}]
+  \foreach \x/\name/\stones in {0/212/{b/2/1,w/1/1,b/2/2}, 7.5/222/{b/2/1,w/2/2,b/2/3}, 15/233/{b/2/1,w/3/1,b/3/2}, 22.5/244/{b/2/1,w/4/1,b/4/2}, 30/252/{b/2/1,w/5/1,b/2/2}, 37.5/263/{b/2/1,w/6/1,b/3/1}} {
+    \draw[gridgray] (\x,0) grid (\x+6,9);
+    \draw[thick] (\x,9) -- (\x,0) -- (\x+6,0) -- (\x+6,9);
+    \foreach \c in {1,...,6} \node at (\x+\c-0.5,-0.6) {\c};
+    \foreach \p/\c/\r in \stones {\node[\p s] at (\x+\c-0.5,\r-0.5) {};}
+    \node[anchor=south] at (\x+3,9.2) {\name};
+  }
+\end{tikzpicture}
+\caption{The six roots at height $9$, all with the second player to move. The first player opens in column $2$; after the second player answers in columns $1$ to $6$, the first player plays column $2$, $2$, $3$, $4$, $2$, $3$ respectively.}
+\label{fig:oddroots}
+\end{figure}
+
+\begin{theorem}[Odd-height opening glue]
+\label{thm:oddglue}
+Let $h\ge 3$. If all six roots are first-player wins at height $h$, then $\mathrm{BWin}(\B,\mathrm{emptyPos}\,h)$.
+\lean{bwin_empty_of_move3_roots}
+\end{theorem}
+
+\begin{proof}
+The empty board is $\Live$, and the first player plays column $2$. After each reply of the second player the position is still $\Live$ (there are too few stones for a four), and the first player plays the column listed above, which reaches the corresponding root. Playing twice in the same column needs $h\ge 3$.
+\end{proof}
+
+\subsection{From finite heights to all odd heights}
+
+At height $9$ every column of the six roots holds at most three stones and has at least six empty rows above them. By the pure-air lemma for C-cones and the corresponding result for G-cones, the root of height $9+2j$ is the root of height $9$ with $2j$ rows of air added \leanref{seqPos_airExtend, airExtendPos_in_gCone, airExtendPos_in_cone_rep}. So for each root it suffices to prove that the root of height $9$ with any number of rows of air added is a first-player win. Root $222$ is the exception: at height $9$ it uses a finite certificate (\cref{sec:h7}), and from height $11$ on it uses the argument with added air.
+
+\begin{theorem}[The six roots]
+\label{thm:oddroots}
+For every odd $h\ge 9$, all six roots are first-player wins at height $h$. The corresponding Lean theorems are listed in \cref{tab:rootthms}.
+\end{theorem}
+
+\begin{table}[!htbp]
+\centering
+\caption{The Lean endpoints of the six roots. Except for the finite certificate of root $222$ at height $9$, every theorem holds for the root of the base height with any number of rows of air added. The theorem for root $233$ takes \code{PinpointLeaves} as a parameter; substituting the unconditional proof gives the result.}
+\label{tab:rootthms}
+\footnotesize
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Root} & \textbf{Height} & \textbf{Lean theorem} \\
+\midrule
+$212$ & $9+2j$ & \code{bwin_212_9_all_odd} \\
+$222$ & $9$ & \code{bwin_222_9} \\
+$222$ & $11+2j$ & \code{bwin_222_11_all_odd} \\
+$233$ & $9+2j$ & \code{bwin_233_9_all_odd}~\code{pinpointLeaves_unconditional} \\
+$244$ & $9+2j$ & \code{bwin_244_all_odd} \\
+$252$ & $9+2j$ & \code{bwin_252_9_all_odd} \\
+$263$ & $9+2j$ & \code{bwin_263_9_all_odd} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The assembly theorem takes these results, together with those for heights $5$ and $7$, as inputs and gives the classification of all odd heights \leanref{all_odd_characterization_air}. \Cref{thm:oddglue,thm:oddroots} together with the finite certificate for height $7$ (\cref{prop:h7}) give the first-player win at every odd $h\ge7$; the negative results for heights $1$, $3$ and $5$ come from \cref{sec:small}.
+
+\subsection{Witnesses for five roots}
+
+Apart from root $233$, the five roots are handled at heights $7$, $9$ or $11$ by finitely many witness files (\cref{tab:oddroots}). They use the three tools of \cref{sec:oddtools}: shadow projections cover the branches in which some column is tall, hybrid witnesses on C-cones and G-cones cover the branches in which rows are inserted among the stones, and exact finite certificates handle the few positions that occur only at the smallest height.
+
+\begin{table}[!htbp]
+\centering
+\caption{Witnesses for the five non-central roots. ``Compressed rows'' are shadow rows with two plies per row; the ceiling is the odd ceiling of the shadow projection.}
+\label{tab:oddroots}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+\textbf{Root} & \textbf{Height} & \textbf{Witness} \\
+\midrule
+$212$ & $9$ & a group of $10$ shadows with $4{,}223$ compressed rows in all (ceiling $7$) reduces the root to $212155$; $212155$ uses an exact certificate at height $9$, and from height $11$ on an opening graph with $57$ leaf certificates ($34$ shadows and $23$ roofs) \\
+$222$ & $9$, $11$ & height $9$: a finite certificate with $46{,}493$ nodes. Height $11$: a group of shadows ($12{,}910$ compressed rows) and four sub-branches $2222$--$2225$; $2224$ uses $73$ shadows, $68$ two-ply compressed roofs, a finite graph with $49$ nodes and a hybrid graph with $325$ nodes, and $2225$ uses $22$ shadows, $2$ G-cone graphs and $5$ roofs ($17{,}876$ compressed rows) \\
+$244$ & $9$ & $7$ shadow exits; $244424$ uses an exact certificate at height $9$ ($2{,}799$ nodes) and, from height $11$ on, a material G-cone with inserted policies; in addition three hybrid witnesses: $2441$ (C mode, $16{,}028$ nodes), $2445$ (G mode, $8{,}210$ nodes) and $24465$ (C mode, $46{,}631$ nodes) \\
+$252$ & $9$ & one shadow certificate with $12{,}094$ compressed rows ($98{,}311$ rows before compression, as recorded in its data file), ceiling $7$ \\
+$263$ & $7$, $9$ & height $7$: a group of $10$ shadows with $3{,}141$ compressed rows in all; height $9$: shadows and exact certificates along several branches of $263433$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These witnesses take $690$ modules; root $222$ takes another $2{,}028$, and the two finite bases together with their helper modules take $150$. The entry point of every witness first has the kernel compare the board of the root node, column by column, with the move sequence given by \code{seqOddRep}, so the object of each theorem is determined by the moves themselves and does not depend on any documentation.
+
+\subsection{The fourth move at root 233}
+
+At root $233$, if the second player's fourth move is not in column $3$ ($2331$, $2332$, $2334$, $2335$, $2336$), each of the five cases is handled by a group of shadow certificates \leanref{Witness233Exits.bwin_233_9_of_2333}. The remaining case $2333$ is the second player continuing in the centre column. The first player then also plays column $3$, and if the second player keeps going, the centre column becomes an alternating tower. This is the hardest part of the whole odd-height proof, and the next section is devoted to it.
+
+% ===== centre tower =====
+\section{The central tower}
+\label{sec:tower}
+
+This section proves root $233$. At root $233$, whenever the second player plays in column $3$, the first player covers that stone (the first player's move in column $3$ after $2333$ is such a move). If the second player keeps playing column $3$, the column grows into a \emph{tower}: the second player holds the odd rows and the first player the even rows (\cref{fig:tower}). In the tower the first player holds only even rows, the opposite of his plan of claiming odd rows in the other columns; and the tower can grow without limit together with the board, so no fixed ceiling holds it down. Counted by release archive, root $233$ uses six archives with $25{,}849$ modules, about nine tenths of the odd-height part.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.5cm,y=0.5cm,font=\scriptsize,
+  bs/.style={circle,fill=stoneB,draw=black,inner sep=0pt,minimum size=3.7mm},
+  ws/.style={circle,fill=white,draw=black,thick,inner sep=0pt,minimum size=3.7mm},
+  vs/.style={circle,draw=black!55,dashed,inner sep=0pt,minimum size=3.7mm}]
+  \draw[gridgray] (0,0) grid (6,13);
+  \draw[thick] (0,13) -- (0,0) -- (6,0) -- (6,13);
+  \foreach \c in {1,...,6} \node at (\c-0.5,-0.6) {\c};
+  \node[bs] at (1.5,0.5) {};
+  \foreach \r in {1,3,5,7} \node[ws] at (2.5,\r-0.5) {};
+  \foreach \r in {2,4,6,8} \node[bs] at (2.5,\r-0.5) {};
+  \foreach \r in {9,10,11,12} \node[vs] at (2.5,\r-0.5) {};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (-0.3,0) -- node[left=4pt] {$8$} (-0.3,8);
+  \draw[decorate,decoration={brace,amplitude=4pt}] (-1.9,0) -- node[left=4pt] {$t_2$} (-1.9,10);
+  \node[right] at (6.1,12.5) {$H$};
+  \foreach \c in {1,2,4,5,6} \draw[-{Latex[length=1.6mm]},accent,thick] (\c-0.5,14.1) -- (\c-0.5,13.25);
+  \draw[-{Latex[length=1.6mm]},warn,thick] (2.5,14.1) -- (2.5,13.25);
+  \node[accent,anchor=south] at (3,14.15) {exits of the second player, and the top};
+\end{tikzpicture}
+\caption{The central tower at height $H=13$. The first player (Black) opened in column $2$; in column $3$ the second player (White) holds the odd rows and the first player the even rows, and the dashed circles show that the tower can keep growing. With the second player to move the tower height $t_2$ is even; the second player may leave the tower by playing in column $1$, $2$, $4$, $5$ or $6$ (an exit), or continue the tower until it reaches the top, $t_2=H$.}
+\label{fig:tower}
+\end{figure}
+
+\subsection{The lower part of the tower}
+
+After $2333$ the first player plays column $3$. At tower heights $4$ and $6$ the second player is to move and may leave the tower. This part has $14$ branches that need separate proofs: the five exits of the second player at tower height $4$, his three exits in columns $1$, $4$ and $6$ at tower height $6$, and exact proofs at heights $9$ and $11$ for the three positions $23333332$, $23333333$ and $23333335$; they are closed by exact certificates and by arguments with added air \leanref{Witness233Prefix.prefixExits}. From height $13$ on, $23333332$ and $23333335$ are two G-cones, closed by nine groups of witnesses \leanref{Witness233Side.sideCones}.
+
+If the second player continues the tower at tower height $6$, the position $23333333$ arises; from height $13$ on its G-cone is used. The first player covers once more, the tower height is $8$, and the second player is to move. He has six moves: five exits, and continuing the tower. Each of them corresponds to a ``roof policy'' of the first player, and the six policies together cover the whole G-cone of $23333333@13$ \leanref{centerCone23333333}.
+
+\subsection{The roof model}
+
+The tower can be arbitrarily tall, but its content is determined. So we project the tower to height $8$ and keep the tower height as a parameter.
+
+\begin{definition}[Open and closed towers]
+\label{def:openwin}
+Let $s$ be a list of columns in which column $3$ is a tower of $8$ stones, the second player on the odd rows and the first player on the even rows. We say that $s$ is an \emph{open-tower win} if, for every odd $H\ge13$ and every even $t_2$ with $8\le t_2<H$, the following holds: place $s$ on a board of height $H$, keep the other columns as they are, and extend column $3$ with the same alternation to $t_2$ stones; if the second player has no four in the resulting position, it is a first-player win. The same statement for $t_2=H$ (an odd tower height) is called a \emph{closed-tower win}, again under the premise that the second player has no four.
+\lean{CenterSplitPly.OpenWin, CenterSplitPly.ClosedWin}
+\end{definition}
+
+This is a variant of the shadow projection of \cref{sec:shadow}: the ceiling of the tower column is the even number $8$, the part above it is painted in pairs, one stone of the second player and then one of the first, and the tower height $t_2$ is even. The player to move is a parameter: after the second player leaves the tower it is the first player's turn, and the corresponding statement is ``a first-player win with the first player to move''. There are step rules for a move of the first player and for all replies of the second player \leanref{CenterSplitPly.blackStep, CenterSplitPly.whiteStep}. When the second player plays column $3$ and the first player covers, the tower grows by two, and the position stays within the same open-tower statement. So the step rule on the second player's side asks only for an open-tower win at each of his five exits and for a closed-tower win when the tower is full; in addition, the base of the tower has exactly $8$ stones, every side column has at most $11$ stones, and a guard check passes.
+
+Exit $4$ and the top are closed directly by one roof file each \leanref{Witness233Center.Exit4.exitProof, Witness233Center.Top.topProof}. The other four exits go much deeper and use the following tools.
+
+\begin{itemize}
+  \item \emph{Splitting by tower height}: an open-tower node is split into the cases $t_2=8$, $t_2=10$ and $t_2\ge12$; the first two are ordinary statements with added air, and the third is an open tower with ceiling $12$ \leanref{CenterSplitOpen12.splitOpenWin}. The board height can be split in the same way: $H=13$ is handled separately, and the remaining $H\ge15$ are passed to a ``floor $15$'' statement \leanref{CenterSplitFloor15.OpenWin12Floor15}.
+  \item \emph{Flip roofs}: when one player plays first above the top of the tower and so changes the parity, the painting of the tower flips there once (or twice). A flip-roof certificate checks all replies within two plies, and its conclusion holds for all odd heights and all tower heights at once \leanref{GenFlipRoof8.ofOpen, CenterTwoFlipSplit.sound_twoMatch}.
+  \item \emph{The middle and the top of the tower}: the middle is handled by a symbolic verifier in two versions. One handles $H\ge15$ and $12\le t_2\le H-3$; the other passes $t_2=12$ to a statement with added air at height $15$ and handles the main part $H\ge17$, $14\le t_2\le H-3$. The case $t_2=H-1$ is still an open tower and is handled by the top verifier; $t_2=H$ is the closed tower. The main theorem joins $t_2=8$, $t_2=10$, the middle and the top into one open-tower win \leanref{CenterMidFlip.proveExitOpenWin12, CenterMidFlip.proveExitOpenWin14, CenterTopCap}.
+  \item \emph{The inserted spine}: when the second player returns to column $3$ inside an exit branch, the tower keeps growing below the height of the flank stones, which amounts to inserting rows into the board; this case is handled by the parity and insertion engine \leanref{CenterInsertedSpine}.
+\end{itemize}
+
+\subsection{The five exits}
+
+\Cref{tab:exits} lists the cases after the second player leaves the tower. Move sequences in exit branches are counted from the second player's move that leaves the tower; for example, $562$ means that the second player plays column $5$, the first player column $6$ and the second player column $2$.
+
+\begin{table}[!htbp]
+\centering
+\caption{The exits of the central tower. ``Flip roof'' means a \code{GenFlipRoof8} certificate.}
+\label{tab:exits}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}c c Y@{}}
+\toprule
+\textbf{Exit} & \textbf{$\B$ replies} & \textbf{How it is closed} \\
+\midrule
+$1$ & column $5$ & four of the second player's five replies, and the top, by flip roofs; after $155$ the first player plays column $2$, closed by $111$ flip roofs, $6$ dual-ladder leaves, $3$ families of sub-loops, $5$ pairing leaves and a split tree with $24$ nodes \\
+$2$ & column $2$ & the branches after $22$ by flip roofs; on the main line, after $22255$ the first player plays column $4$, closed by $22$ preliminary branches, $4$ N2 branches and a top-level split tree \\
+$4$ & -- & one open-tower roof file \\
+$5$ & column $6$ & the top, $561$ and $564$ by flip roofs; after $565$ and $566$ the first player plays column $5$ and column $2$ respectively, the side branches are closed by flip roofs, and the main lines form a ladder in column $5$ and enter the zero-table engines E56B and E56D; $562$ is the last leaf (\cref{sec:finalleaf}) \\
+$6$ & column $5$ & the branches by flip roofs; on the main line, after $65555$ the first player continues in column $5$, which enters the dual ladder, closed by a flank automaton with $1{,}045$ rows (\cref{sec:ladder}) \\
+top & -- & one closed-tower roof file \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The first player's replies at exits $2$ and $5$ were both changed during the work. At exit $2$ the final reply is column $2$, and after $22255$ the first player now plays column $4$, which avoids the line $2225555$ of the old tree. At exit $5$ the first player once tried column $5$; at $H=13$, $t_2=12$, an independent exact recheck confirmed that neither $55244$ nor $55644$ of the old tree guarantees a first-player win, and the final plan plays column $6$ at exit $5$. These two refutations are records of how the strategy was found; the formal proof uses only the final replies.
+
+\subsection{The dual ladder and the tower turn}
+\label{sec:ladder}
+
+On the main line of exit $6$ the second player leaves the tower in column $6$, after which the players alternate in column $5$: the first player on the odd rows and the second player on the even rows. So there are two towers on the board: column $3$ (the second player on the odd rows) and column $5$ (the first player on the odd rows). We call the latter the \emph{ladder} and this situation the \emph{dual ladder}. Let $t_2$ be the height of the tower and $h_5$ the height of the ladder.
+
+The first player's strategy consists of a few states. While the ladder is below the top of the tower ($h_5<t_2$), the first player locks the ladder in column $5$ and enters the ``even lock'' state. When the ladder is level with the top of the tower ($h_5=t_2<H$), the first player switches to column $3$, playing on top of the tower, and enters the ``odd lock'' state. We call this step the \emph{tower turn}: at the moment the ladder catches up with the top of the tower, the first player's next stone goes on the tower, not on the ladder. When the second player plays first on the ladder and the first player then switches to column $3$, one of two ``base states'' is entered; when the tower is close to the ceiling ($t_2=H-1$) there are special transitions \leanref{DLCoreTrans.dl_ladder_to_c1, DLCoreTrans.dl_ladder_to_c2, DLCoreTrans.dl_ladder_to_baseA, DLCoreTrans.dl_ladder_to_baseB}.
+
+The argument for each state has two halves. The high rows are handled by an analytic alternation condition; for the low rows every column takes a $12$-bit mask, and the kernel enumerates finitely many combinations of masks and checks that, after painting by the first player's pairing strategy, the second player has no four \leanref{DLCore.safeColoring_of_masks}. Changes in the flank columns are recorded in a finite automaton table, each row of which gives a flank state and the first player's reply. The table for exit $6$ has $1{,}045$ rows. Its soundness proof fixes the board height $H$ and uses strong induction on $1{,}045-i$, where $i$ is the row index; the self-loops of the internal rows of kind $0$ are handled by an inner strong induction on the number of remaining empty cells. The whole proof needs no air tables \leanref{T6DualLadder.flankTable_sound, T6DualLadder.exit6Remainder_proof}. The same dual-ladder core has two parameters: which player owns the bottom stone of column $5$, and whether the ladder starts at height $2$ or $4$. It serves exit $6$, the engines E56B and E56D of exit $5$, exit $2$ and exit $1$ \leanref{DLCore, DLCoreTrans}.
+
+\subsection{The last leaf}
+\label{sec:finalleaf}
+
+The branch $562$ of exit $5$ (with the first player to move) was the last leaf of the whole odd-height proof to be closed \leanref{Witness233Center.PinpointLeaves}. The first player replies in column $2$, and the main line continues
+\[
+562\;\to\;5622\;\to\;56222\;\to\;562225\;\to\;5622256\;\to\;56222562=N(5).
+\]
+From $N(5)$, the second player playing column $5$ and the first player column $6$ give $M'(5)$; the second player playing column $2$ and the first player column $2$ give $N(7)=5622256222$. From $M'(5)$, the second player playing column $2$ and the first player column $2$ reach $M'(7)$, and from $N(7)$, the second player playing column $5$ and the first player column $6$ reach the same position: the two routes meet at $M'(7)$ \leanref{Exit5Reply562RouteA.reply562_of_N7_M7}. The other replies on both sides of the main line are closed by roof certificates.
+
+The whole tree below $N(7)$ and $M'(7)$ finally reduces to three positions, $255225$, $56256225$ and $562562562562$ \leanref{E56N7Main}. For these three positions, $75$ certificates, three branches that need no roof, a few immediate diagonal wins and one bridging lemma compress the problem further into seven \emph{micro-leaves} $L_1$, $L_2$, $L_3$, $L_6$, $T_1$, $T_{2a}$ and $T_{2b}$ \leanref{E56FamilyBShell}. Each micro-leaf is an open-tower statement with tower height at least $12$ and board height at least $15$.
+
+\subsection{Flagged global gaps and 97 representatives}
+
+To reduce a micro-leaf to finitely many checks we use flagged global cuts. The \emph{landmark rows} are the floor, the anchor height $A$, the ceiling, the heights of the columns and the rows where the painting is irregular; a stretch between two consecutive landmark rows is a \emph{gap}. A global cut is allowed only inside a gap $(lo,hi)$: the cut row $r$ satisfies $lo+3\le r$ and $r+3\le hi$, and the lower end of the gap satisfies $A\le lo$ and carries a flag \leanref{BoundaryGapTransport.IsGapA, BoundaryGapTransport.CutInFlagsA, BoundaryGapTransport.FlaggedConeA}. The positions obtained from a root state $(H_0,t_{2,0},F_0)$ by any number of such cuts form its flagged cone; the cuts preserve the alternation of the tower and the parity of $H$.
+
+\begin{proposition}[Representatives of the micro-leaves]
+\label{prop:reps}
+For $L_1$, $L_2$, $L_3$, $L_6$ and $T_1$, with anchor height $A=12$, the flagged cones of $15$ root states cover all $(H,t_2)$ of the micro-leaf; for $T_{2a}$ and $T_{2b}$, with $A=10$, $11$ root states suffice.
+\lean{openWin12Floor15_of_15_reps, openWin12Floor15_of_11_reps}
+\end{proposition}
+
+In the first group, for example, the $15$ root states are the combinations of $t_2\in\{12,14,16,18\}$ with odd $H_0$ such that $\max(15,t_2+1)\le H_0\le t_2+7$. The highest state for each $t_2$, and all four states with $t_2=18$, carry flags; the cuts that the flags allow extend them to higher boards and taller towers. The seven micro-leaves have $5\times15+2\times11=97$ representatives in all, collectively called Family~B in Lean.
+
+Of the $97$ representatives, $82$ are checked directly by strict gap certificates, with a few dedicated theorems for the cases close to the top of the tower \leanref{BoundaryGapRoots.rootRepWin_of_cert, Assembly82}. The remaining $15$ come from $L_6$, $T_1$, $T_{2a}$ and $T_{2b}$ ($4$, $5$, $3$ and $3$ respectively) and are closed by four controllers. Each controller proves an ``all-height'' statement: for all odd $H$ and even $n$ with $m\le n$ and $n+d\le H$, the family position with tower height $n$ and board height $H$ is a first-player win \leanref{Astra.Universal}. A controller writes the first player's strategy as finitely many symbolic \emph{domains}: a domain is a family of positions described by column patterns with integer variables and linear inequalities between the variables, among which are the board height and the tower height. For every domain and every move of the second player in every column, the kernel checks symbolically that the move does not complete a four of the second player and that the first player has a reply that completes a four of the first player, returns to some domain, enters a proved exit, or lands in another proved family of positions. Every move reduces the number of empty cells, so a set of domains closed in this way gives first-player wins \leanref{controller_of_verified_domains_ext, controller_sound}. Some domains also use ``quiet walks'': the watched columns $5$ and $6$ stay unchanged, the second player plays in the other columns and the first player covers at once; as long as every step has been checked to give the second player no four when he moves, the second player still has no four after the whole walk, so infinitely many such walks can be handled at once \leanref{WatchedCheck, quietWalk_noW}.
+
+\begin{theorem}[The last leaf]
+\label{thm:finalleaf}
+The branch $562$ is an open-tower win. Hence all six roof policies of the central tower hold, and root $233$ is a first-player win at every odd height $h\ge9$.
+\leanapp{bwin_233_9_all_odd}{pinpointLeaves_unconditional}
+\end{theorem}
+
+\begin{proof}
+All $97$ representatives are closed, and \cref{prop:reps} gives the seven micro-leaves; E56FamilyBShell and E56N7Main give $N(7)$ and $M'(7)$; Route~A then gives $562$. The branch $562$ is the only field of \code{PinpointLeaves}; together with the proofs for exits $1$, $2$, $4$ and $6$ and the top it gives the six roof policies, hence the G-cone of $23333333$; together with the lower exits and the two side cones this gives $2333$, and the analysis of the fourth move in \cref{sec:oddroots} gives $233$.
+\end{proof}
+
+% ===== formalization =====
+\section{The formalization}
+\label{sec:formal}
+
+\subsection{Organization and the final composition}
+\label{sec:dev}
+
+The Lean development uses toolchain \code{leanprover/lean4:v4.34.0-rc2} and no external packages. All $42{,}994$ modules form one acyclic import graph; $174$ of them are in the Git repository, and the other $42{,}820$ are distributed in $16$ deterministic release archives ($161{,}571{,}836$ bytes, that is, $161.57$\,MB).
+
+The even-height part has $14{,}209$ modules. Among them is a formalization of the draw on the ceiling-free strip $6\times\infty$, a result known from the literature \cite{yamaguchi2014}, which is not a theorem of this paper. The even-height part is organized in four layers:
+\begin{itemize}
+  \item \emph{The frozen core} (Layer 0): $27$ source files and build configuration, covering the rules, stretch cones, pairing leaves, the clipping theorem, the checkers for closed tables and hybrid witnesses, the opening glue and the refutation for height $2$, together with the $105$ generated files of the certificates for heights $4$ and $6$. This layer is read-only throughout the project.
+  \item \emph{The closed-table library} (Layer 1): $161$ base tables, $64$ and then $34$ tables added later (among them $21$ independent packages), $1$ table for Root14 and $2$ for Root34. Each table compiles into data modules and check modules.
+  \item \emph{The root witnesses} (Layer 2): \code{Generated.Witness14}, \code{Generated.Witness22}, \code{Generated.Witness34} and their dependencies.
+  \item \emph{The top-level theorem} (Layer 3): the frozen original \code{C4W6AllEvenWin.lean} and the separate axiom audit file \code{FinalAxiomsAudit.lean}. The latter belongs to the original sealed project; the public repository keeps its log and the corresponding check scripts.
+\end{itemize}
+
+The odd-height part has $28{,}768$ modules, eight of which are frozen-core modules that are byte-identical to those of the even heights. Of the other $28{,}760$, the $43$ modules for the rules, leaves, cones, shadows, opening glue and top-level theorems of the odd heights are in Git, and the witnesses and certificates are distributed in $9$ release archives (\cref{tab:oddarch}). The low-height draws and the rule audit take another $25$ modules, all in Git.
+
+\begin{table}[!htbp]
+\centering
+\caption{The odd-height release archives.}
+\label{tab:oddarch}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+\textbf{Archive} & \textbf{Modules} & \textbf{Content} \\
+\midrule
+\code{base} & $150$ & the finite certificates for height $7$ and for $222@9$, the shared two-ply engine, the assembly entry points of root $233$ \\
+\code{other-roots} & $690$ & the witnesses for roots $212$, $244$, $252$ and $263$, and the five exits of the fourth move at root $233$ \\
+\code{222} & $2{,}028$ & the witnesses for root $222$ at heights $11$ and above \\
+\code{233-core} & $320$ & the theory of the central tower: roof models, splitting and floors, flip roofs, the middle and the top of the tower, the dual-ladder core, the main modules of the exits \\
+\code{233-prefix-side} & $1{,}191$ & the $14$ branches of the lower part of the tower and the two side cones \\
+\code{pinpoint-exits} & $16{,}014$ & flip-roof and flank certificates of exits $1$, $5$ and $6$, Route~A \\
+\code{pinpoint-familyb} & $3{,}494$ & the rerouted upstream replies of the exits, the flank certificates of exit $2$, $N(7)$ and E56FamilyBShell, the certificates of $82$ representatives \\
+\code{astra-core} & $1{,}921$ & family certificates of the seven micro-leaves and the near-top theorems \\
+\code{astra-round3} & $2{,}909$ & the four controllers for the last $15$ representatives \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The unified endpoint \code{CheckAllEndpoints.lean} imports the top-level even-height theorem, the unconditional odd-height theorem, the draw at height $5$ and the rule audit, and assembles \cref{thm:main}; it uses only the two bridge lemmas \code{Landing.sameEmpty} and \code{Landing.exclusive} (\cref{sec:formalstmt}). Another file, \code{CheckSmallDraws.lean}, proves the same classification with the even-height and the odd-height wins as premises; it does not depend on the two large bodies of certificates and is compiled from scratch in the continuous integration. How the unified endpoint itself was checked is described in \cref{sec:receipts}.
+
+\subsection{Public theorems}
+\label{sec:public}
+
+\Cref{tab:public} lists the public theorems. The statements are as in Lean; \code{false} means that the first player is to move.
+
+\begin{table}[!htbp]
+\centering
+\caption{The public theorems. The first six rows are in the namespace \code{PairLeaf180.AllEven}, the odd-height theorems in \code{C4W6OddWin}.}
+\label{tab:public}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{5.0cm} Y@{}}
+\toprule
+\textbf{Declaration} & \textbf{Statement} \\
+\midrule
+\code{c4w6_all_even_characterization} & \lst{(Not (WWin false (emptyPos 2))) /\textbackslash{} (forall m, 2 <= m -> WWin false (emptyPos (2*m)))} \\
+\code{c4w6_all_even_hge4} & \lst{forall m, 2 <= m -> WWin false (emptyPos (2*m))} \\
+\code{c4w6_empty_6x2_not_wwin} & \lst{Not (WWin false (emptyPos 2))} \\
+\code{opening_all_even_of_roots} & for \lst{8 <= h} with \lst{h} even: if the three roots are second-player wins at height \lst{h}, then \lst{WWin false (emptyPos h)} \\
+\code{GenH4.h4_empty_win}, \code{GenH6.h6_empty_win} & \lst{WWin false (emptyPos 4)}, \lst{WWin false (emptyPos 6)} \\
+\code{Generated.Witness14.win}, etc. & \lst{forall m, 4 <= m -> WWin false (root14 (2*m))}, and likewise for roots $22$ and $34$ \\
+\midrule
+\code{c4w6_all_odd_win_iff_unconditional} & \lst{forall m, BWin false (emptyPos (2*m+1)) <-> 3 <= m} \\
+\code{c4w6_all_odd_hge7_unconditional} & \lst{forall m, 3 <= m -> BWin false (emptyPos (2*m+1))} \\
+\code{bwin_empty_7} & \lst{BWin false (emptyPos 7)} \\
+\code{bwin_empty_of_move3_roots} & for \lst{3 <= h}: if the six roots are first-player wins at height \lst{h}, then \lst{BWin false (emptyPos h)} \\
+\code{pinpointLeaves_unconditional} & \lst{Witness233Center.PinpointLeaves} (the open-tower win of the branch $562$) \\
+\midrule
+\code{SmallDrawsAll} & for \lst{h} $\in\{1,2,3,5\}$: \lst{Not (BWin false (emptyPos h)) /\textbackslash{} Not (WWin false (emptyPos h))} \\
+\code{CheckAllEndpoints.} \code{c4w6_all_positive_heights} & the three cases of \cref{thm:main} (\cref{sec:formalstmt}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What must be trusted}
+\label{sec:tcb}
+
+The theorems are only as good as the definitions they mention. Everything else, including every certificate, is checked by the kernel.
+\begin{itemize}
+  \item The Lean~4 kernel of the toolchain above, and the axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. No proof uses \code{sorry} or \code{native_decide}, and no axiom is declared.
+  \item The definitions listed in the table below, $57$~lines in all (including blank lines), which depend only on Lean's core library. The first six rows, $45$ lines, are all the definitions that the even heights need; the last two rows, $12$ lines, are the first-player win predicate added for the odd heights and the empty board on the odd-height side. The two empty boards are written slightly differently, but the definitions are equivalent: \code{Landing.sameEmpty} proves them equal by \code{rfl}.
+\end{itemize}
+\begin{center}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+\textbf{File} & \textbf{Lines} & \textbf{Definitions} \\
+\midrule
+\code{GapTransport.lean} & 5, 8--12, 14--20 & \code{Col}, \code{Cell}, \code{Axis}, \code{Pos} \\
+ & 283 & \code{Free} \\
+\code{MoveTransferBPrime.lean} & 5, 7--18 & \code{Slot}, \code{Pattern}, \code{Four} \\
+ & 110--114 & \code{putAxis}, \code{play} \\
+ & 417--418, 421--428 & \code{Live}, \code{WWin} \\
+\code{SpecSanity.lean} & 9--11 & \code{emptyAxis}, \code{emptyPos} \\
+\code{OddGame.lean} & 31--38 & \code{BWin} \\
+\code{OddOpeningGlue.lean} & 38--39, 42--43 & \code{emptyAxis}, \code{emptyPos} (odd-height side) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Not trusted are the C++ and Python programs that searched for strategies and wrote the tables and witnesses. A wrong reply, a missing variant or malformed data makes a kernel check evaluate to \code{false}, and the build then fails.
+
+Four lemmas in \code{RuleAudit.lean} connect the two predicates: the empty boards of the two sides are the same; no position is both a first-player win and a second-player win; a full board without a four is neither; and a legal move preserves the well-formedness of the position. They are proved theorems and are not part of the trusted base.
+
+The even-height sources use three kinds of metaprogramming, none of which bypasses the kernel: \code{addAlias} inside \code{run_cmd} gives aliases to private declarations of other modules and adds no constants; \code{elab} parses table text into Lean terms during elaboration, and the resulting terms are still checked by the kernel; \code{addDecl} declares data subtrees as ordinary definitions, which also pass the kernel's type checking. The sources contain no \code{debug.skipKernelTC}, \code{addDeclWithoutChecking}, \code{implemented_by} or \code{extern}. A lexical scan of all $42{,}994$ modules and $7$ audit scripts ($43{,}001$ files) finds no \code{\#eval} and no unverified forbidden construct, with one exception: \code{partial def lbCollect} in one odd-height file, which only traverses Lean expressions during elaboration. The \code{v1.0.0} tag pins this exception by path suffix and SHA-256; the later main branch pins it by exact path and SHA-256. A lexical scan has limits, and it alone cannot show that a construct is absent under every way of writing it. The constant-graph check complements it from the other side: the $910{,}966$ constants reached from the four unconditional odd-height endpoints include neither \code{lbCollect} nor its recursive implementation, and no \code{unsafe} or \code{partial} constant; the imported odd-height environment contains another $140$ \code{partial} and $2$ \code{opaque} project constants, none of them among these dependencies.
+
+One more point needs explaining: Lean does not recheck \code{.olean} files on \code{import}. An axiom audit therefore proves that ``the declarations in these \code{.olean} files depend only on the three standard axioms'', while the fact that ``these \code{.olean} files were indeed produced from the corresponding sources by kernel checking'' has to be guaranteed by the build process. The \code{leanchecker} shipped with the toolchain can check part of this: it reads the declarations of a module from its \code{.olean} file and hands them to the kernel again; it checks the declarations module by module, but it cannot show that an object comes from the source of the corresponding version. The continuous integration of the release cold-compiles $149$ core modules with an empty cache and runs \code{leanchecker} directly on $11$ of them, $5$ of which belong to the new low-height and rule-audit modules (\code{H5Defense}, \code{H5Draw}, \code{RuleAudit}, \code{LowDraw}, \code{SmallHeights}). There are also historical one-by-one replays of $58$ even-height modules and of the $22$ modules for height $5$ (\cref{sec:receipts}). A replay of the whole import closure has not been carried out.
+
+The top-level files are thin: \code{C4W6AllEvenWin.lean} has only $33$ lines, and the unconditional odd-height file and the unified endpoint only assemble and contain no certificate data. This follows the same idea as the Comparator challenges of the OpenAI Math Release \cite{oaicomparator}: put the trusted definitions and the statement of the main theorem into a thin layer that is checked separately from the body of the proof. There, a challenge module contains only definitions and statements, with \code{sorry} in place of the proofs; the tool \code{comparator} \cite{comparator} builds a solution in a sandbox, exports its declarations, and checks that the theorems of the solution match the challenge statements, use only permitted axioms, and are accepted by the kernel. This project has not yet run such a check with \code{comparator}; writing the $57$ lines of definitions in the table above, together with the statement of \cref{thm:main}, as a challenge module is a step that could be added directly.
+
+\subsection{How the certificates are checked}
+
+Every closed table and every witness compiles into data modules and check modules. A check module calls \code{decide +kernel} once for each block of the data, so that the kernel evaluates the checking function; merge theorems then combine the conclusions of the blocks, and the corresponding soundness theorem translates them into $\WWin$ or $\mathrm{BWin}$. The finite certificates, hybrid witnesses, shadow tables and roof certificates of the odd heights all follow this pattern; for hybrid witnesses, a theorem states that passing the fast check implies passing the reference check (\cref{sec:oddcones}). \Cref{app:kernel} describes the techniques that make kernel evaluation fast enough.
+
+Before a new even-height table enters the library it passes a series of gates: a format check; an independent C++ verifier that enumerates the variants according to Theorem~B$'$ and checks every link (option \code{--verify-bprime-construct}); a joint closure test together with the existing $71$ tables; a quick run-time pass of the checker compiled from Lean; and only then kernel compilation. The first four gates are only filters that discard invalid data early; only kernel compilation enters the trusted base. The search may therefore use generators patched for searching only, as long as the final data pass the kernel.
+
+\subsection{Build receipts and independent checks}
+\label{sec:receipts}
+
+\paragraph{Continuous integration of the release.} The continuous integration on the release tag cold-compiles $149$ core modules with an empty cache: the frozen core, the complete proofs for heights $1$ to $5$, the rule audit, the even-height opening glue, the theory and checkers of the odd heights, $6\times\infty$ and \code{CheckSmallDraws}; it then elaborates the audit scripts and runs \code{leanchecker} directly on $11$ of these modules. It also verifies the SHA-256 digests of $42{,}994$ source files, checks that the import graph declared by the manifest is acyclic, and runs a lexical scan over $43{,}001$ files. A cold compilation of all $42{,}994$ modules is not part of it. The later main branch (commit \code{f5e5b2e}) strengthened the check scripts: the source check now compares the actual file headers (\code{--check-headers}), and the offline full-verification command \code{full-even} selects $14{,}209$ modules instead of the $14{,}018$ selected on the tag; the Lean sources and manifests of the two versions are identical.
+
+\paragraph{Native audits of the odd heights and the low heights.} \Cref{tab:oddreceipts} summarizes the audits carried out on the native build objects; the receipts are archived in summary form in the repository.
+
+\begin{table}[!htbp]
+\centering
+\caption{Native audits of the odd heights, the low heights and the unified endpoint.}
+\label{tab:oddreceipts}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} Y@{}}
+\toprule
+\textbf{Audit} & \textbf{Result} \\
+\midrule
+odd closure & $28{,}768$ modules, uncompressed \code{.olean} files of $79{,}866{,}762{,}192$ bytes; a separate comparison found $76{,}192$ local import edges both in the source headers and in the \code{.olean} records, with $0$ differences \\
+constant graph & $31{,}124$ imported modules; $929{,}310$ project constants, of which $404{,}544$ theorems and $0$ project axioms; the traversal from the four unconditional endpoints reaches $910{,}966$ constants in $28{,}107$ project modules and no \code{unsafe} or \code{partial} constant; the raw axioms are exactly the three standard axioms \\
+cross-platform & the native audit output is byte-identical on Linux and Windows ($1{,}074$ bytes) \\
+low heights & $25$ new modules; the traversal from $6$ targets related to height $5$ reaches $1{,}204$ project constants in $57$ modules, with no \code{unsafe} or \code{partial}; the roots under the two copies of the rules give four identical outputs on the two platforms; the $22$ modules for height $5$ also have a separate historical \code{leanchecker} replay record \\
+unified endpoint & the unconditional proof of \code{c4w6_all_positive_heights} was checked separately on the historical build objects with a repair overlay, with exactly the three standard axioms; this is neither the release continuous integration nor a cold compilation of the whole library \\
+endpoint axioms & \code{c4w6_all_odd_win_iff_unconditional} and the other three odd-height endpoints, and \code{SmallDrawsAll}, depend only on the three standard axioms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Boundaries.} The release archives total $161{,}571{,}836$ bytes. The two historical object trees add up to $92{,}753{,}954{,}328$ bytes ($92.75$\,GB, with overlap); the size of a fresh build of the unified version has not been measured. The historical build objects of the even part ($14{,}205$ of them) still differ from the current sources in $493$ direct import sets, so the historical audit of the even part cannot be taken directly as an audit of the current sources; the published sources and the corresponding manifests do not differ. The \code{import PackedBindings} missing from \code{W5Generated/CommonW8/Main.lean} was added in \code{v0.1.1}, and \code{v1.0.0} keeps it.
+
+\paragraph{Historical receipts of the even heights.} \Cref{tab:receipts} gives the build receipts from the time the even heights were sealed.
+
+\begin{table}[!htbp]
+\centering
+\caption{Lean build receipts from the sealing of the even heights, on toolchain \code{leanprover/lean4:v4.34.0-rc2}.}
+\label{tab:receipts}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.2cm} L{4.3cm} Y L{2.4cm}@{}}
+\toprule
+\textbf{Part} & \textbf{Target} & \textbf{Result} & \textbf{Axioms} \\
+\midrule
+frozen core & isolated cold build of Layer 0 & all $22$ modules pass & three standard axioms \\
+Root22 & \code{Generated.Witness22.Main} & $67$ source files, depending on $39$ base tables & three standard axioms \\
+Root14 & \code{Generated.Witness14.Main} & table compiled into $258$ modules; witness in $6$ files & three standard axioms \\
+Root34 opening & \code{Witness34Conditional.Main} & $21{,}919$ states, $229$ row shards & three standard axioms \\
+root168 & \code{Root168Sealed.Main} & $1{,}482$ modules, of which $1{,}239$ are row shards & three standard axioms \\
+pivot12 & \code{Pivot12Sealed.Main} & $15$ external bindings to $13$ distinct certificates, all bound & three standard axioms \\
+top level & \code{C4W6AllEvenWin}, \code{FinalAxiomsAudit} & frozen original unchanged byte for byte; the five public declarations pass the audit & three standard axioms \\
+cold rebuild, heights $4$ and $6$ & \code{Generated.W6x4Z.Main}, \code{Generated.W6x6Z.Main} and the review audit file & $105$ generated modules ($7$ for height $4$ and $98$ for height $6$, the latter including $64$ check shards) and $1$ audit file, $106$ in all, rebuilt from source in an isolated environment & three standard axioms \\
+\code{leanchecker} & $58$ modules & replayed one by one, all passed, $1{,}228$\,s in total & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Of these $58$ replayed modules, $55$ are still in the current even-height manifest, and $37$ belong to the $88$ even-height modules of the continuous-integration core. The final acceptance of the even heights also checked that the $27$ files of the frozen core agree byte for byte with the manifest; that the $161$ base tables are unchanged byte for byte; that a scan of the $19{,}468$ production \code{.lean} files of the library at that time (with comments removed) finds no \code{sorry}, \code{admit}, \code{native_decide}, \code{ofReduceBool}, \code{trustCompiler}, \code{unsafe}, \code{implemented_by}, \code{extern}, \code{partial} or \code{axiom}; and that a fresh Lean process printing the axioms of \code{Witness14/22/34.win}, \code{c4w6_all_even_hge4} and \code{c4w6_all_even_characterization} shows that all five depend exactly on \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\paragraph{Independent checks.} For the even heights, checks independent of the final build were carried out on a second machine ($2$ cores, memory limit $6$\,GiB):
+\begin{itemize}
+  \item all downloaded files agree with the SHA-256 manifest of the library;
+  \item the frozen core ($18$ modules), the refutation for height $2$ and the certificate for height $4$ were rebuilt from source, with axioms matching the receipts; of the $64$ check shards of the certificate for height $6$, $24$ passed the kernel again on this machine, and the remaining shards were not run to completion because of the machine's memory and time limits (each shard needs about $2.5$--$2.8$\,GB of memory); no shard check failed;
+  \item with height $6$ and the three root theorems as hypotheses, the assembly of \code{C4W6AllEvenWin} was redone, and the result depends only on the three standard axioms;
+  \item the entry sources of the Root22 and Root34 witnesses were read, confirming that the board of the root node is compared by the kernel with the frozen definition;
+  \item the $147$ available source files (the whole frozen core, the witness sources of Root14 and Root22, and the hand-written parts of Root34) were rescanned, finding no forbidden constructs and no metaprogramming beyond the three kinds described in \cref{sec:tcb};
+  \item a solver written from scratch, sharing no code with the project, recomputed the values of $6\times1$ to $6\times7$, the values of the three even-height roots at heights $4$, $6$ and $8$, and the values of the six odd-height roots at height $7$ (\cref{app:recheck}); it did not recompute $6\times9$.
+\end{itemize}
+After the review, the project team cold-rebuilt from source, in an isolated environment, the $105$ generated modules of the certificates for heights $4$ and $6$ together with the audit file used in the review, and the audit result depends only on the three standard axioms. It also replayed the $58$ modules of \cref{tab:receipts} one by one with \code{leanchecker}, including the theory files of the frozen core, the opening glue, the main modules of the certificates for heights $4$ and $6$ and of the three root witnesses, the component modules of every layer of Root34, and the top-level file; all of them passed. Used in this way, \code{leanchecker} replays only the declarations of the given module itself, and its imports are still read from \code{.olean} files. The table library on which the three root witnesses depend comprises thousands of modules; its kernel compilation was not redone on a second machine, and for it the build receipts are relied on.
+
+\subsection{Provenance}
+
+The mathematics, search programs and Lean proofs were produced by the AI systems named as authors, working in separate sessions coordinated by a human, who passed material between sessions, arranged the long computations on local and cloud hardware, and directed the project. The frozen layer, accepted tables and sealed results are read-only within the project; a new table enters the library only with its inputs, generator version, SHA-256 digests, verification commands and raw receipts, and only after passing the gates; fixed-height solver results are used only for discovery and refutation, never as proofs for all heights. The archive released with this paper documents this workflow \cite{c4w6archive}.
+
+% ===== open problems =====
+\section{Open problems}
+\label{sec:open}
+
+\begin{enumerate}
+  \item \emph{Seven columns.} In Tromp's table seven columns give draws at heights $4$, $5$ and $7$ and first-player wins at heights $6$ and $8$ \cite{tromp2026}. Stretch cones and shadow projections as such do not depend on the width, but the implementation in this paper fixes the number of columns at $6$; generalizing the definitions, the checkers and the certificate formats to arbitrary widths is the first step towards seven columns.
+  \item \emph{Readable strategies.} Most of the winning strategies for both parities are carried by certificates. At even heights the second player's replies to the first move (columns $4$, $2$, $4$, $3$, $5$, $3$) are the same at every even height $h\ge6$; at odd heights the first player's first two moves (column $2$, then column $2$, $2$, $3$, $4$, $2$ or $3$) are the same at every odd height $h\ge7$. This suggests that a uniform explanation may exist. Even a short, unformalized description would be real progress.
+  \item \emph{The structure of the central tower.} The proof for the central tower uses more than twenty thousand modules, but a few patterns recur in it: the tower built by covering, the painting that flips at the top of the tower, the dual ladder and the tower turn. Can these patterns be written as a few general lemmas, so that every exit of the tower is closed by a short argument?
+  \item \emph{Further compression.} The current proof has $42{,}994$ modules, and the two historical object trees take about $92.75$\,GB together (with overlap). The zero-table engine of the dual ladder replaced many air tables by one automaton table, and a cap lemma once shrank the two ceiling strategies of the even heights by a factor of about $6$; whether more structural lemmas of this kind can shrink the certificates by another order of magnitude remains worth studying.
+  \item \emph{A complete replay.} At present the continuous integration of the release cold-compiles $149$ core modules, and the checks of the other modules rest on archived native receipts. Recompiling all modules from the current sources on a second machine (the historical objects of the even part differ from the current sources in $493$ import sets) and then replaying the whole import closure with \code{leanchecker} would tighten the trusted boundary further.
+  \item \emph{A second copy of the rules.} The five-column paper proved that its rules and a frozen copy of the rules from the work on narrower boards define the same notion of a draw \cite{c4w5}. The rules of this paper are based on the representation by axes and positions (\cref{sec:rules}), and it has not yet been proved that this representation is equivalent to the representation ``columns as lists of stones'' used for one to five columns. With this bridge in place, the four papers would be about literally the same definition of the game.
+  \item \emph{Formalizing the strategy interpretation.} \Cref{lem:strategy} is proved only on paper. Formalizing it would allow \cref{thm:main} to be stated directly as a statement about strategies.
+\end{enumerate}
+
+\section*{Code and data}
+\addcontentsline{toc}{section}{Code and data}
+
+All Lean sources ($174$ modules in Git and $42{,}820$ modules in $16$ release archives), part of the generation and verification tools, the independent solver, and the build and audit receipts are available at
+\begin{center}
+\url{https://github.com/wugang6812/six-column-connect-four}
+\end{center}
+The Lean sources and certificate archives described in this paper are those of release \code{v1.0.0} \cite{c4w6archive}; release \code{v1.1.0} adds the Chinese version of this paper, and release \code{v1.2.0} adds this English version, fixes one section cross-reference in the Chinese version, and includes the \LaTeX{} sources of both editions while leaving all Lean sources and certificate archives unchanged. The earlier releases \code{v0.1.x} contain only the even heights. The release archives come with a SHA-256 manifest. The repository does not distribute precompiled \code{.olean} files; the steps to reproduce the build and the scripts for offline full verification are described in the repository.
+
+% ===== refs.tex =====
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+
+\bibitem{allis1988}
+L.~V. Allis.
+\newblock \emph{A Knowledge-Based Approach of Connect-Four. The Game is Solved: White Wins}.
+\newblock Master's thesis, Vrije Universiteit Amsterdam, Report IR-163, October 1988.
+\newblock \url{https://tromp.github.io/c4/connect4_thesis.pdf}.
+
+\bibitem{allen1989}
+J.~D. Allen.
+\newblock A note on the computer solution of Connect-Four.
+\newblock In D.~N.~L. Levy and D.~F. Beal (eds.), \emph{Heuristic Programming in Artificial Intelligence: The First Computer Olympiad}, pages 134--135. Ellis Horwood, 1989.
+
+\bibitem{tromp2008}
+J.~Tromp.
+\newblock Solving Connect-4 on medium board sizes.
+\newblock \emph{ICGA Journal}, 31(2):110--112, 2008.
+\newblock \href{https://doi.org/10.3233/ICG-2008-31205}{doi:10.3233/ICG-2008-31205}.
+
+\bibitem{tromp2026}
+J.~Tromp.
+\newblock \emph{John's Connect Four Playground}.
+\newblock \url{https://tromp.github.io/c4/c4.html}, accessed December 2026.
+
+\bibitem{yamaguchi2012}
+Y.~Yamaguchi, K.~Yamaguchi, T.~Tanaka, and T.~Kaneko.
+\newblock Infinite Connect-Four is solved: Draw.
+\newblock In \emph{Advances in Computer Games (ACG 2011)}, LNCS 7168, pages 208--219. Springer, 2012.
+\newblock \href{https://doi.org/10.1007/978-3-642-31866-5_18}{doi:10.1007/978-3-642-31866-5\_18}.
+
+\bibitem{yamaguchi2014}
+Y.~Yamaguchi, T.~Tanaka, and K.~Yamaguchi.
+\newblock Cylinder-Infinite-Connect-Four Except for Widths 2, 6, and 11 Is Solved: Draw.
+\newblock In A.~Plaat, H.~J. van den Herik and W.~A. Kosters (eds.), \emph{Computers and Games}, LNCS 8427, pages 163--174. Springer, 2014.
+\newblock \href{https://doi.org/10.1007/978-3-319-09165-5_14}{doi:10.1007/978-3-319-09165-5\_14}.
+
+\bibitem{harary1993}
+F.~Harary.
+\newblock Is Snaky a winner?
+\newblock \emph{Geombinatorics}, 2:79--82, 1993.
+
+\bibitem{steele2024}
+R.~Steele and D.~B. Larremore.
+\newblock Mis\`ere Connect Four is solved.
+\newblock arXiv:2410.05551, 2024.
+\newblock \url{https://arxiv.org/abs/2410.05551}.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, LNCS 12699, pages 625--635. Springer, 2021.
+\newblock \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{oai379}
+OpenAI.
+\newblock Paths, trees and grids separate Valiant's hierarchy.
+\newblock OpenAI Math Release preprint, November 24, 2026. Family 379, \emph{Euclidean tensor geometry and its applications to complexity and combinatorics}.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026/paper.pdf}.
+
+\bibitem{oaisnaky}
+OpenAI.
+\newblock Snaky in 21 Maker moves.
+\newblock OpenAI Math Release preprint, September 25, 2026. Family 187.
+\newblock \url{https://github.com/openai/math/blob/main/preprints/Snaky-in-21-Maker-moves-September-25-2026/article.pdf}.
+\newblock Lean formalization scope: \url{https://github.com/openai/math/blob/main/lean/docs/187.md}.
+
+\bibitem{oaicomparator}
+OpenAI.
+\newblock OpenAI Math Release: Lean library and Comparator challenges.
+\newblock \url{https://github.com/openai/math/tree/main/lean/ComparatorChallenges}, commit \texttt{3344da5}, accessed December 2026.
+
+\bibitem{comparator}
+Lean FRO.
+\newblock \emph{Comparator}: a trustworthy judge for Lean proofs.
+\newblock \url{https://github.com/leanprover/comparator}, accessed December 2026.
+
+\bibitem{narrow14}
+GPT and Claude.
+\newblock Draw strategies for gravity Connect Four on one to four columns: covering strategies, optimal active-switch budgets, and Lean verification.
+\newblock Research manuscript, 2026.
+\newblock \url{https://github.com/wugang6812/narrow-connect-four/blob/v0.3.0/papers/paper-en.pdf}.
+
+\bibitem{fourcol}
+GPT and Claude.
+\newblock A uniform response algorithm and alternating-segment compression for four-column gravity Connect Four.
+\newblock Research manuscript, 2026.
+\newblock \url{https://github.com/wugang6812/narrow-connect-four/blob/v0.3.0/papers/algorithm-en.pdf}.
+
+\bibitem{c4w5}
+GPT, Claude, and Gemini.
+\newblock Five-column Connect Four is a draw at every finite height: parity claims, zones, clear-cut stretching, compact certificates, and a kernel-checked Lean~4 proof.
+\newblock Research manuscript, 2026.
+\newblock \url{https://github.com/wugang6812/five-column-connect-four}.
+
+\bibitem{c4w6archive}
+Lean~4 sources, certificates, witnesses and audit receipts for the complete classification of six-column Connect Four, $42{,}994$ modules in all ($14{,}209$ for the even heights, $28{,}768$ for the odd heights and $25$ for the low heights and the rule audit).
+\newblock \url{https://github.com/wugang6812/six-column-connect-four}; release \texttt{v1.0.0}, December 12, 2026: \url{https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.0.0}.
+
+\end{thebibliography}
+
+% ===== app.tex =====
+\appendix
+\crefalias{section}{appendix}
+
+\section{Making the kernel do the work}
+\label{app:kernel}
+
+Every certificate is checked by kernel reduction (\code{decide +kernel}), never by compiled code (\code{native_decide}). The kernel reduces terms lazily and has fast arithmetic only for natural-number literals, so the checkers are written to keep all data in literals and to force evaluation early.
+
+\begin{itemize}
+  \item \emph{Positions.} A representative position \code{Rep} of a closed table stores, for every column, a length and a bit mask of the first player's stones, from bottom to top; the positions of the finite certificates are likewise heights and masks per column, packed into a single key. Fours are detected by shifts and bitwise conjunctions of masks, and lemmas prove that this test agrees with $\Four$ \leanref{four6_iff, maskFour_spec}.
+  \item \emph{Packed rows.} First-player and second-player rows replay their lists of variants on packed columns: marks, the lower marks of wide bands and the spacing checks are all bitwise operations on whole masks, and comparisons use \code{Nat.beq} and \code{Nat.ble}, which the kernel evaluates on literals in a single step. Every packed list is proved equal, element by element and in the same order, to the list computed with the functions on \code{Pos}.
+  \item \emph{Forcing.} The helper \code{force n k} matches on the literal \code{n} before \code{k} runs, so that the kernel evaluates it with literal arithmetic instead of repeatedly unfolding definitions.
+  \item \emph{Lookup.} Certificates are balanced binary search trees of literals. Lookup uses only comparisons; a misordered entry can at most cause a lookup to fail, never a wrong proof \leanref{treeLookup?_checked}, so the trees need not be proved sorted.
+  \item \emph{Blocks and data trees.} Large tables are cut into blocks along a balanced index, each block is one kernel decision, and the results are merged along the index (\code{sw_certify ... blocks_of 8}). Data subtrees are declared as separate definitions with \code{addDecl} during elaboration, so fetching one row of data unfolds only the branches on its binary-search path.
+  \item \emph{Aliases.} Checkers added later need private lemmas from the frozen files. They give these private declarations aliases with \code{run_cmd} instead of modifying the frozen files; aliases add no constants.
+  \item \emph{Modules and memory.} A large table compiles into hundreds of modules ($258$ for the Root14 table). Check modules can be built one at a time to bound memory; on the machine of the independent review, each check shard of the certificate for height $6$ needed about $2.5$--$2.8$\,GB of memory.
+  \item \emph{Run-time precheck.} The same Lean checking functions are also compiled into an executable that runs over the whole table before kernel compilation and reports, for each leaf, whether it takes the forced-window path or the fallback path. This step is only a filter and is not part of the proof.
+\end{itemize}
+
+The odd-height certificates reuse these techniques and add a few more:
+\begin{itemize}
+  \item \emph{Odd-height positions.} \code{OddRep} stores, for every column, its length and a bit mask in which \code{true} denotes a stone of the first player; fours are detected with masks as well, with a proof that the detection agrees with $\Four$ \leanref{oddRepFour_spec}.
+  \item \emph{Two-ply compression.} Finite certificates and defence files build rows only for positions with one particular player to move; every move of the other player is written in the same row together with its reply, which is followed by an immediate four, a leaf, or a jump to another row (possibly mirrored). The $34{,}337$ nodes for height $7$ are all two-ply nodes of this kind \leanref{FiniteWhiteReply, DefenseReply2}.
+  \item \emph{Balanced trees indexed by position.} The odd-height rows are stored in balanced binary trees indexed by $0,\dots,n-1$; lookup compares only indices, so the kernel unfolds a single path \leanref{RowTree.lookup_lt}.
+  \item \emph{Bit-mask leaf checks.} The odd-height pairing-leaf check in hybrid witnesses has a bit-mask version; a theorem states that passing the bit-mask check implies passing the list version, so the soundness theorems need not be proved again \leanref{OddHybridFile.checkOfBlocksFast}.
+  \item \emph{Compressed shadow rows.} Shadow tables merge the rows within two plies into compressed rows; for example, the certificate for root $252$ has $12{,}094$ compressed rows, and its data file records a size of $98{,}311$ rows before compression.
+\end{itemize}
+
+\section{Independent recomputation of the quoted values}
+\label{app:recheck}
+
+The game values quoted in the text are not part of the formal proof; they serve only to explain the shape of the proof and to cross-check the formalized rules. They were recomputed with a solver written independently of the project: a bitboard representation ($h+1$ bits per column, one of them an empty sentinel), a negamax search over $\{-1,0,1\}$ with $\alpha$-$\beta$ pruning, and a transposition table that stores lower and upper bounds; moves are ordered by the number of own threats after the move and by preference for the centre, and a stone is never dropped directly below a threat cell of the opponent. Its results on $6\times4$ through $6\times7$ agree with Tromp's table \cite{tromp2026}; Tromp's table starts at height $4$ and does not contain $6\times1$ to $6\times3$. \Cref{tab:recheck} lists the results; a move string lists the columns played, the first move being $\B$'s, and the value is the outcome when both sides play optimally.
+
+\begin{table}[!htbp]
+\centering
+\caption{Values recomputed by the independent solver. ``Second-player win'' means that the position, with the first player to move, is a win for the second player; the six odd-height roots have the second player to move, and ``first-player win'' means that the second player loses however he plays.}
+\label{tab:recheck}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l r Y@{}}
+\toprule
+\textbf{Board} & \textbf{Moves} & \textbf{Value} & \textbf{Search nodes} & \textbf{Used for} \\
+\midrule
+$6\times1$, $6\times2$, $6\times3$ & empty & draw & -- & \cref{thm:draws} \\
+$6\times4$ & empty & second-player win & $5.2\times10^5$ & \cref{prop:h46}; agrees with Tromp \\
+$6\times5$ & empty & draw & $4.1\times10^6$ & \cref{thm:draws}; agrees with Tromp \\
+$6\times6$ & empty & second-player win & $9.0\times10^7$ & \cref{prop:h46}; agrees with Tromp \\
+$6\times7$ & empty & first-player win & $3.6\times10^8$ & \cref{prop:h7}; agrees with Tromp \\
+\midrule
+$6\times4$ & $14$; $22$; $34$ & all second-player wins & -- & the root replies also work at height $4$ (the certificate uses $3$, $4$, $4$) \\
+$6\times6$ & $14$; $22$; $34$ & all second-player wins & -- & first-move replies of the certificate for height $6$ \\
+$6\times8$ & $14$ & second-player win & $3.7\times10^9$ & \cref{thm:roots}, $m=4$ \\
+$6\times8$ & $22$ & second-player win & $1.9\times10^9$ & \cref{thm:roots}, $m=4$ \\
+$6\times8$ & $34$ & second-player win & $6.9\times10^8$ & \cref{thm:roots}, $m=4$ \\
+\midrule
+$6\times7$ & $212$; $222$; $233$; $244$; $252$; $263$ & all first-player wins & $6.0\times10^6$--$8.6\times10^7$ & the six roots of \cref{sec:oddroots} at height $7$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With mirroring, the three rows for $6\times8$ together show that the empty $6\times8$ board is a second-player win, in agreement with Tromp's table. The last row was computed while writing this paper, with the same solver and its default parameters (a transposition table of $2^{25}$ entries); the numbers of search nodes for the six roots are $86{,}284{,}603$, $55{,}510{,}518$, $43{,}399{,}955$, $64{,}638{,}802$, $75{,}454{,}258$ and $6{,}028{,}967$. It shows that all six second moves of the first player win at the smallest odd height at which the first player wins. The solver uses only the rules and reads no project data, so these numbers give an independent cross-check of how the rules are modelled; they cannot replace the kernel proof, they reach only height $8$, and $6\times9$ was not recomputed.
+
+
+\clearpage
+\section{Index of Lean declarations}
+\label{app:index}
+
+\Cref{tab:index,tab:indexodd} list, for each result of this paper, the Lean modules that contain it and the declarations that state or prove it; declaration names omit namespaces such as \code{PairLeaf180.SW}, \code{PairLeaf180.AllEven} and \code{C4W6OddWin}.
+
+\begin{table}[!htbp]
+\centering
+\caption{The even-height results and the Lean declarations that state them.}
+\label{tab:index}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\code}[1]{{\upshape\texttt{\scriptsize\nolinkurl{#1}}}}
+\begin{tabularx}{\linewidth}{@{}L{3.3cm} L{3.7cm} Y@{}}
+\toprule
+\textbf{Result} & \textbf{Modules} & \textbf{Declarations} \\
+\midrule
+Rules and second-player wins (\cref{sec:rules}) & \code{GapTransport}, \code{MoveTransferBPrime}, \code{SpecSanity} & \code{Axis}, \code{Pos}, \code{Free}, \code{Pattern}, \code{Four}, \code{play}, \code{Live}, \code{WWin}, \code{emptyPos}, \code{holes_play} \\
+Height $2$ (\cref{prop:h2}) & \code{Empty6x2Refutation} & \code{four_iff_horizontal}, \code{blocked_after}, \code{blocked_excludes_win}, \code{possible_of_wwin}, \code{c4w6_empty_6x2_not_wwin} \\
+Heights $4$ and $6$ (\cref{prop:h46}) & \code{FiniteCertChecker}, \code{Generated.W6x4Z.Main}, \code{Generated.W6x6Z.Main} & \code{finiteDAG_sound}, \code{zceOK6_sound}, \code{mate1OK6_sound}, \code{openingReplies}, \code{stage3_empty_sw_wwin}, \code{GenH4.h4_empty_win}, \code{GenH6.h6_empty_win} \\
+Stretches and cones (\cref{def:stretch,def:allowed,def:cone}) & \code{GapTransport} & \code{up}, \code{down}, \code{cutAxis}, \code{stretch}, \code{Mark}, \code{Adj}, \code{Band}, \code{need}, \code{Bounds}, \code{Allowed}, \code{Cone}, \code{cone_series}, \code{sorted_cone} \\
+Invariance of fours, move transfer, finite tables (\cref{lem:four,thm:bprime,thm:table}) & \code{MoveTransferBPrime} & \code{pattern_pair}, \code{window_sides}, \code{four_stretch}, \code{four_cone}, \code{Variant}, \code{fails_only_air}, \code{move_transfer_bprime}, \code{finite_table_sound} \\
+Representative tables, mirroring (\cref{cor:reptable}) & \code{TheoremSWComplete} & \code{TableSpec}, \code{representative_table_sw_sound}, \code{mirror_wwin} \\
+Pairing leaves and clipping (\cref{thm:pairleaf,thm:clip}) & \code{AirMonotonicity}, \code{TheoremSWComplete}, \code{PairLeafEncoding}, \code{ClippingTheorem} & \code{CrossPairing}, \code{PairLeafProp}, \code{pairleaf_implies_wwin}, \code{pairleaf_encoding_iff}, \code{clipping_half_plus_16_iff}, \code{full_cone_pairleaf_wwin} \\
+History of the clipping theorem (\cref{sec:leaves}) & \code{ShapeLattice}, \code{TightClipping}, \code{CounterexampleQ20} & \code{minShape_valid}, \code{maxShape_valid}, \code{pairleaf_encoding_tight_iff}, \code{q20_refutes_unconditional_pairleaf}, \code{q20_black_16_move_win} \\
+Other leaf certificates & \code{PureAirCerts}, \code{CeilingAndTallCol}, \code{ForcedWindowCone} & \code{ceiling_cert_sound}, \code{tallcol_cert_sound} \\
+Closed tables and hybrid witnesses & \code{SWTableChecker}, \code{FastHybridWitness}, \code{HybridSoundness}, \code{HybridLeafLemmas} & \code{SWTable.tableSpec}, \code{TableFile.sound}, \code{IndexedHybridFile.sound}, \code{gCone_pure_air} \\
+Pure air and the opening (\cref{lem:air,thm:glue}) & \code{OpeningGlue} & \code{airExtendPos_in_cone}, \code{openingPos}, \code{play_opening}, \code{opening_all_even_of_roots}, \code{root14_in_cone8}, \code{root22_in_cone8}, \code{root34_in_cone8} \\
+The three roots (\cref{thm:roots}) & \code{Generated.Witness14/22/34.Main}, \code{Witness34Conditional.Main}, \code{Root168Sealed.Main}, \code{Pivot12Sealed.Main}, \code{W5Parent10} & \code{Witness14.win}, \code{Witness22.win}, \code{Witness34.win}, \code{Witness34Conditional.win}, \code{root168_win}, \code{pivot12_win}, \code{Parent10.ofChildren} \\
+All even heights (\cref{thm:even}) & \code{C4W6AllEvenWin} & \code{c4w6_all_even_hge4}, \code{c4w6_all_even_characterization} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{The low-height, odd-height and complete-classification results and the Lean declarations that state them.}
+\label{tab:indexodd}
+\scriptsize
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\code}[1]{{\upshape\texttt{\scriptsize\nolinkurl{#1}}}}
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} L{4.4cm} Y@{}}
+\toprule
+\textbf{Result} & \textbf{Modules} & \textbf{Declarations} \\
+\midrule
+First-player wins and the bridge between the predicates (\cref{sec:rules,sec:formalstmt}) & \code{OddGame}, \code{OddOpeningGlue}, \code{RuleAudit} & \code{BWin}, \code{emptyPos}, \code{Landing.sameEmpty}, \code{Landing.exclusive}, \code{Landing.full_draw}, \code{Landing.legal_step} \\
+Heights $1$, $2$, $3$ (\cref{lem:pairing}) & \code{OddOpeningGlue}, \code{LowDraw}, \code{SmallHeights} & \code{not_bwin_empty_of_h_le_3}, \code{Landing.Low.draw1}, \code{Landing.Low.draw3}, \code{Landing.draw2} \\
+Height $5$ (\cref{sec:h5}) & \code{OddOpeningGlue}, \code{DefendH5}, \code{H5Exchange}, \code{H5Cap}, \code{H5DAG}, \code{H5Defense}, \code{H5Draw} & \code{FiniteDefenseFile.sound}, \code{not_bwin_empty_5}, \code{H5.exchange_four}, \code{H5.exchange_play}, \code{H5.transport}, \code{H5.preventWhite}, \code{H5.preventExchanged}, \code{draw5_not_wwin}, \code{draw5}, \code{SmallDrawsAll} \\
+Height $7$ and $222@9$ (\cref{prop:h7}) & \code{FiniteBWin}, \code{FiniteBaseH7}, \code{FiniteBase222H9} & \code{FiniteBWinFile.sound}, \code{bwin_empty_7}, \code{bwin_222_9} \\
+Odd-height pairing leaves and air monotonicity (\cref{thm:oddleaf,thm:oddair}) & \code{OddPairLeaf}, \code{OddAirMonotonicity} & \code{OddCertSpec}, \code{oddPairLeafCheck}, \code{oddPairLeafCheck_sound}, \code{oddAirMonotonicity_bwin} \\
+Cones, clipping and hybrid witnesses (\cref{sec:oddcones}) & \code{OddClipping}, \code{OddConeSoundness}, \code{OddHybridSoundness}, \code{OddHybridFast} & \code{oddTightK}, \code{oddPairLeafCheck_clip}, \code{OddConeFile.soundC}, \code{OddHybridFile.soundC}, \code{OddHybridFile.soundG}, \code{OddHybridFile.checkOfBlocksFast} \\
+Shadow projection (\cref{def:shadow}) & \code{OddShadow}, \code{OddShadowFile}, \code{OddShadowResume}, \code{OddBundleSoundness} & \code{Fits}, \code{guardColsP_sound_inf}, \code{guardColsP_sound_bounded}, \code{table_sound}, \code{ShadowFile.sound}, \code{ShadowFile.sound_air}, \code{oddPairLeaf_shadow_resume}, \code{shadowImport_sound_air} \\
+The opening and the six roots (\cref{thm:oddglue,thm:oddroots}) & \code{OddOpeningGlue}, \code{OddBundleSoundness}, \code{OddMasterConditional} and the root witnesses & \code{bwin_empty_of_move3_roots}, \code{bwin_212_9_all_odd}, \code{bwin_222_11_all_odd}, \code{bwin_244_all_odd}, \code{bwin_252_9_all_odd}, \code{bwin_263_9_all_odd}, \code{all_odd_characterization_air} \\
+The central tower (\cref{sec:tower}) & \code{Witness233Final}, \code{Witness233Prefix}, \code{Witness233Side}, \code{CenterSplitPly} & \code{bwin_233_9_all_odd}, \code{bwin_2333_9_all_odd}, \code{centerCone23333333}, \code{prefixExits}, \code{sideCones}, \code{OpenWin}, \code{ClosedWin}, \code{blackStep}, \code{whiteStep} \\
+Exits and the dual ladder (\cref{tab:exits}) & \code{Exit1}, \code{Exit2}, \code{Exit4}, \code{Exit5}, \code{Exit6} and \code{Top} of \code{Witness233Center}, \code{E1Main}, \code{E2Main}, \code{E56B}, \code{E56D}, \code{DLCore}, \code{T6DualLadder} & \code{exitProof}, \code{topProof}, \code{exit1_win155}, \code{exit2_win22255}, \code{e56b_openWin}, \code{e56d_openWin}, \code{exit6Remainder_proof} \\
+The last leaf (\cref{thm:finalleaf}) & \code{Exit5Reply562RouteA}, \code{E56N7Main}, \code{E56FamilyBShell}, \code{BoundaryGapRoots}, \code{Assembly82}, \code{Witness233Core.Astra.Round3.Bridge}, \code{C4W6AllOddWinUnconditional} & \code{reply562_of_N7_M7}, \code{openWin12Floor15_of_15_reps}, \code{openWin12Floor15_of_11_reps}, \code{rootRepWin_of_cert}, \code{pinpointLeaves_unconditional} \\
+All odd heights (\cref{thm:odd}) & \code{C4W6AllOddWinUnconditional} & \code{c4w6_all_odd_hge7_unconditional}, \code{c4w6_all_odd_characterization_unconditional}, \code{c4w6_all_odd_win_iff_unconditional} \\
+The complete classification (\cref{thm:main}) & \code{CheckAllEndpoints}, \code{CheckSmallDraws} & \code{c4w6_all_positive_heights}, \code{c4w6_all_positive_heights_of_even_and_odd} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
