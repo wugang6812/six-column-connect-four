@@ -1,0 +1,181 @@
+{
+  "release": "v2.0.0",
+  "date": "2026-12-16",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "lean_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+  "external_packages": [],
+  "axioms": {
+    "finite_positive_heights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "six_columns_inf_draw": [
+      "Quot.sound",
+      "propext"
+    ],
+    "six_columns_inf_neither_wins": [
+      "Quot.sound",
+      "propext"
+    ],
+    "winForInf_empty_embeds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inventory": {
+    "total_project_modules": 1878,
+    "git_tracked_modules": 96,
+    "ci_cold_compiled_core_modules": 95,
+    "release_archive_modules": 1782,
+    "audit_scripts": 5,
+    "total_scanned_lean_files": 1883,
+    "total_local_import_edges": 3431,
+    "source_vs_object_import_diffs": 0,
+    "total_raw_source_bytes": 130908373,
+    "total_raw_source_lines": 311766,
+    "total_release_zip_bytes": 20395873,
+    "total_olean_bytes": 1354609728,
+    "closures": {
+      "core_plus_all_even": 95,
+      "full_even_plus_6xinf": 38,
+      "full_odd_plus_draws_and_rules": 1848,
+      "odd_only_entry": 1847,
+      "full_all_heights": 1878
+    }
+  },
+  "groups": {
+    "git_tracked": {
+      "modules": 96,
+      "raw_bytes": 6755425,
+      "lines": 40583,
+      "includes_all_even_theory_modules": 28,
+      "includes_all_even_entry_raw_bytes": 3837804,
+      "includes_all_even_entry_lines": 14783,
+      "includes_all_even_olean_bytes": 66023888
+    },
+    "odd-opening": {
+      "archive": "c4w6-odd-opening-source.zip",
+      "modules": 522,
+      "raw_bytes": 34806468,
+      "lines": 77056,
+      "zip_bytes": 5864963,
+      "sha256": "431774d339dd4907062babd2bf2a3917ee17e41e4e253f0c8f807ebdf96501d7",
+      "scope": "Odd height-7 base, 5 non-center roots (212, 222, 244, 252, 263), S(1), S(2), full alternating roof, Mission.goal_of_tail3"
+    },
+    "odd-tower-w1-w4": {
+      "archive": "c4w6-odd-tower-w1-w4-source.zip",
+      "modules": 648,
+      "raw_bytes": 48937097,
+      "lines": 98824,
+      "zip_bytes": 8318021,
+      "sha256": "8982d9c7df463f100418b7c9a0928c74b6822ce186fe6bdf40d483de6652678c",
+      "scope": "S(3) lateral exits, W4 (TowerFour.exit4_all), W1 (TailW1.exit1_all), SecondAttack, SpineBook, FixedBridge"
+    },
+    "odd-w2": {
+      "archive": "c4w6-odd-w2-source.zip",
+      "modules": 254,
+      "raw_bytes": 13865824,
+      "lines": 36373,
+      "zip_bytes": 2130368,
+      "sha256": "ea281962e2db745774b48c1994e0544302900f1d77fdfa0a1e6f53e23db76843",
+      "scope": "W2 high-tower exit (TailW2.exit2_all) for all 4 <= j <= m"
+    },
+    "odd-w5-w6": {
+      "archive": "c4w6-odd-w5-w6-source.zip",
+      "modules": 358,
+      "raw_bytes": 26543559,
+      "lines": 58930,
+      "zip_bytes": 4082521,
+      "sha256": "95315a36db6b241a6299f9ddef66d2580fac8b779d2e1c93d881129d14da18b0",
+      "scope": "W5 and W6 high-tower exits (TailRight.exit5_all, TailRight.exit6_all) via DoubleSpine, WTripleRay, SLadder, ALadder"
+    }
+  },
+  "kernel_inspect": {
+    "root_module": "CheckAllEndpoints",
+    "checked_endpoints": [
+      "PairLeaf180.AllEven.c4w6_all_even_characterization",
+      "C4W6OddWin.c4w6_all_odd_win_iff_unconditional",
+      "SmallDrawsAll",
+      "CheckAllEndpoints.c4w6_all_positive_heights",
+      "C4W6Inf.six_columns_inf_draw",
+      "C4W6Inf.six_columns_inf_neither_wins",
+      "C4W6Inf.winForInf_empty_embeds"
+    ],
+    "imported_modules_total": 3017,
+    "imported_project_modules": 1879,
+    "project_declarations": 233423,
+    "project_theorems": 158756,
+    "project_axioms": 0,
+    "project_unsafe": 0,
+    "project_opaque": 0,
+    "project_compiler_unsafe_rec_aux": 134,
+    "reachable_kernel_constants": 225989,
+    "reached_project_modules": 1834,
+    "reachable_unsafe_or_partial": 0,
+    "raw_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "lexical_scan": {
+    "scanned_files": 1883,
+    "forbidden_hits": 0,
+    "eval_hits": 0,
+    "audited_exceptions": 0,
+    "meta_token_hits": 0
+  },
+  "compression_vs_v1_2_0": {
+    "total_modules": {
+      "v1_2_0": 42994,
+      "v2_0_0": 1878,
+      "factor": 22.89
+    },
+    "even_proof_modules": {
+      "v1_2_0": 14006,
+      "v2_0_0": 29,
+      "factor": 482.97
+    },
+    "even_source_bytes": {
+      "v1_2_0": 373480765,
+      "v2_0_0": 3837804,
+      "factor": 97.32
+    },
+    "even_olean_bytes": {
+      "v1_2_0": 12887192136,
+      "v2_0_0": 66023888,
+      "factor": 195.19
+    },
+    "odd_olean_bytes": {
+      "v1_2_0": 79866762192,
+      "v2_0_0": 1023144832,
+      "factor": 78.06
+    },
+    "total_olean_bytes": {
+      "v1_2_0": 92753954328,
+      "v2_0_0": 1354609728,
+      "factor": 68.47
+    },
+    "release_archive_count": {
+      "v1_2_0": 16,
+      "v2_0_0": 4,
+      "factor": 4.0
+    },
+    "release_archive_members": {
+      "v1_2_0": 42820,
+      "v2_0_0": 1782,
+      "factor": 24.03
+    },
+    "release_archive_bytes": {
+      "v1_2_0": 161571836,
+      "v2_0_0": 20395873,
+      "factor": 7.92
+    },
+    "audited_token_exceptions": {
+      "v1_2_0": 1,
+      "v2_0_0": 0
+    }
+  }
+}

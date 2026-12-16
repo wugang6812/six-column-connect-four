@@ -18,9 +18,11 @@ STD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 CORE_ENDPOINTS = (
     "PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin",
-    "PairLeaf180.AllEven.GenH4.h4_empty_win",
-    "PairLeaf180.AllEven.opening_all_even_of_roots",
-    "CheckCore.all_even_conditional_h6",
+    "C4EvenTheory.Height4.empty_win",
+    "C4EvenTheory.Height6.empty_win",
+    "PairLeaf180.AllEven.c4w6_all_even_hge4",
+    "PairLeaf180.AllEven.c4w6_all_even_characterization",
+    "SmallDrawsAll",
     "C4W6Inf.six_columns_inf_draw",
     "C4W6Inf.six_columns_inf_neither_wins",
     "C4W6Inf.winForInf_empty_embeds",
@@ -40,23 +42,10 @@ SMALL_DRAW_ENDPOINTS = (
     "CheckSmallDraws.c4w6_all_positive_heights_of_even_and_odd",
 )
 
-REVIEW_H4_ENDPOINTS = (
-    "PairLeaf180.AllEven.GenH4.h4_empty_win",
-    "ReviewAuditH4.review_conditional_h6",
-)
-
-H6_ENDPOINTS = (
-    "PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin",
-    "PairLeaf180.AllEven.GenH4.h4_empty_win",
-    "PairLeaf180.AllEven.GenH6.h6_empty_win",
-    "PairLeaf180.AllEven.opening_all_even_of_roots",
-    "ReviewAudit.review_conditional",
-)
-
 EVEN_ENDPOINTS = (
-    "PairLeaf180.AllEven.Generated.Witness14.win",
-    "PairLeaf180.AllEven.Generated.Witness22.win",
-    "PairLeaf180.AllEven.Generated.Witness34.win",
+    "PairLeaf180.AllEven.c4w6_empty_6x2_not_wwin",
+    "C4EvenTheory.Height4.empty_win",
+    "C4EvenTheory.Height6.empty_win",
     "PairLeaf180.AllEven.c4w6_all_even_hge4",
     "PairLeaf180.AllEven.c4w6_all_even_characterization",
     "C4W6Inf.six_columns_inf_draw",
@@ -65,7 +54,6 @@ EVEN_ENDPOINTS = (
 )
 
 ODD_ENDPOINTS = (
-    "C4W6OddWin.pinpointLeaves_unconditional",
     "C4W6OddWin.c4w6_all_odd_hge7_unconditional",
     "C4W6OddWin.c4w6_all_odd_characterization_unconditional",
     "C4W6OddWin.c4w6_all_odd_win_iff_unconditional",
@@ -87,8 +75,6 @@ AUDIT_SCRIPTS = (
     "CheckEndpoints.lean",
     "CheckOddEndpoints.lean",
     "CheckAllEndpoints.lean",
-    "ReviewAudit.lean",
-    "ReviewAuditH4.lean",
 )
 
 
@@ -313,7 +299,7 @@ def compile_subset(
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("mode", choices=["sources", "core", "h6", "full-even", "full-odd", "full"])
+    ap.add_argument("mode", choices=["sources", "core", "full-even", "full-odd", "full"])
     ap.add_argument("--assets", type=Path, help="read Release source archives offline from this directory")
     ap.add_argument("--jobs", type=int, default=2, help="simultaneous Lean processes (default 2)")
     ap.add_argument("--leanchecker", action="store_true", help="also run standalone leanchecker on top compiled modules")
@@ -352,7 +338,7 @@ def main():
         audit_files = list(files.keys()) + list(AUDIT_SCRIPTS)
         scanned, meta, audited = run_token_audit(audit_files)
         print(
-            f"{scanned} Lean files passed token scan (0 unverified forbidden constructs, 0 #eval; {len(audited)} SHA-256-locked tactic helper exception)",
+            f"{scanned} Lean files passed token scan (0 forbidden constructs, 0 #eval, {len(audited)} audited exceptions)",
             flush=True,
         )
         for rel, reason in audited:
@@ -367,10 +353,13 @@ def main():
         core_rel = [m.replace(".", "/") + ".lean" for m in core_mods] + [
             "CheckCore.lean",
             "CheckSmallDraws.lean",
-            "ReviewAuditH4.lean",
+            "CheckEndpoints.lean",
         ]
-        scanned, _, _ = run_token_audit(core_rel)
-        print(f"{scanned} core Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+        scanned, _, audited = run_token_audit(core_rel)
+        print(
+            f"{scanned} core + all-even Lean files passed token scan (0 forbidden constructs, 0 #eval, {len(audited)} audited exceptions)",
+            flush=True,
+        )
         compile_subset(
             mode="core",
             target_modules=core_mods,
@@ -378,12 +367,15 @@ def main():
             args=args,
             endpoint_script="CheckCore.lean",
             endpoints=CORE_ENDPOINTS,
-            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
-                          ("ReviewAuditH4.lean", REVIEW_H4_ENDPOINTS)),
+            extra_checks=(
+                ("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
+                ("CheckEndpoints.lean", EVEN_ENDPOINTS),
+            ),
             checker_targets=(
+                "C4W6AllEvenWin",
+                "TheoryEven.Result",
+                "TheoryEven.Bases",
                 "Empty6x2Refutation",
-                "Generated.W6x4Z.Main",
-                "OpeningGlue",
                 "SixColumnsInfinite_PureCore",
                 "RuleAudit",
                 "LowDraw",
@@ -391,49 +383,20 @@ def main():
                 "DefendH5",
                 "H5Defense",
                 "H5Draw",
-                "OddHybridFast",
+                "OddOpeningGlue",
             ),
         )
         return
 
-    if args.mode == "h6":
-        tracked = verify_tracked_sources(files)
-        materialize_groups(["h6"], args.assets, files=files)
-        h6_mods = {m for m in graph if m.startswith("Generated.W6x6Z.")}
-        subset = sorted(set(core_mods) | h6_mods)
-        print(f"{tracked} Git-tracked + {len(h6_mods) - 1} H=6 shard source hashes verified", flush=True)
-        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + [
-            "CheckCore.lean",
-            "CheckSmallDraws.lean",
-            "ReviewAudit.lean",
-        ]
-        scanned, _, _ = run_token_audit(rel_files)
-        print(f"{scanned} core + H=6 Lean files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
-        compile_subset(
-            mode="h6",
-            target_modules=subset,
-            graph=graph,
-            args=args,
-            endpoint_script="ReviewAudit.lean",
-            endpoints=H6_ENDPOINTS,
-            extra_checks=(("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
-                          ("CheckCore.lean", CORE_ENDPOINTS)),
-            checker_targets=("Generated.W6x6Z.Main", "OpeningGlue", "SixColumnsInfinite_PureCore", "H5Draw"),
-        )
-        return
-
     if args.mode == "full-even":
-        even_groups = sorted(k for k in manifest("sources.json")["assets"] if not k.startswith("odd-"))
         verify_tracked_sources(files)
-        materialize_groups(even_groups, args.assets, files=files)
-        # The even inventory also contains 186 shards and five tracked modules
-        # outside the two endpoint closures. AxiomAudit imports CounterexampleQ20.
-        even_shards = [path[:-5].replace("/", ".") for path, (_, group) in files.items() if group in even_groups]
-        subset = closure_of(["C4W6AllEvenWin", "SixColumnsInfinite_PureCore", "AxiomAudit",
-                             "AxiomAuditAll", "W12RigidFast", "W12RigidCached", *even_shards], graph)
-        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckEndpoints.lean", "CheckCore.lean", "ReviewAudit.lean"]
-        scanned, _, _ = run_token_audit(rel_files)
-        print(f"{scanned} even inventory and audit files passed token scan (0 forbidden constructs, 0 #eval)", flush=True)
+        subset = closure_of(["C4W6AllEvenWin", "SixColumnsInfinite_PureCore"], graph)
+        rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckEndpoints.lean"]
+        scanned, _, audited = run_token_audit(rel_files)
+        print(
+            f"{scanned} all-even + 6xinf Lean files passed token scan (0 forbidden constructs, 0 #eval, {len(audited)} audited exceptions; no Release download required)",
+            flush=True,
+        )
         compile_subset(
             mode="full-even",
             target_modules=subset,
@@ -441,8 +404,7 @@ def main():
             args=args,
             endpoint_script="CheckEndpoints.lean",
             endpoints=EVEN_ENDPOINTS,
-            extra_checks=(("CheckCore.lean", CORE_ENDPOINTS), ("ReviewAudit.lean", H6_ENDPOINTS)),
-            checker_targets=("C4W6AllEvenWin", "SixColumnsInfinite_PureCore"),
+            checker_targets=("C4W6AllEvenWin", "TheoryEven.Result", "SixColumnsInfinite_PureCore"),
         )
         return
 
@@ -454,7 +416,7 @@ def main():
         rel_files = [m.replace(".", "/") + ".lean" for m in subset] + ["CheckOddEndpoints.lean", "CheckSmallDraws.lean"]
         scanned, _, audited = run_token_audit(rel_files)
         print(
-            f"{scanned} odd-closure + SmallDraws Lean files passed token scan ({len(audited)} SHA-256-locked tactic helper exception)",
+            f"{scanned} odd-closure + SmallDraws Lean files passed token scan (0 forbidden constructs, 0 #eval, {len(audited)} audited exceptions)",
             flush=True,
         )
         compile_subset(
@@ -469,13 +431,13 @@ def main():
         )
         return
 
-    # Full 42,994-module cold build from source (all positive heights + 6×∞)
+    # Full 1,878-module cold build from source (all positive heights H >= 1 + 6×∞)
     sources(args.assets)
     print(f"{len(files)} project source hashes verified", flush=True)
     audit_files = list(files.keys()) + list(AUDIT_SCRIPTS)
     scanned, _, audited = run_token_audit(audit_files)
     print(
-        f"{scanned} Lean files passed token scan (0 unverified forbidden constructs, 0 #eval; {len(audited)} SHA-256-locked tactic helper exception)",
+        f"{scanned} Lean files passed token scan (0 forbidden constructs, 0 #eval, {len(audited)} audited exceptions)",
         flush=True,
     )
     compile_subset(
@@ -490,7 +452,6 @@ def main():
             ("CheckOddEndpoints.lean", ODD_ENDPOINTS),
             ("CheckSmallDraws.lean", SMALL_DRAW_ENDPOINTS),
             ("CheckCore.lean", CORE_ENDPOINTS),
-            ("ReviewAudit.lean", H6_ENDPOINTS),
         ),
         checker_targets=("C4W6AllEvenWin", "C4W6AllOddWinUnconditional", "H5Draw", "RuleAudit", "SixColumnsInfinite_PureCore"),
     )

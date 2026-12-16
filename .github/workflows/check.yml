@@ -14,7 +14,7 @@ jobs:
   core-and-sources:
     name: Lean core proof and source inventory audit
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,9 +31,9 @@ jobs:
           echo "$RUNNER_TEMP/lean-4.34.0-rc2-linux/bin" >> "$GITHUB_PATH"
       - name: Test verifier safeguards
         run: python3 scripts/test_verifier.py -v
-      - name: Cold-compile all 149 core Lean modules (H=1..5, odd/even theory, 6xinf) and run leanchecker
+      - name: Cold-compile all 95 core + all-even Lean modules (all even H=2m, H=1..5 draws, odd foundation, 6xinf) and run leanchecker
         run: python3 scripts/verify.py core --jobs 2 --leanchecker
-      - name: Verify all 42,994 source hashes, DAG, and token scan against the tagged Release
+      - name: Verify all 1,878 source hashes, DAG, header imports, and zero-exception token scan against the tagged Release
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}

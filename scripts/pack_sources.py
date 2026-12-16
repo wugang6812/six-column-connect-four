@@ -6,7 +6,7 @@ from pathlib import Path
 
 from artifacts import LEAN, manifest, sha256
 
-ZIP_DATE = (2026, 12, 2, 0, 0, 0)
+ZIP_DATE = (2026, 12, 16, 0, 0, 0)
 
 
 def main():

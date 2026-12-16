@@ -42,15 +42,9 @@ META = (
     "#eval",
 )
 
-# Exact SHA-256-locked exception for a single audited tactic-only helper (`partial def lbCollect`,
-# a Lean.Expr traversal used solely during elaboration; kernel constant-graph inspection across
-# the four odd endpoints (910,966 reachable constants) confirms `unsafeOrPartial = 0` and only standard axioms).
-AUDITED_TACTIC_PARTIAL = {
-    "Witness233Core/FamilyBD0LowBand.lean": (
-        "71315bdadf0266d666999a500954408036eb628185ad10ea1a37b8150a6a2fad",
-        "tactic-only Lean.Expr collector `lbCollect`; absent from the inspected dependencies of the four odd endpoints",
-    ),
-}
+# Zero exceptions in v2.0.0: every tracked and Release-archived Lean file passes the
+# forbidden-token screen without any allowlist entry.
+AUDITED_TACTIC_PARTIAL: dict[str, tuple[str, str]] = {}
 
 # Match character quotes and raw literals before ordinary strings. Keep interpolated
 # strings for conservative screening, since their embedded terms are executable.

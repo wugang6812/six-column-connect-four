@@ -99,19 +99,22 @@ class VerifierTests(unittest.TestCase):
             req, None, 302, "", {}, "https://example.com/b")
         self.assertFalse(target.has_header("Authorization"))
 
+    def test_zero_audited_exceptions(self):
+        self.assertEqual(scan_tokens.AUDITED_TACTIC_PARTIAL, {})
+
     def test_even_inventory(self):
         with mock.patch.object(verify, "verify_tracked_sources"), \
-                mock.patch.object(verify, "materialize_groups"), \
-                mock.patch.object(verify, "run_token_audit", return_value=(14212, {}, [])), \
+                mock.patch.object(verify, "run_token_audit", return_value=(36, {}, [])), \
                 mock.patch.object(verify, "compile_subset") as compile_job, \
                 mock.patch("sys.argv", ["verify.py", "full-even"]), \
                 mock.patch("builtins.print"):
             verify.main()
         args = compile_job.call_args.kwargs
         modules = set(args["target_modules"])
-        self.assertEqual(len(modules), 14209)
-        self.assertIn("CounterexampleQ20", modules)
-        self.assertIn("W12RigidFast", modules)
+        self.assertIn("C4W6AllEvenWin", modules)
+        self.assertIn("TheoryEven.Result", modules)
+        self.assertIn("TheoryEven.Bases", modules)
+        self.assertIn("SixColumnsInfinite_PureCore", modules)
         self.assertTrue(all(set(args["graph"][name]) <= modules for name in modules))
 
 
