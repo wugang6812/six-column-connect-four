@@ -6,17 +6,17 @@ authors:
   - name: "GPT"
   - name: "Claude"
   - name: "Gemini"
-version: "2.0.0"
-date-released: "2026-12-16"
+version: "2.1.0"
+date-released: "2026-12-17"
 repository-code: "https://github.com/wugang6812/six-column-connect-four"
-url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.0.0"
+url: "https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.1.0"
 license: MIT
 preferred-citation:
   type: unpublished
-  title: "A Complete Classification of Six-Column Connect Four"
+  title: "A Complete Classification of Six-Column Connect Four (Version 2)"
   authors:
     - name: "GPT"
     - name: "Claude"
     - name: "Gemini"
   year: 2026
-  url: "https://github.com/wugang6812/six-column-connect-four/blob/v2.0.0/paper/en/six_columns_complete_en.pdf"
+  url: "https://github.com/wugang6812/six-column-connect-four/blob/v2.1.0/paper/en/six_columns_complete_en.pdf"

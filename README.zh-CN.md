@@ -25,9 +25,11 @@
 
 尤其值得强调：**全部偶数高度（$H = 2m, m \ge 1$）**、全部低高度和棋（$H \in \{1, 2, 3, 5\}$）、`RuleAudit` 与 $6 \times \infty$ 现已全部直接纳入 Git 仓库（`95` 个核心模块），**无需下载任何 Release 压缩包，每次 GitHub Actions CI 均从零缓存冷编译并用 `leanchecker` 独立重放验收**。
 
-> **关于论文（`paper/`）：** 当前仓库保留 `v1.2.0` 的中英文完整论文——**[《六列四子棋的完整分类》（中文 PDF）](paper/zh/six_columns_complete_zh.pdf)**（34 页，[LaTeX 源码](paper/zh/six_columns_complete_zh.tex)）与 **[English PDF](paper/en/six_columns_complete_en.pdf)**（42 页，[LaTeX](paper/en/six_columns_complete_en.tex)），对应 `v1.0.0`–`v1.2.0` 证明架构。反映 `v2.0.0` 纯理论重写体系的新版论文将在后续版本更新；本版完整的机器实测台账与内核审计报告见 [`receipts/v200_audit_summary.md`](receipts/v200_audit_summary.md) 与 [`receipts/THEORY_V2_LEDGER.json`](receipts/THEORY_V2_LEDGER.json)。
+**[《六列四子棋的完整分类（第二版）》（中文 PDF）](paper/zh/six_columns_complete_zh.pdf)** · 40 页（[LaTeX 源码](paper/zh/six_columns_complete_zh.tex)） · **[English Version 2 PDF](paper/en/six_columns_complete_en.pdf)** · 50 页（[LaTeX source](paper/en/six_columns_complete_en.tex)），2026 年 12 月 16 日
 
-[正式版 v2.0.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.0.0) · [v2.0.0 审计总表](receipts/v200_audit_summary.md) · [复现与验证说明](docs/reproduction.md) · [English README](README.md) · [CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [历史版本 v1.2.0](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0)
+副标题：*配对、投影与中央塔：对所有高度的 Lean 4 证明*。中英文第二版完整论述了 `v2.0.0` 纯理论重写体系（低高度和棋、28 模块全偶高符号证明、四条奇高中央塔支线与内核审计）。**`v2.1.0`** 正式上线双语第二版 PDF 与单文件 LaTeX 源码，全部 `1,878` 个 Lean 模块与 `4` 个源码压缩包与 `v2.0.0` 逐字节保持一致。第一版（`v1.0.0`–`v1.2.0`）双语论文仍完整保留于 [`v1.2.0`](https://github.com/wugang6812/six-column-connect-four/tree/v1.2.0/paper)。
+
+[正式版 v2.1.0 与证书下载](https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.1.0) · [v2.0.0 审计总表](receipts/v200_audit_summary.md) · [复现与验证说明](docs/reproduction.md) · [English README](README.md) · [CI 记录](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v2.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/49852170609) · [历史版本 v1.2.0](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0)
 
 ## 核心定理
 
@@ -81,7 +83,7 @@ python3 scripts/verify.py full-odd --jobs 2 --leanchecker  # 1,848 模块（全�
 python3 scripts/verify.py full     --jobs 2 --leanchecker  # 全部 1,878 模块（全正高度 H >= 1 + 6×∞）
 ```
 
-## 核对数字与模块构成（`v2.0.0`）
+## 核对数字与模块构成（`v2.0.0` / `v2.1.0`）
 
 - **项目模块总数**：**1,878** 个（Git 直接跟踪 `96` 个核心/全偶高/入口模块 + `4` 个 Release 奇高源码包内 `1,782` 个分片模块，合计 `3,431` 条本地导入边、无环 DAG）：
   - `lean/`（Git 跟踪）：`96` 模块（`6.44 MiB`），其中 `95` 个核心+全偶高模块由 CI 每次冷编译验收；

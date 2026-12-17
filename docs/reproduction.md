@@ -1,9 +1,9 @@
-# Reproducing the `v2.0.0` proofs
+# Reproducing the `v2.0.0` / `v2.1.0` proofs
 
 Use Git, Python 3.11 or later, and the Lean 4 toolchain selected by `lean/lean-toolchain`: `leanprover/lean4:v4.34.0-rc2` (commit `6a10ac8c22beadecabdbb0919c2b50214762f91d`). This project has **zero external Lean package dependencies** (`lean/lake-manifest.json` lists `"packages": []`, no Mathlib download required).
 
 ```sh
-git clone --branch v2.0.0 https://github.com/wugang6812/six-column-connect-four.git
+git clone --branch v2.1.0 https://github.com/wugang6812/six-column-connect-four.git
 cd six-column-connect-four
 python3 scripts/verify.py core --jobs 2 --leanchecker
 python3 scripts/verify.py sources --check-headers
@@ -25,7 +25,7 @@ Each Lean run creates a fresh temporary workspace under `.replay/<mode>-*/` with
 
 ## Offline verification & deterministic archive packing
 
-Download the `4` `c4w6-odd-*-source.zip` archives (and `SHA256SUMS.txt` if desired) from the `v2.0.0` Release into one local directory, then pass `--assets /path/to/dir`:
+Download the `4` `c4w6-odd-*-source.zip` archives (and `SHA256SUMS.txt` if desired) from the `v2.1.0` Release into one local directory, then pass `--assets /path/to/dir`:
 
 ```sh
 python3 scripts/verify.py core --jobs 2 --leanchecker
@@ -58,7 +58,7 @@ In `v2.0.0`, the full uncompressed `.olean` tree shrank by **`68.5×`** relative
 
 See [`tools/README.md`](../tools/README.md) for compiling `tools/independent_solver/c4wdl.c`, `c4wdl2.c`, and the historical C++ tools (`zlib1g-dev` required).
 
-The `paper/` directory currently retains the complete `v1.2.0` English (42 pages) and Chinese (34 pages) PDFs and single-file LaTeX sources (`paper/en/six_columns_complete_en.*` and `paper/zh/six_columns_complete_zh.*`). To verify their pinned SHA-256 digests, metadata, page counts, and extracted text:
+The `paper/` directory ships the Version 2 English (50 pages) and Chinese (40 pages) PDFs and single-file LaTeX sources (`paper/en/six_columns_complete_en.*` and `paper/zh/six_columns_complete_zh.*`), documenting the `v2.0.0` pure-theory formalization. To verify their pinned SHA-256 digests, metadata, page counts, and extracted text:
 
 ```sh
 sudo apt-get install poppler-utils
@@ -67,5 +67,6 @@ python3 scripts/build_paper.py --out _build/paper
 
 ## Historical releases
 
-- `v1.2.0` / `v1.1.0` / `v1.0.0`: Original `42,994`-module complete positive-height formalization and bilingual complete manuscripts (`v1.2.0` remains archived for exact reproduction of the historical manuscript citations).
+- `v2.0.0`: Pure-theory rewrite (`1,878` modules, `68.5×` smaller `.olean`, `0` token exceptions; `v2.1.0` adds the matching Version 2 bilingual manuscripts with all Lean sources and archives unchanged).
+- `v1.2.0` / `v1.1.0` / `v1.0.0`: Original `42,994`-module complete positive-height formalization and first-edition bilingual complete manuscripts (`v1.2.0` remains archived for exact reproduction of the first-edition manuscript citations).
 - `v0.1.1` / `v0.1.0`: Earlier even-height-only formalization and bilingual even-height manuscripts.

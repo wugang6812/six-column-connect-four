@@ -25,9 +25,11 @@ On a gravity Connect Four board with **six columns and any positive finite heigh
 
 In particular, **100% of all even heights ($H = 2m$, $m \ge 1$)**, all low-height draws ($H \in \{1, 2, 3, 5\}$), `RuleAudit`, and $6 \times \infty$ now live directly in Git (`95` core modules) and are **cold-compiled from scratch and verified by `leanchecker` on every GitHub Actions CI run with zero Release downloads**.
 
-> **Manuscripts (`paper/`):** The repository currently retains the complete `v1.2.0` bilingual manuscripts — **[A Complete Classification of Six-Column Connect Four (English PDF)](paper/en/six_columns_complete_en.pdf)** (42 pages, [LaTeX](paper/en/six_columns_complete_en.tex)) and **[中文版 PDF](paper/zh/six_columns_complete_zh.pdf)** (34 pages, [LaTeX](paper/zh/six_columns_complete_zh.tex)) — which document the `v1.0.0`–`v1.2.0` proof architecture. A new manuscript describing the `v2.0.0` pure-theory proofs is planned for a subsequent release; full machine-readable metrics and module maps for `v2.0.0` are recorded in [`receipts/v200_audit_summary.md`](receipts/v200_audit_summary.md) and [`receipts/THEORY_V2_LEDGER.json`](receipts/THEORY_V2_LEDGER.json).
+**[A Complete Classification of Six-Column Connect Four — Version 2 (English PDF)](paper/en/six_columns_complete_en.pdf)** · 50 pages ([LaTeX source](paper/en/six_columns_complete_en.tex)) · **[中文第二版 PDF](paper/zh/six_columns_complete_zh.pdf)** · 40 pages ([LaTeX source](paper/zh/six_columns_complete_zh.tex)), December 16, 2026
 
-[Version 2.0.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.0.0) · [v2.0.0 Audit Summary](receipts/v200_audit_summary.md) · [Reproduction guide](docs/reproduction.md) · [中文说明](README.zh-CN.md) · [CI history](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v1.2.0 archive](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0)
+*Pairing, Projection and the Central Tower: a Lean 4 Proof for All Heights.* Both Version 2 manuscripts document the complete `v2.0.0` pure-theory rewrite (low-height draws, the 28-module symbolic even-height proof, the four odd-height tower tracks, and the kernel audit). In **`v2.1.0`**, both Version 2 PDFs and single-file LaTeX sources replace the first-edition manuscripts while all `1,878` Lean modules and `4` source archives remain byte-for-byte unchanged from `v2.0.0`. The first-edition (`v1.0.0`–`v1.2.0`) manuscripts remain preserved at [`v1.2.0`](https://github.com/wugang6812/six-column-connect-four/tree/v1.2.0/paper).
+
+[Version 2.1.0 and certificates](https://github.com/wugang6812/six-column-connect-four/releases/tag/v2.1.0) · [v2.0.0 Audit Summary](receipts/v200_audit_summary.md) · [Reproduction guide](docs/reproduction.md) · [中文说明](README.zh-CN.md) · [CI history](https://github.com/wugang6812/six-column-connect-four/actions/workflows/check.yml) · [v2.0.0 CI](https://github.com/wugang6812/six-column-connect-four/actions/runs/49852170609) · [v1.2.0 archive](https://github.com/wugang6812/six-column-connect-four/releases/tag/v1.2.0)
 
 ## Main theorems
 
@@ -83,15 +85,15 @@ python3 scripts/verify.py full-odd --jobs 2 --leanchecker  # 1,848 modules (all 
 python3 scripts/verify.py full     --jobs 2 --leanchecker  # all 1,878 modules (complete H >= 1 + 6×∞)
 ```
 
-## Proof inventory (`v2.0.0`, 1,878 unique project modules)
+## Proof inventory (`v2.0.0` / `v2.1.0`, 1,878 unique project modules)
 
 | Family | Location | Modules | Size | Role |
 | --- | --- | ---: | ---: | --- |
 | Core, **all even $H=2m$ (`TheoryEven/*`)**, draws $H\in\{1,2,3,5\}$, `RuleAudit`, `6×∞`, top entries | Git (`lean/`) | 96 | 6.44 MiB raw | 95 modules cold-compiled in CI (`verify.py core`) + `C4W6AllOddWinUnconditional.lean` |
-| `c4w6-odd-opening-source.zip` | Release `v2.0.0` | 522 | 5.59 MiB zip | Odd $H=7$, 5 non-center roots (`212/222/244/252/263`), `S(1)`, `S(2)`, full roof, `Mission` |
-| `c4w6-odd-tower-w1-w4-source.zip` | Release `v2.0.0` | 648 | 7.93 MiB zip | `S(3)` lateral exits, `W4` (`TowerFour`), `W1` (`TailW1`), `SecondAttack`, `SpineBook`, `FixedBridge` |
-| `c4w6-odd-w2-source.zip` | Release `v2.0.0` | 254 | 2.03 MiB zip | `W2` high-tower exit (`TailW2.exit2_all`, all $4 \le j \le m$) |
-| `c4w6-odd-w5-w6-source.zip` | Release `v2.0.0` | 358 | 3.89 MiB zip | `W5` & `W6` high-tower exits (`TailRight`, `DoubleSpine`, `WTripleRay`, `ALadder`) |
+| `c4w6-odd-opening-source.zip` | Release `v2.1.0` | 522 | 5.59 MiB zip | Odd $H=7$, 5 non-center roots (`212/222/244/252/263`), `S(1)`, `S(2)`, full roof, `Mission` |
+| `c4w6-odd-tower-w1-w4-source.zip` | Release `v2.1.0` | 648 | 7.93 MiB zip | `S(3)` lateral exits, `W4` (`TowerFour`), `W1` (`TailW1`), `SecondAttack`, `SpineBook`, `FixedBridge` |
+| `c4w6-odd-w2-source.zip` | Release `v2.1.0` | 254 | 2.03 MiB zip | `W2` high-tower exit (`TailW2.exit2_all`, all $4 \le j \le m$) |
+| `c4w6-odd-w5-w6-source.zip` | Release `v2.1.0` | 358 | 3.89 MiB zip | `W5` & `W6` high-tower exits (`TailRight`, `DoubleSpine`, `WTripleRay`, `ALadder`) |
 
 All `1,878` project modules and `5` audit scripts (`1,883` Lean files total) pass `scripts/scan_tokens.py` with **zero forbidden tokens, zero `#eval`, zero audited exceptions, and zero metaprogramming token hits**.
 

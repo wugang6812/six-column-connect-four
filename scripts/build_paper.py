@@ -9,15 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 PAPERS = [
     {
         "path": ROOT / "paper" / "en" / "six_columns_complete_en.pdf",
-        "sha256": "1d3e55a2d03c3664682c6dbc3f548f740c2e09f37fff618f4aa13d54b75fa8c0",
-        "title": "A Complete Classification of Six-Column Connect Four",
-        "pages": 42,
+        "sha256": "7742efcad10d1ba8e34e65e9abef29ec36d1b88f6b6599d46b17aa4203802667",
+        "pdf_title": "A Complete Classification of Six-Column Connect Four (Version 2)",
+        "page1_title": "A Complete Classification of Six-Column Connect Four",
+        "pages": 50,
     },
     {
         "path": ROOT / "paper" / "zh" / "six_columns_complete_zh.pdf",
-        "sha256": "ec18d306f894a6e3e6b86088e994777c495d0a9259315a2b670432b596686458",
-        "title": "六列四子棋的完整分类",
-        "pages": 34,
+        "sha256": "dfbcdf9d9f33cc4d6ba2579160fcec3447b974b7229caf6c8776af6ceafe295f",
+        "pdf_title": "六列四子棋的完整分类（第二版）",
+        "page1_title": "六列四子棋的完整分类",
+        "pages": 40,
     },
 ]
 
@@ -33,7 +35,8 @@ def poppler(*args):
 def verify_and_export(spec, out_dir):
     paper = spec["path"]
     sha256 = spec["sha256"]
-    title = spec["title"]
+    pdf_title = spec["pdf_title"]
+    page1_title = spec["page1_title"]
     page_count = spec["pages"]
     data = paper.read_bytes()
     if hashlib.sha256(data).hexdigest() != sha256:
@@ -43,7 +46,7 @@ def verify_and_export(spec, out_dir):
         key, _, value = line.partition(":")
         fields[key] = value.strip()
     expected = {
-        "Title": title,
+        "Title": pdf_title,
         "Author": "GPT, Claude, and Gemini",
         "Pages": str(page_count),
         "Encrypted": "no",
@@ -54,7 +57,7 @@ def verify_and_export(spec, out_dir):
             raise ValueError(f"Unexpected PDF field {key} in {paper.name}: got {fields.get(key)!r}")
     text = poppler("pdftotext", "-enc", "UTF-8", str(paper), "-")
     pages = text.rstrip("\f").split("\f")
-    if len(pages) != page_count or not all(p.strip() for p in pages) or title not in pages[0]:
+    if len(pages) != page_count or not all(p.strip() for p in pages) or page1_title not in pages[0]:
         raise ValueError(f"Unexpected text or empty page in {paper.name}")
     target = out_dir / paper.name
     if target.resolve() != paper.resolve():
