@@ -1,29 +1,29 @@
 {
   "assets": {
     "odd-opening": {
-      "members": 522,
+      "members": 450,
       "name": "c4w6-odd-opening-source.zip",
-      "sha256": "431774d339dd4907062babd2bf2a3917ee17e41e4e253f0c8f807ebdf96501d7",
-      "size": 5864963
+      "sha256": "3601b6f673f26848b9ca0921c47da232ed3043cd6f357892dd884e494694bd41",
+      "size": 1644543
     },
     "odd-tower-w1-w4": {
-      "members": 648,
+      "members": 488,
       "name": "c4w6-odd-tower-w1-w4-source.zip",
-      "sha256": "8982d9c7df463f100418b7c9a0928c74b6822ce186fe6bdf40d483de6652678c",
-      "size": 8318021
+      "sha256": "b1f29e7ad889b40ccefa392dfef328b189296ec60a6e587a7c790ba2dd6cad5a",
+      "size": 1342148
     },
     "odd-w2": {
-      "members": 254,
+      "members": 204,
       "name": "c4w6-odd-w2-source.zip",
-      "sha256": "ea281962e2db745774b48c1994e0544302900f1d77fdfa0a1e6f53e23db76843",
-      "size": 2130368
+      "sha256": "66fada8899a736fb4706a2e45d6cc6efaf297b5c94e3b0a85e8e2c63710f8713",
+      "size": 580905
     },
     "odd-w5-w6": {
-      "members": 358,
+      "members": 339,
       "name": "c4w6-odd-w5-w6-source.zip",
-      "sha256": "95315a36db6b241a6299f9ddef66d2580fac8b779d2e1c93d881129d14da18b0",
-      "size": 4082521
+      "sha256": "e52d1a3a05a356bdcfc9eebfbfda84498560fc145c4a575b5688138206d145c2",
+      "size": 1502909
     }
   },
-  "release": "v2.1.0"
+  "release": "v3.0.0"
 }

@@ -33,7 +33,7 @@ jobs:
         run: python3 scripts/test_verifier.py -v
       - name: Cold-compile all 95 core + all-even Lean modules (all even H=2m, H=1..5 draws, odd foundation, 6xinf) and run leanchecker
         run: python3 scripts/verify.py core --jobs 2 --leanchecker
-      - name: Verify all 1,878 source hashes, DAG, header imports, and zero-exception token scan against the tagged Release
+      - name: Verify all 1,577 source hashes, DAG, header imports, and zero-exception token scan against the tagged Release
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}

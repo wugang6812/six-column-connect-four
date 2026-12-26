@@ -1,0 +1,209 @@
+{
+  "release": "v3.0.0",
+  "date": "2026-12-26",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "lean_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+  "external_packages": [],
+  "axioms": {
+    "finite_positive_heights": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "six_columns_inf_draw": [
+      "Quot.sound",
+      "propext"
+    ],
+    "six_columns_inf_neither_wins": [
+      "Quot.sound",
+      "propext"
+    ],
+    "winForInf_empty_embeds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inventory": {
+    "total_project_modules": 1577,
+    "git_tracked_modules": 96,
+    "ci_cold_compiled_core_modules": 95,
+    "release_archive_modules": 1481,
+    "audit_scripts": 5,
+    "total_scanned_lean_files": 1582,
+    "total_local_import_edges": 2842,
+    "source_vs_object_import_diffs": 0,
+    "odd_data_tables": 84,
+    "odd_data_unique_rows": 213326,
+    "total_raw_source_bytes": 31698767,
+    "total_raw_source_lines": 178002,
+    "odd_raw_source_bytes": 24943342,
+    "odd_raw_source_lines": 137419,
+    "total_release_zip_bytes": 5070505,
+    "total_olean_bytes": 1189631432,
+    "odd_olean_bytes": 858166536,
+    "tracked_olean_bytes": 331464896,
+    "closures": {
+      "core_plus_all_even": 95,
+      "full_even_plus_6xinf": 38,
+      "full_odd_plus_draws_and_rules": 1547,
+      "odd_only_entry": 1546,
+      "full_all_heights": 1577
+    }
+  },
+  "groups": {
+    "git_tracked": {
+      "modules": 96,
+      "raw_bytes": 6755425,
+      "lines": 40583,
+      "olean_bytes": 331464896,
+      "includes_all_even_theory_modules": 28,
+      "includes_all_even_entry_raw_bytes": 3837804,
+      "includes_all_even_entry_lines": 14783,
+      "includes_all_even_olean_bytes": 66023888,
+      "unchanged_from_v2_1_0": true
+    },
+    "odd-opening": {
+      "archive": "c4w6-odd-opening-source.zip",
+      "modules": 450,
+      "raw_bytes": 7474978,
+      "lines": 40019,
+      "zip_bytes": 1644543,
+      "olean_bytes": 118803096,
+      "sha256": "3601b6f673f26848b9ca0921c47da232ed3043cd6f357892dd884e494694bd41",
+      "scope": "Odd height-7 base, 5 non-center roots (212, 222, 244, 252, 263), S(1), S(2), full alternating roof, Mission.goal_of_tail3, and shared ZShadeL6 leaf engine"
+    },
+    "odd-tower-w1-w4": {
+      "archive": "c4w6-odd-tower-w1-w4-source.zip",
+      "modules": 488,
+      "raw_bytes": 6074042,
+      "lines": 34697,
+      "zip_bytes": 1342148,
+      "olean_bytes": 531463568,
+      "sha256": "b1f29e7ad889b40ccefa392dfef328b189296ec60a6e587a7c790ba2dd6cad5a",
+      "scope": "S(3) lateral exits, W4 (TowerFour.exit4_all), W1 (TailW1.exit1_all), SecondAttack, SpineBook, FixedBridge"
+    },
+    "odd-w2": {
+      "archive": "c4w6-odd-w2-source.zip",
+      "modules": 204,
+      "raw_bytes": 2735512,
+      "lines": 25281,
+      "zip_bytes": 580905,
+      "olean_bytes": 97847632,
+      "sha256": "66fada8899a736fb4706a2e45d6cc6efaf297b5c94e3b0a85e8e2c63710f8713",
+      "scope": "W2 high-tower exit (TailW2.exit2_all) for all 4 <= j <= m"
+    },
+    "odd-w5-w6": {
+      "archive": "c4w6-odd-w5-w6-source.zip",
+      "modules": 339,
+      "raw_bytes": 8658810,
+      "lines": 37422,
+      "zip_bytes": 1502909,
+      "olean_bytes": 110052240,
+      "sha256": "e52d1a3a05a356bdcfc9eebfbfda84498560fc145c4a575b5688138206d145c2",
+      "scope": "W5 and W6 high-tower exits (TailRight.exit5_all, TailRight.exit6_all) via DoubleSpine, WTripleRay, SLadder, ALadder"
+    }
+  },
+  "kernel_inspect": {
+    "root_module": "CheckAllEndpoints",
+    "checked_endpoints": [
+      "PairLeaf180.AllEven.c4w6_all_even_characterization",
+      "C4W6OddWin.c4w6_all_odd_win_iff_unconditional",
+      "SmallDrawsAll",
+      "CheckAllEndpoints.c4w6_all_positive_heights",
+      "C4W6Inf.six_columns_inf_draw",
+      "C4W6Inf.six_columns_inf_neither_wins",
+      "C4W6Inf.winForInf_empty_embeds"
+    ],
+    "imported_modules_total": 2716,
+    "imported_project_modules": 1578,
+    "project_declarations": 87846,
+    "project_theorems": 64814,
+    "project_axioms": 0,
+    "project_unsafe": 0,
+    "project_opaque": 0,
+    "project_compiler_unsafe_rec_aux": 166,
+    "reachable_kernel_constants": 79895,
+    "reached_project_modules": 1532,
+    "reachable_unsafe_or_partial": 0,
+    "raw_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "leanchecker_seconds": {
+    "C4W6AllEvenWin": 6.37,
+    "C4W6AllOddWinUnconditional": 14.81,
+    "H5Draw": 6.56,
+    "RuleAudit": 6.6,
+    "SixColumnsInfinite_PureCore": 6.4,
+    "CheckAllEndpoints": 15.42
+  },
+  "lexical_scan": {
+    "scanned_files": 1582,
+    "forbidden_hits": 0,
+    "eval_hits": 0,
+    "audited_exceptions": 0,
+    "meta_token_hits": 0
+  },
+  "compression_vs_v2_1_0": {
+    "odd_unique_rows": {
+      "v2_1_0": 1291273,
+      "v3_0_0": 213326,
+      "factor": 6.05
+    },
+    "odd_raw_source_bytes": {
+      "v2_1_0": 124152948,
+      "v3_0_0": 24943342,
+      "factor": 4.98
+    },
+    "total_raw_source_bytes": {
+      "v2_1_0": 130908373,
+      "v3_0_0": 31698767,
+      "factor": 4.13
+    },
+    "release_archive_bytes": {
+      "v2_1_0": 20395873,
+      "v3_0_0": 5070505,
+      "factor": 4.02
+    },
+    "reachable_kernel_constants": {
+      "v2_1_0": 225989,
+      "v3_0_0": 79895,
+      "factor": 2.83
+    },
+    "total_modules": {
+      "v2_1_0": 1878,
+      "v3_0_0": 1577,
+      "factor": 1.19
+    },
+    "odd_olean_bytes": {
+      "v2_1_0": 1023144832,
+      "v3_0_0": 858166536,
+      "factor": 1.19
+    }
+  },
+  "compression_vs_v1_2_0": {
+    "total_modules": {
+      "v1_2_0": 42994,
+      "v3_0_0": 1577,
+      "factor": 27.26
+    },
+    "release_archive_bytes": {
+      "v1_2_0": 161571836,
+      "v3_0_0": 5070505,
+      "factor": 31.86
+    },
+    "odd_olean_bytes": {
+      "v1_2_0": 79866762192,
+      "v3_0_0": 858166536,
+      "factor": 93.07
+    },
+    "total_olean_bytes": {
+      "v1_2_0": 92753954328,
+      "v3_0_0": 1189631432,
+      "factor": 77.97
+    }
+  }
+}

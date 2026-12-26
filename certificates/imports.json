@@ -7,7 +7,9 @@
   "ABook": [
     "ACheck",
     "AAnchor",
-    "ATerminal"
+    "ATerminal",
+    "DRayMask",
+    "WTripleShade"
   ],
   "ACheck": [
     "AWire",
@@ -50,33 +52,7 @@
     "APlanPart4",
     "APlanPart5",
     "APlanPart6",
-    "APlanPart7",
-    "APlanPart8",
-    "APlanPart9",
-    "APlanPart10",
-    "APlanPart11",
-    "APlanPart12",
-    "APlanPart13",
-    "APlanPart14",
-    "APlanPart15",
-    "APlanPart16",
-    "APlanPart17",
-    "APlanPart18",
-    "APlanPart19",
-    "APlanPart20",
-    "APlanPart21",
-    "APlanPart22",
-    "APlanPart23",
-    "APlanPart24",
-    "APlanPart25",
-    "APlanPart26",
-    "APlanPart27",
-    "APlanPart28",
-    "APlanPart29",
-    "APlanPart30",
-    "APlanPart31",
-    "APlanPart32",
-    "APlanPart33"
+    "APlanPart7"
   ],
   "APlanData": [
     "AWire"
@@ -87,82 +63,10 @@
   "APlanPart1": [
     "APlanData"
   ],
-  "APlanPart10": [
-    "APlanData"
-  ],
-  "APlanPart11": [
-    "APlanData"
-  ],
-  "APlanPart12": [
-    "APlanData"
-  ],
-  "APlanPart13": [
-    "APlanData"
-  ],
-  "APlanPart14": [
-    "APlanData"
-  ],
-  "APlanPart15": [
-    "APlanData"
-  ],
-  "APlanPart16": [
-    "APlanData"
-  ],
-  "APlanPart17": [
-    "APlanData"
-  ],
-  "APlanPart18": [
-    "APlanData"
-  ],
-  "APlanPart19": [
-    "APlanData"
-  ],
   "APlanPart2": [
     "APlanData"
   ],
-  "APlanPart20": [
-    "APlanData"
-  ],
-  "APlanPart21": [
-    "APlanData"
-  ],
-  "APlanPart22": [
-    "APlanData"
-  ],
-  "APlanPart23": [
-    "APlanData"
-  ],
-  "APlanPart24": [
-    "APlanData"
-  ],
-  "APlanPart25": [
-    "APlanData"
-  ],
-  "APlanPart26": [
-    "APlanData"
-  ],
-  "APlanPart27": [
-    "APlanData"
-  ],
-  "APlanPart28": [
-    "APlanData"
-  ],
-  "APlanPart29": [
-    "APlanData"
-  ],
   "APlanPart3": [
-    "APlanData"
-  ],
-  "APlanPart30": [
-    "APlanData"
-  ],
-  "APlanPart31": [
-    "APlanData"
-  ],
-  "APlanPart32": [
-    "APlanData"
-  ],
-  "APlanPart33": [
     "APlanData"
   ],
   "APlanPart4": [
@@ -175,12 +79,6 @@
     "APlanData"
   ],
   "APlanPart7": [
-    "APlanData"
-  ],
-  "APlanPart8": [
-    "APlanData"
-  ],
-  "APlanPart9": [
     "APlanData"
   ],
   "ARay": [
@@ -207,7 +105,9 @@
   "AWABook": [
     "AWACheck",
     "AWAAnchor",
-    "AWATerminal"
+    "AWATerminal",
+    "AWDRayMask",
+    "AWWTripleShade"
   ],
   "AWACheck": [
     "AWAWire",
@@ -236,9 +136,7 @@
     "AWAPlanPart1",
     "AWAPlanPart2",
     "AWAPlanPart3",
-    "AWAPlanPart4",
-    "AWAPlanPart5",
-    "AWAPlanPart6"
+    "AWAPlanPart4"
   ],
   "AWAPlanData": [
     "AWAWire"
@@ -256,12 +154,6 @@
     "AWAPlanData"
   ],
   "AWAPlanPart4": [
-    "AWAPlanData"
-  ],
-  "AWAPlanPart5": [
-    "AWAPlanData"
-  ],
-  "AWAPlanPart6": [
     "AWAPlanData"
   ],
   "AWARay": [
@@ -406,9 +298,6 @@
   "BridgeArmPart0": [
     "BridgeArmData"
   ],
-  "BudHigh": [
-    "HighLine"
-  ],
   "BudNine": [
     "FiniteBook"
   ],
@@ -432,7 +321,32 @@
     "BudThreePart16",
     "BudThreePart17",
     "BudThreePart18",
-    "BudThreePart19"
+    "BudThreePart19",
+    "BudThreePart20",
+    "BudThreePart21",
+    "BudThreePart22",
+    "BudThreePart23",
+    "BudThreePart24",
+    "BudThreePart25",
+    "BudThreePart26",
+    "BudThreePart27",
+    "BudThreePart28",
+    "BudThreePart29",
+    "BudThreePart30",
+    "BudThreePart31",
+    "BudThreePart32",
+    "BudThreePart33",
+    "BudThreePart34",
+    "BudThreePart35",
+    "BudThreePart36",
+    "BudThreePart37",
+    "BudThreePart38",
+    "BudThreePart39",
+    "BudThreePart40",
+    "BudThreePart41",
+    "BudThreePart42",
+    "BudThreePart43",
+    "BudThreePart44"
   ],
   "BudThreeData": [
     "BudNine",
@@ -477,10 +391,85 @@
   "BudThreePart2": [
     "BudThreeData"
   ],
+  "BudThreePart20": [
+    "BudThreeData"
+  ],
+  "BudThreePart21": [
+    "BudThreeData"
+  ],
+  "BudThreePart22": [
+    "BudThreeData"
+  ],
+  "BudThreePart23": [
+    "BudThreeData"
+  ],
+  "BudThreePart24": [
+    "BudThreeData"
+  ],
+  "BudThreePart25": [
+    "BudThreeData"
+  ],
+  "BudThreePart26": [
+    "BudThreeData"
+  ],
+  "BudThreePart27": [
+    "BudThreeData"
+  ],
+  "BudThreePart28": [
+    "BudThreeData"
+  ],
+  "BudThreePart29": [
+    "BudThreeData"
+  ],
   "BudThreePart3": [
     "BudThreeData"
   ],
+  "BudThreePart30": [
+    "BudThreeData"
+  ],
+  "BudThreePart31": [
+    "BudThreeData"
+  ],
+  "BudThreePart32": [
+    "BudThreeData"
+  ],
+  "BudThreePart33": [
+    "BudThreeData"
+  ],
+  "BudThreePart34": [
+    "BudThreeData"
+  ],
+  "BudThreePart35": [
+    "BudThreeData"
+  ],
+  "BudThreePart36": [
+    "BudThreeData"
+  ],
+  "BudThreePart37": [
+    "BudThreeData"
+  ],
+  "BudThreePart38": [
+    "BudThreeData"
+  ],
+  "BudThreePart39": [
+    "BudThreeData"
+  ],
   "BudThreePart4": [
+    "BudThreeData"
+  ],
+  "BudThreePart40": [
+    "BudThreeData"
+  ],
+  "BudThreePart41": [
+    "BudThreeData"
+  ],
+  "BudThreePart42": [
+    "BudThreeData"
+  ],
+  "BudThreePart43": [
+    "BudThreeData"
+  ],
+  "BudThreePart44": [
     "BudThreeData"
   ],
   "BudThreePart5": [
@@ -527,7 +516,12 @@
     "CrossPart0",
     "CrossPart1",
     "CrossPart2",
-    "CrossPart3"
+    "CrossPart3",
+    "CrossPart4",
+    "CrossPart5",
+    "CrossPart6",
+    "CrossPart7",
+    "CrossPart8"
   ],
   "CrossData": [
     "FlipBook",
@@ -543,6 +537,21 @@
     "CrossData"
   ],
   "CrossPart3": [
+    "CrossData"
+  ],
+  "CrossPart4": [
+    "CrossData"
+  ],
+  "CrossPart5": [
+    "CrossData"
+  ],
+  "CrossPart6": [
+    "CrossData"
+  ],
+  "CrossPart7": [
+    "CrossData"
+  ],
+  "CrossPart8": [
     "CrossData"
   ],
   "CrossThree": [
@@ -569,12 +578,10 @@
     "CrossThreePart20",
     "CrossThreePart21",
     "CrossThreePart22",
-    "CrossThreePart23",
-    "CrossThreePart24",
-    "CrossThreePart25"
+    "CrossThreePart23"
   ],
   "CrossThreeData": [
-    "BudHigh",
+    "SameBook",
     "FastBridge"
   ],
   "CrossThreePart0": [
@@ -628,12 +635,6 @@
   "CrossThreePart23": [
     "CrossThreeData"
   ],
-  "CrossThreePart24": [
-    "CrossThreeData"
-  ],
-  "CrossThreePart25": [
-    "CrossThreeData"
-  ],
   "CrossThreePart3": [
     "CrossThreeData"
   ],
@@ -661,10 +662,7 @@
   "DAir": [
     "DAirPart0",
     "DAirPart1",
-    "DAirPart2",
-    "DAirPart3",
-    "DAirPart4",
-    "DAirPart5"
+    "DAirPart2"
   ],
   "DAirData": [
     "DWire"
@@ -676,15 +674,6 @@
     "DAirData"
   ],
   "DAirPart2": [
-    "DAirData"
-  ],
-  "DAirPart3": [
-    "DAirData"
-  ],
-  "DAirPart4": [
-    "DAirData"
-  ],
-  "DAirPart5": [
     "DAirData"
   ],
   "DAirStart": [
@@ -733,12 +722,7 @@
     "DLowerPart12",
     "DLowerPart13",
     "DLowerPart14",
-    "DLowerPart15",
-    "DLowerPart16",
-    "DLowerPart17",
-    "DLowerPart18",
-    "DLowerPart19",
-    "DLowerPart20"
+    "DLowerPart15"
   ],
   "DLowerData": [
     "DLeave"
@@ -767,22 +751,7 @@
   "DLowerPart15": [
     "DLowerData"
   ],
-  "DLowerPart16": [
-    "DLowerData"
-  ],
-  "DLowerPart17": [
-    "DLowerData"
-  ],
-  "DLowerPart18": [
-    "DLowerData"
-  ],
-  "DLowerPart19": [
-    "DLowerData"
-  ],
   "DLowerPart2": [
-    "DLowerData"
-  ],
-  "DLowerPart20": [
     "DLowerData"
   ],
   "DLowerPart3": [
@@ -815,7 +784,10 @@
     "DMiddlePart1",
     "DMiddlePart2",
     "DMiddlePart3",
-    "DMiddlePart4"
+    "DMiddlePart4",
+    "DMiddlePart5",
+    "DMiddlePart6",
+    "DMiddlePart7"
   ],
   "DMiddleData": [
     "DLeave"
@@ -833,6 +805,15 @@
     "DMiddleData"
   ],
   "DMiddlePart4": [
+    "DMiddleData"
+  ],
+  "DMiddlePart5": [
+    "DMiddleData"
+  ],
+  "DMiddlePart6": [
+    "DMiddleData"
+  ],
+  "DMiddlePart7": [
     "DMiddleData"
   ],
   "DRayMask": [
@@ -880,23 +861,7 @@
     "DTwinPart12",
     "DTwinPart13",
     "DTwinPart14",
-    "DTwinPart15",
-    "DTwinPart16",
-    "DTwinPart17",
-    "DTwinPart18",
-    "DTwinPart19",
-    "DTwinPart20",
-    "DTwinPart21",
-    "DTwinPart22",
-    "DTwinPart23",
-    "DTwinPart24",
-    "DTwinPart25",
-    "DTwinPart26",
-    "DTwinPart27",
-    "DTwinPart28",
-    "DTwinPart29",
-    "DTwinPart30",
-    "DTwinPart31"
+    "DTwinPart15"
   ],
   "DTwinData": [
     "DWire"
@@ -925,58 +890,10 @@
   "DTwinPart15": [
     "DTwinData"
   ],
-  "DTwinPart16": [
-    "DTwinData"
-  ],
-  "DTwinPart17": [
-    "DTwinData"
-  ],
-  "DTwinPart18": [
-    "DTwinData"
-  ],
-  "DTwinPart19": [
-    "DTwinData"
-  ],
   "DTwinPart2": [
     "DTwinData"
   ],
-  "DTwinPart20": [
-    "DTwinData"
-  ],
-  "DTwinPart21": [
-    "DTwinData"
-  ],
-  "DTwinPart22": [
-    "DTwinData"
-  ],
-  "DTwinPart23": [
-    "DTwinData"
-  ],
-  "DTwinPart24": [
-    "DTwinData"
-  ],
-  "DTwinPart25": [
-    "DTwinData"
-  ],
-  "DTwinPart26": [
-    "DTwinData"
-  ],
-  "DTwinPart27": [
-    "DTwinData"
-  ],
-  "DTwinPart28": [
-    "DTwinData"
-  ],
-  "DTwinPart29": [
-    "DTwinData"
-  ],
   "DTwinPart3": [
-    "DTwinData"
-  ],
-  "DTwinPart30": [
-    "DTwinData"
-  ],
-  "DTwinPart31": [
     "DTwinData"
   ],
   "DTwinPart4": [
@@ -1001,7 +918,7 @@
     "DMask"
   ],
   "DWire": [
-    "DScreen"
+    "WDepartScreen"
   ],
   "Dawn": [
     "DawnPart0",
@@ -1015,11 +932,10 @@
     "DawnPart8",
     "DawnPart9",
     "DawnPart10",
-    "DawnPart11",
-    "DawnPart12"
+    "DawnPart11"
   ],
   "DawnData": [
-    "FiniteBook",
+    "BudNine",
     "FastBridge"
   ],
   "DawnPart0": [
@@ -1032,9 +948,6 @@
     "DawnData"
   ],
   "DawnPart11": [
-    "DawnData"
-  ],
-  "DawnPart12": [
     "DawnData"
   ],
   "DawnPart2": [
@@ -1241,20 +1154,10 @@
     "DuskPart17",
     "DuskPart18",
     "DuskPart19",
-    "DuskPart20",
-    "DuskPart21",
-    "DuskPart22",
-    "DuskPart23",
-    "DuskPart24",
-    "DuskPart25",
-    "DuskPart26",
-    "DuskPart27",
-    "DuskPart28",
-    "DuskPart29",
-    "DuskPart30"
+    "DuskPart20"
   ],
   "DuskData": [
-    "HighLine",
+    "SameBook",
     "FastBridge"
   ],
   "DuskPart0": [
@@ -1299,37 +1202,7 @@
   "DuskPart20": [
     "DuskData"
   ],
-  "DuskPart21": [
-    "DuskData"
-  ],
-  "DuskPart22": [
-    "DuskData"
-  ],
-  "DuskPart23": [
-    "DuskData"
-  ],
-  "DuskPart24": [
-    "DuskData"
-  ],
-  "DuskPart25": [
-    "DuskData"
-  ],
-  "DuskPart26": [
-    "DuskData"
-  ],
-  "DuskPart27": [
-    "DuskData"
-  ],
-  "DuskPart28": [
-    "DuskData"
-  ],
-  "DuskPart29": [
-    "DuskData"
-  ],
   "DuskPart3": [
-    "DuskData"
-  ],
-  "DuskPart30": [
     "DuskData"
   ],
   "DuskPart4": [
@@ -1354,7 +1227,14 @@
     "EastPart0",
     "EastPart1",
     "EastPart2",
-    "EastPart3"
+    "EastPart3",
+    "EastPart4",
+    "EastPart5",
+    "EastPart6",
+    "EastPart7",
+    "EastPart8",
+    "EastPart9",
+    "EastPart10"
   ],
   "EastData": [
     "LineBook",
@@ -1366,10 +1246,31 @@
   "EastPart1": [
     "EastData"
   ],
+  "EastPart10": [
+    "EastData"
+  ],
   "EastPart2": [
     "EastData"
   ],
   "EastPart3": [
+    "EastData"
+  ],
+  "EastPart4": [
+    "EastData"
+  ],
+  "EastPart5": [
+    "EastData"
+  ],
+  "EastPart6": [
+    "EastData"
+  ],
+  "EastPart7": [
+    "EastData"
+  ],
+  "EastPart8": [
+    "EastData"
+  ],
+  "EastPart9": [
     "EastData"
   ],
   "Empty6x2Refutation": [
@@ -1426,7 +1327,8 @@
   "FiniteBook": [
     "DualAirBook",
     "FastFlip",
-    "FastDonor"
+    "FastDonor",
+    "ZShadeL6"
   ],
   "Five": [
     "FiveFinite",
@@ -1435,17 +1337,13 @@
     "RimClose"
   ],
   "FiveFinite": [
-    "FiveFinitePart0",
-    "FiveFinitePart1"
+    "FiveFinitePart0"
   ],
   "FiveFiniteData": [
-    "FiniteBook",
+    "BudNine",
     "FastBridge"
   ],
   "FiveFinitePart0": [
-    "FiveFiniteData"
-  ],
-  "FiveFinitePart1": [
     "FiveFiniteData"
   ],
   "FiveLate": [
@@ -1488,8 +1386,7 @@
   ],
   "FiveTall": [
     "FiveTallPart0",
-    "FiveTallPart1",
-    "FiveTallPart2"
+    "FiveTallPart1"
   ],
   "FiveTallData": [
     "TallLine",
@@ -1499,9 +1396,6 @@
     "FiveTallData"
   ],
   "FiveTallPart1": [
-    "FiveTallData"
-  ],
-  "FiveTallPart2": [
     "FiveTallData"
   ],
   "FixedBits": [
@@ -1535,7 +1429,8 @@
   ],
   "FlexBook": [
     "FlexWire",
-    "FlexLocal"
+    "FlexLocal",
+    "ZShadeL6"
   ],
   "FlexFlags": [
     "HighLine",
@@ -1590,8 +1485,7 @@
   "FourthNine": [
     "FourthNinePart0",
     "FourthNinePart1",
-    "FourthNinePart2",
-    "FourthNinePart3"
+    "FourthNinePart2"
   ],
   "FourthNineData": [
     "BudNine",
@@ -1604,9 +1498,6 @@
     "FourthNineData"
   ],
   "FourthNinePart2": [
-    "FourthNineData"
-  ],
-  "FourthNinePart3": [
     "FourthNineData"
   ],
   "FourthPoint": [
@@ -1738,8 +1629,7 @@
   ],
   "LAt": [
     "LAtPart0",
-    "LAtPart1",
-    "LAtPart2"
+    "LAtPart1"
   ],
   "LAtData": [
     "LDWire"
@@ -1748,9 +1638,6 @@
     "LAtData"
   ],
   "LAtPart1": [
-    "LAtData"
-  ],
-  "LAtPart2": [
     "LAtData"
   ],
   "LBoards": [
@@ -1799,7 +1686,7 @@
     "LDMask"
   ],
   "LDWire": [
-    "LDScreen"
+    "LWDepartScreen"
   ],
   "LDepart": [
     "LPlay"
@@ -1811,24 +1698,13 @@
   ],
   "LEarly": [
     "LShifted",
-    "LEarlyPart0",
-    "LEarlyPart1",
-    "LEarlyPart2",
-    "LEarlyPart3"
+    "LEarlyPart0"
   ],
   "LEarlyData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "LEarlyPart0": [
-    "LEarlyData"
-  ],
-  "LEarlyPart1": [
-    "LEarlyData"
-  ],
-  "LEarlyPart2": [
-    "LEarlyData"
-  ],
-  "LEarlyPart3": [
     "LEarlyData"
   ],
   "LForced": [
@@ -1856,11 +1732,7 @@
     "LOutPart2",
     "LOutPart3",
     "LOutPart4",
-    "LOutPart5",
-    "LOutPart6",
-    "LOutPart7",
-    "LOutPart8",
-    "LOutPart9"
+    "LOutPart5"
   ],
   "LOutData": [
     "LDLeave"
@@ -1881,18 +1753,6 @@
     "LOutData"
   ],
   "LOutPart5": [
-    "LOutData"
-  ],
-  "LOutPart6": [
-    "LOutData"
-  ],
-  "LOutPart7": [
-    "LOutData"
-  ],
-  "LOutPart8": [
-    "LOutData"
-  ],
-  "LOutPart9": [
     "LOutData"
   ],
   "LPair": [
@@ -1955,13 +1815,25 @@
     "LateSafety"
   ],
   "Lateral": [
-    "LateralPart0"
+    "LateralPart0",
+    "LateralPart1",
+    "LateralPart2",
+    "LateralPart3"
   ],
   "LateralData": [
     "LineBook",
     "FastBridge"
   ],
   "LateralPart0": [
+    "LateralData"
+  ],
+  "LateralPart1": [
+    "LateralData"
+  ],
+  "LateralPart2": [
+    "LateralData"
+  ],
+  "LateralPart3": [
     "LateralData"
   ],
   "Leaf": [
@@ -2105,7 +1977,22 @@
     "LeftNineBookPart3",
     "LeftNineBookPart4",
     "LeftNineBookPart5",
-    "LeftNineBookPart6"
+    "LeftNineBookPart6",
+    "LeftNineBookPart7",
+    "LeftNineBookPart8",
+    "LeftNineBookPart9",
+    "LeftNineBookPart10",
+    "LeftNineBookPart11",
+    "LeftNineBookPart12",
+    "LeftNineBookPart13",
+    "LeftNineBookPart14",
+    "LeftNineBookPart15",
+    "LeftNineBookPart16",
+    "LeftNineBookPart17",
+    "LeftNineBookPart18",
+    "LeftNineBookPart19",
+    "LeftNineBookPart20",
+    "LeftNineBookPart21"
   ],
   "LeftNineBookData": [
     "BudNine",
@@ -2117,7 +2004,43 @@
   "LeftNineBookPart1": [
     "LeftNineBookData"
   ],
+  "LeftNineBookPart10": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart11": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart12": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart13": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart14": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart15": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart16": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart17": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart18": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart19": [
+    "LeftNineBookData"
+  ],
   "LeftNineBookPart2": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart20": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart21": [
     "LeftNineBookData"
   ],
   "LeftNineBookPart3": [
@@ -2132,63 +2055,25 @@
   "LeftNineBookPart6": [
     "LeftNineBookData"
   ],
+  "LeftNineBookPart7": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart8": [
+    "LeftNineBookData"
+  ],
+  "LeftNineBookPart9": [
+    "LeftNineBookData"
+  ],
   "LeftPin": [
     "LeftPort",
     "LeftPinPart0",
     "LeftPinPart1",
     "LeftPinPart2",
-    "LeftPinPart3",
-    "LeftPinPart4",
-    "LeftPinPart5",
-    "LeftPinPart6",
-    "LeftPinPart7",
-    "LeftPinPart8",
-    "LeftPinPart9",
-    "LeftPinPart10",
-    "LeftPinPart11",
-    "LeftPinPart12",
-    "LeftPinPart13",
-    "LeftPinPart14",
-    "LeftPinPart15",
-    "LeftPinPart16",
-    "LeftPinPart17",
-    "LeftPinPart18",
-    "LeftPinPart19",
-    "LeftPinPart20",
-    "LeftPinPart21",
-    "LeftPinPart22",
-    "LeftPinPart23",
-    "LeftPinPart24",
-    "LeftPinPart25",
-    "LeftPinPart26",
-    "LeftPinPart27",
-    "LeftPinPart28",
-    "LeftPinPart29",
-    "LeftPinPart30",
-    "LeftPinPart31",
-    "LeftPinPart32",
-    "LeftPinPart33",
-    "LeftPinPart34",
-    "LeftPinPart35",
-    "LeftPinPart36",
-    "LeftPinPart37",
-    "LeftPinPart38",
-    "LeftPinPart39",
-    "LeftPinPart40",
-    "LeftPinPart41",
-    "LeftPinPart42",
-    "LeftPinPart43",
-    "LeftPinPart44",
-    "LeftPinPart45",
-    "LeftPinPart46",
-    "LeftPinPart47",
-    "LeftPinPart48",
-    "LeftPinPart49",
-    "LeftPinPart50",
-    "LeftPinPart51"
+    "LeftPinPart3"
   ],
   "LeftPinData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "LeftPinPart0": [
     "LeftPinData"
@@ -2196,154 +2081,10 @@
   "LeftPinPart1": [
     "LeftPinData"
   ],
-  "LeftPinPart10": [
-    "LeftPinData"
-  ],
-  "LeftPinPart11": [
-    "LeftPinData"
-  ],
-  "LeftPinPart12": [
-    "LeftPinData"
-  ],
-  "LeftPinPart13": [
-    "LeftPinData"
-  ],
-  "LeftPinPart14": [
-    "LeftPinData"
-  ],
-  "LeftPinPart15": [
-    "LeftPinData"
-  ],
-  "LeftPinPart16": [
-    "LeftPinData"
-  ],
-  "LeftPinPart17": [
-    "LeftPinData"
-  ],
-  "LeftPinPart18": [
-    "LeftPinData"
-  ],
-  "LeftPinPart19": [
-    "LeftPinData"
-  ],
   "LeftPinPart2": [
     "LeftPinData"
   ],
-  "LeftPinPart20": [
-    "LeftPinData"
-  ],
-  "LeftPinPart21": [
-    "LeftPinData"
-  ],
-  "LeftPinPart22": [
-    "LeftPinData"
-  ],
-  "LeftPinPart23": [
-    "LeftPinData"
-  ],
-  "LeftPinPart24": [
-    "LeftPinData"
-  ],
-  "LeftPinPart25": [
-    "LeftPinData"
-  ],
-  "LeftPinPart26": [
-    "LeftPinData"
-  ],
-  "LeftPinPart27": [
-    "LeftPinData"
-  ],
-  "LeftPinPart28": [
-    "LeftPinData"
-  ],
-  "LeftPinPart29": [
-    "LeftPinData"
-  ],
   "LeftPinPart3": [
-    "LeftPinData"
-  ],
-  "LeftPinPart30": [
-    "LeftPinData"
-  ],
-  "LeftPinPart31": [
-    "LeftPinData"
-  ],
-  "LeftPinPart32": [
-    "LeftPinData"
-  ],
-  "LeftPinPart33": [
-    "LeftPinData"
-  ],
-  "LeftPinPart34": [
-    "LeftPinData"
-  ],
-  "LeftPinPart35": [
-    "LeftPinData"
-  ],
-  "LeftPinPart36": [
-    "LeftPinData"
-  ],
-  "LeftPinPart37": [
-    "LeftPinData"
-  ],
-  "LeftPinPart38": [
-    "LeftPinData"
-  ],
-  "LeftPinPart39": [
-    "LeftPinData"
-  ],
-  "LeftPinPart4": [
-    "LeftPinData"
-  ],
-  "LeftPinPart40": [
-    "LeftPinData"
-  ],
-  "LeftPinPart41": [
-    "LeftPinData"
-  ],
-  "LeftPinPart42": [
-    "LeftPinData"
-  ],
-  "LeftPinPart43": [
-    "LeftPinData"
-  ],
-  "LeftPinPart44": [
-    "LeftPinData"
-  ],
-  "LeftPinPart45": [
-    "LeftPinData"
-  ],
-  "LeftPinPart46": [
-    "LeftPinData"
-  ],
-  "LeftPinPart47": [
-    "LeftPinData"
-  ],
-  "LeftPinPart48": [
-    "LeftPinData"
-  ],
-  "LeftPinPart49": [
-    "LeftPinData"
-  ],
-  "LeftPinPart5": [
-    "LeftPinData"
-  ],
-  "LeftPinPart50": [
-    "LeftPinData"
-  ],
-  "LeftPinPart51": [
-    "LeftPinData"
-  ],
-  "LeftPinPart6": [
-    "LeftPinData"
-  ],
-  "LeftPinPart7": [
-    "LeftPinData"
-  ],
-  "LeftPinPart8": [
-    "LeftPinData"
-  ],
-  "LeftPinPart9": [
     "LeftPinData"
   ],
   "LeftPort": [
@@ -2435,7 +2176,8 @@
     "Dusk"
   ],
   "LineBook": [
-    "ProjectBook"
+    "ProjectBook",
+    "ZShadeL6"
   ],
   "Local": [
     "DAG",
@@ -2480,10 +2222,13 @@
     "LongThreePart35",
     "LongThreePart36",
     "LongThreePart37",
-    "LongThreePart38"
+    "LongThreePart38",
+    "LongThreePart39",
+    "LongThreePart40",
+    "LongThreePart41"
   ],
   "LongThreeData": [
-    "BudHigh",
+    "SameBook",
     "FastBridge"
   ],
   "LongThreePart0": [
@@ -2585,7 +2330,16 @@
   "LongThreePart38": [
     "LongThreeData"
   ],
+  "LongThreePart39": [
+    "LongThreeData"
+  ],
   "LongThreePart4": [
+    "LongThreeData"
+  ],
+  "LongThreePart40": [
+    "LongThreeData"
+  ],
+  "LongThreePart41": [
     "LongThreeData"
   ],
   "LongThreePart5": [
@@ -2608,25 +2362,13 @@
     "Empty6x2Refutation"
   ],
   "Middle": [
-    "MiddlePart0",
-    "MiddlePart1",
-    "MiddlePart2",
-    "MiddlePart3"
+    "MiddlePart0"
   ],
   "MiddleData": [
     "SameBook",
     "FastBridge"
   ],
   "MiddlePart0": [
-    "MiddleData"
-  ],
-  "MiddlePart1": [
-    "MiddleData"
-  ],
-  "MiddlePart2": [
-    "MiddleData"
-  ],
-  "MiddlePart3": [
     "MiddleData"
   ],
   "Mission": [
@@ -2682,10 +2424,24 @@
     "NinePart18",
     "NinePart19",
     "NinePart20",
-    "NinePart21"
+    "NinePart21",
+    "NinePart22",
+    "NinePart23",
+    "NinePart24",
+    "NinePart25",
+    "NinePart26",
+    "NinePart27",
+    "NinePart28",
+    "NinePart29",
+    "NinePart30",
+    "NinePart31",
+    "NinePart32",
+    "NinePart33",
+    "NinePart34",
+    "NinePart35"
   ],
   "NineData": [
-    "FiniteBook",
+    "BudNine",
     "FastBridge"
   ],
   "NinePart0": [
@@ -2733,7 +2489,49 @@
   "NinePart21": [
     "NineData"
   ],
+  "NinePart22": [
+    "NineData"
+  ],
+  "NinePart23": [
+    "NineData"
+  ],
+  "NinePart24": [
+    "NineData"
+  ],
+  "NinePart25": [
+    "NineData"
+  ],
+  "NinePart26": [
+    "NineData"
+  ],
+  "NinePart27": [
+    "NineData"
+  ],
+  "NinePart28": [
+    "NineData"
+  ],
+  "NinePart29": [
+    "NineData"
+  ],
   "NinePart3": [
+    "NineData"
+  ],
+  "NinePart30": [
+    "NineData"
+  ],
+  "NinePart31": [
+    "NineData"
+  ],
+  "NinePart32": [
+    "NineData"
+  ],
+  "NinePart33": [
+    "NineData"
+  ],
+  "NinePart34": [
+    "NineData"
+  ],
+  "NinePart35": [
     "NineData"
   ],
   "NinePart4": [
@@ -2859,7 +2657,9 @@
   "RDirect": [
     "RDirectPart0",
     "RDirectPart1",
-    "RDirectPart2"
+    "RDirectPart2",
+    "RDirectPart3",
+    "RDirectPart4"
   ],
   "RDirectData": [
     "RWire"
@@ -2871,6 +2671,12 @@
     "RDirectData"
   ],
   "RDirectPart2": [
+    "RDirectData"
+  ],
+  "RDirectPart3": [
+    "RDirectData"
+  ],
+  "RDirectPart4": [
     "RDirectData"
   ],
   "RFinish": [
@@ -2903,14 +2709,7 @@
     "RightExtraPart0",
     "RightExtraPart1",
     "RightExtraPart2",
-    "RightExtraPart3",
-    "RightExtraPart4",
-    "RightExtraPart5",
-    "RightExtraPart6",
-    "RightExtraPart7",
-    "RightExtraPart8",
-    "RightExtraPart9",
-    "RightExtraPart10"
+    "RightExtraPart3"
   ],
   "RightExtraData": [
     "SpineBook"
@@ -2921,41 +2720,17 @@
   "RightExtraPart1": [
     "RightExtraData"
   ],
-  "RightExtraPart10": [
-    "RightExtraData"
-  ],
   "RightExtraPart2": [
     "RightExtraData"
   ],
   "RightExtraPart3": [
     "RightExtraData"
   ],
-  "RightExtraPart4": [
-    "RightExtraData"
-  ],
-  "RightExtraPart5": [
-    "RightExtraData"
-  ],
-  "RightExtraPart6": [
-    "RightExtraData"
-  ],
-  "RightExtraPart7": [
-    "RightExtraData"
-  ],
-  "RightExtraPart8": [
-    "RightExtraData"
-  ],
-  "RightExtraPart9": [
-    "RightExtraData"
-  ],
   "RightFan": [
     "RightFanPart0",
     "RightFanPart1",
     "RightFanPart2",
-    "RightFanPart3",
-    "RightFanPart4",
-    "RightFanPart5",
-    "RightFanPart6"
+    "RightFanPart3"
   ],
   "RightFanData": [
     "SpineBook"
@@ -2972,15 +2747,6 @@
   "RightFanPart3": [
     "RightFanData"
   ],
-  "RightFanPart4": [
-    "RightFanData"
-  ],
-  "RightFanPart5": [
-    "RightFanData"
-  ],
-  "RightFanPart6": [
-    "RightFanData"
-  ],
   "RightFlexEntry": [
     "FlexBook",
     "SecondAttack",
@@ -2989,8 +2755,7 @@
   "RightJunction": [
     "RightJunctionPart0",
     "RightJunctionPart1",
-    "RightJunctionPart2",
-    "RightJunctionPart3"
+    "RightJunctionPart2"
   ],
   "RightJunctionData": [
     "FlexBook",
@@ -3003,9 +2768,6 @@
     "RightJunctionData"
   ],
   "RightJunctionPart2": [
-    "RightJunctionData"
-  ],
-  "RightJunctionPart3": [
     "RightJunctionData"
   ],
   "RightLadder": [
@@ -3054,7 +2816,61 @@
     "RightNinePart31",
     "RightNinePart32",
     "RightNinePart33",
-    "RightNinePart34"
+    "RightNinePart34",
+    "RightNinePart35",
+    "RightNinePart36",
+    "RightNinePart37",
+    "RightNinePart38",
+    "RightNinePart39",
+    "RightNinePart40",
+    "RightNinePart41",
+    "RightNinePart42",
+    "RightNinePart43",
+    "RightNinePart44",
+    "RightNinePart45",
+    "RightNinePart46",
+    "RightNinePart47",
+    "RightNinePart48",
+    "RightNinePart49",
+    "RightNinePart50",
+    "RightNinePart51",
+    "RightNinePart52",
+    "RightNinePart53",
+    "RightNinePart54",
+    "RightNinePart55",
+    "RightNinePart56",
+    "RightNinePart57",
+    "RightNinePart58",
+    "RightNinePart59",
+    "RightNinePart60",
+    "RightNinePart61",
+    "RightNinePart62",
+    "RightNinePart63",
+    "RightNinePart64",
+    "RightNinePart65",
+    "RightNinePart66",
+    "RightNinePart67",
+    "RightNinePart68",
+    "RightNinePart69",
+    "RightNinePart70",
+    "RightNinePart71",
+    "RightNinePart72",
+    "RightNinePart73",
+    "RightNinePart74",
+    "RightNinePart75",
+    "RightNinePart76",
+    "RightNinePart77",
+    "RightNinePart78",
+    "RightNinePart79",
+    "RightNinePart80",
+    "RightNinePart81",
+    "RightNinePart82",
+    "RightNinePart83",
+    "RightNinePart84",
+    "RightNinePart85",
+    "RightNinePart86",
+    "RightNinePart87",
+    "RightNinePart88"
   ],
   "RightNineData": [
     "BudNine",
@@ -3147,19 +2963,181 @@
   "RightNinePart34": [
     "RightNineData"
   ],
+  "RightNinePart35": [
+    "RightNineData"
+  ],
+  "RightNinePart36": [
+    "RightNineData"
+  ],
+  "RightNinePart37": [
+    "RightNineData"
+  ],
+  "RightNinePart38": [
+    "RightNineData"
+  ],
+  "RightNinePart39": [
+    "RightNineData"
+  ],
   "RightNinePart4": [
+    "RightNineData"
+  ],
+  "RightNinePart40": [
+    "RightNineData"
+  ],
+  "RightNinePart41": [
+    "RightNineData"
+  ],
+  "RightNinePart42": [
+    "RightNineData"
+  ],
+  "RightNinePart43": [
+    "RightNineData"
+  ],
+  "RightNinePart44": [
+    "RightNineData"
+  ],
+  "RightNinePart45": [
+    "RightNineData"
+  ],
+  "RightNinePart46": [
+    "RightNineData"
+  ],
+  "RightNinePart47": [
+    "RightNineData"
+  ],
+  "RightNinePart48": [
+    "RightNineData"
+  ],
+  "RightNinePart49": [
     "RightNineData"
   ],
   "RightNinePart5": [
     "RightNineData"
   ],
+  "RightNinePart50": [
+    "RightNineData"
+  ],
+  "RightNinePart51": [
+    "RightNineData"
+  ],
+  "RightNinePart52": [
+    "RightNineData"
+  ],
+  "RightNinePart53": [
+    "RightNineData"
+  ],
+  "RightNinePart54": [
+    "RightNineData"
+  ],
+  "RightNinePart55": [
+    "RightNineData"
+  ],
+  "RightNinePart56": [
+    "RightNineData"
+  ],
+  "RightNinePart57": [
+    "RightNineData"
+  ],
+  "RightNinePart58": [
+    "RightNineData"
+  ],
+  "RightNinePart59": [
+    "RightNineData"
+  ],
   "RightNinePart6": [
+    "RightNineData"
+  ],
+  "RightNinePart60": [
+    "RightNineData"
+  ],
+  "RightNinePart61": [
+    "RightNineData"
+  ],
+  "RightNinePart62": [
+    "RightNineData"
+  ],
+  "RightNinePart63": [
+    "RightNineData"
+  ],
+  "RightNinePart64": [
+    "RightNineData"
+  ],
+  "RightNinePart65": [
+    "RightNineData"
+  ],
+  "RightNinePart66": [
+    "RightNineData"
+  ],
+  "RightNinePart67": [
+    "RightNineData"
+  ],
+  "RightNinePart68": [
+    "RightNineData"
+  ],
+  "RightNinePart69": [
     "RightNineData"
   ],
   "RightNinePart7": [
     "RightNineData"
   ],
+  "RightNinePart70": [
+    "RightNineData"
+  ],
+  "RightNinePart71": [
+    "RightNineData"
+  ],
+  "RightNinePart72": [
+    "RightNineData"
+  ],
+  "RightNinePart73": [
+    "RightNineData"
+  ],
+  "RightNinePart74": [
+    "RightNineData"
+  ],
+  "RightNinePart75": [
+    "RightNineData"
+  ],
+  "RightNinePart76": [
+    "RightNineData"
+  ],
+  "RightNinePart77": [
+    "RightNineData"
+  ],
+  "RightNinePart78": [
+    "RightNineData"
+  ],
+  "RightNinePart79": [
+    "RightNineData"
+  ],
   "RightNinePart8": [
+    "RightNineData"
+  ],
+  "RightNinePart80": [
+    "RightNineData"
+  ],
+  "RightNinePart81": [
+    "RightNineData"
+  ],
+  "RightNinePart82": [
+    "RightNineData"
+  ],
+  "RightNinePart83": [
+    "RightNineData"
+  ],
+  "RightNinePart84": [
+    "RightNineData"
+  ],
+  "RightNinePart85": [
+    "RightNineData"
+  ],
+  "RightNinePart86": [
+    "RightNineData"
+  ],
+  "RightNinePart87": [
+    "RightNineData"
+  ],
+  "RightNinePart88": [
     "RightNineData"
   ],
   "RightNinePart9": [
@@ -3231,7 +3209,9 @@
   ],
   "Rim": [
     "RimPart0",
-    "RimPart1"
+    "RimPart1",
+    "RimPart2",
+    "RimPart3"
   ],
   "RimClose": [
     "StackTurn"
@@ -3249,6 +3229,12 @@
     "RimData"
   ],
   "RimPart1": [
+    "RimData"
+  ],
+  "RimPart2": [
+    "RimData"
+  ],
+  "RimPart3": [
     "RimData"
   ],
   "RimPath": [
@@ -3281,12 +3267,6 @@
     "RisePart2",
     "RisePart3",
     "RisePart4",
-    "RisePart5",
-    "RisePart6",
-    "RisePart7",
-    "RisePart8",
-    "RisePart9",
-    "RisePart10",
     "SecondAttack"
   ],
   "RiseData": [
@@ -3298,9 +3278,6 @@
   "RisePart1": [
     "RiseData"
   ],
-  "RisePart10": [
-    "RiseData"
-  ],
   "RisePart2": [
     "RiseData"
   ],
@@ -3308,21 +3285,6 @@
     "RiseData"
   ],
   "RisePart4": [
-    "RiseData"
-  ],
-  "RisePart5": [
-    "RiseData"
-  ],
-  "RisePart6": [
-    "RiseData"
-  ],
-  "RisePart7": [
-    "RiseData"
-  ],
-  "RisePart8": [
-    "RiseData"
-  ],
-  "RisePart9": [
     "RiseData"
   ],
   "RoofSwitch": [
@@ -3375,12 +3337,20 @@
     "RFinish"
   ],
   "SLater": [
-    "SLaterPart0"
+    "SLaterPart0",
+    "SLaterPart1",
+    "SLaterPart2"
   ],
   "SLaterData": [
     "SWire"
   ],
   "SLaterPart0": [
+    "SLaterData"
+  ],
+  "SLaterPart1": [
+    "SLaterData"
+  ],
+  "SLaterPart2": [
     "SLaterData"
   ],
   "SLink": [
@@ -3413,9 +3383,7 @@
     "SameAPart3",
     "SameAPart4",
     "SameAPart5",
-    "SameAPart6",
-    "SameAPart7",
-    "SameAPart8"
+    "SameAPart6"
   ],
   "SameAData": [
     "SameBook",
@@ -3442,66 +3410,19 @@
   "SameAPart6": [
     "SameAData"
   ],
-  "SameAPart7": [
-    "SameAData"
-  ],
-  "SameAPart8": [
-    "SameAData"
-  ],
   "SameBlock": [
     "StackTurn"
   ],
   "SameBook": [
     "SameWire",
-    "LateLocal"
+    "LateLocal",
+    "ZShadeL6"
   ],
   "SameCrown": [
     "SameCrownPart0",
     "SameCrownPart1",
     "SameCrownPart2",
-    "SameCrownPart3",
-    "SameCrownPart4",
-    "SameCrownPart5",
-    "SameCrownPart6",
-    "SameCrownPart7",
-    "SameCrownPart8",
-    "SameCrownPart9",
-    "SameCrownPart10",
-    "SameCrownPart11",
-    "SameCrownPart12",
-    "SameCrownPart13",
-    "SameCrownPart14",
-    "SameCrownPart15",
-    "SameCrownPart16",
-    "SameCrownPart17",
-    "SameCrownPart18",
-    "SameCrownPart19",
-    "SameCrownPart20",
-    "SameCrownPart21",
-    "SameCrownPart22",
-    "SameCrownPart23",
-    "SameCrownPart24",
-    "SameCrownPart25",
-    "SameCrownPart26",
-    "SameCrownPart27",
-    "SameCrownPart28",
-    "SameCrownPart29",
-    "SameCrownPart30",
-    "SameCrownPart31",
-    "SameCrownPart32",
-    "SameCrownPart33",
-    "SameCrownPart34",
-    "SameCrownPart35",
-    "SameCrownPart36",
-    "SameCrownPart37",
-    "SameCrownPart38",
-    "SameCrownPart39",
-    "SameCrownPart40",
-    "SameCrownPart41",
-    "SameCrownPart42",
-    "SameCrownPart43",
-    "SameCrownPart44",
-    "SameCrownPart45"
+    "SameCrownPart3"
   ],
   "SameCrownData": [
     "SameBook",
@@ -3513,136 +3434,10 @@
   "SameCrownPart1": [
     "SameCrownData"
   ],
-  "SameCrownPart10": [
-    "SameCrownData"
-  ],
-  "SameCrownPart11": [
-    "SameCrownData"
-  ],
-  "SameCrownPart12": [
-    "SameCrownData"
-  ],
-  "SameCrownPart13": [
-    "SameCrownData"
-  ],
-  "SameCrownPart14": [
-    "SameCrownData"
-  ],
-  "SameCrownPart15": [
-    "SameCrownData"
-  ],
-  "SameCrownPart16": [
-    "SameCrownData"
-  ],
-  "SameCrownPart17": [
-    "SameCrownData"
-  ],
-  "SameCrownPart18": [
-    "SameCrownData"
-  ],
-  "SameCrownPart19": [
-    "SameCrownData"
-  ],
   "SameCrownPart2": [
     "SameCrownData"
   ],
-  "SameCrownPart20": [
-    "SameCrownData"
-  ],
-  "SameCrownPart21": [
-    "SameCrownData"
-  ],
-  "SameCrownPart22": [
-    "SameCrownData"
-  ],
-  "SameCrownPart23": [
-    "SameCrownData"
-  ],
-  "SameCrownPart24": [
-    "SameCrownData"
-  ],
-  "SameCrownPart25": [
-    "SameCrownData"
-  ],
-  "SameCrownPart26": [
-    "SameCrownData"
-  ],
-  "SameCrownPart27": [
-    "SameCrownData"
-  ],
-  "SameCrownPart28": [
-    "SameCrownData"
-  ],
-  "SameCrownPart29": [
-    "SameCrownData"
-  ],
   "SameCrownPart3": [
-    "SameCrownData"
-  ],
-  "SameCrownPart30": [
-    "SameCrownData"
-  ],
-  "SameCrownPart31": [
-    "SameCrownData"
-  ],
-  "SameCrownPart32": [
-    "SameCrownData"
-  ],
-  "SameCrownPart33": [
-    "SameCrownData"
-  ],
-  "SameCrownPart34": [
-    "SameCrownData"
-  ],
-  "SameCrownPart35": [
-    "SameCrownData"
-  ],
-  "SameCrownPart36": [
-    "SameCrownData"
-  ],
-  "SameCrownPart37": [
-    "SameCrownData"
-  ],
-  "SameCrownPart38": [
-    "SameCrownData"
-  ],
-  "SameCrownPart39": [
-    "SameCrownData"
-  ],
-  "SameCrownPart4": [
-    "SameCrownData"
-  ],
-  "SameCrownPart40": [
-    "SameCrownData"
-  ],
-  "SameCrownPart41": [
-    "SameCrownData"
-  ],
-  "SameCrownPart42": [
-    "SameCrownData"
-  ],
-  "SameCrownPart43": [
-    "SameCrownData"
-  ],
-  "SameCrownPart44": [
-    "SameCrownData"
-  ],
-  "SameCrownPart45": [
-    "SameCrownData"
-  ],
-  "SameCrownPart5": [
-    "SameCrownData"
-  ],
-  "SameCrownPart6": [
-    "SameCrownData"
-  ],
-  "SameCrownPart7": [
-    "SameCrownData"
-  ],
-  "SameCrownPart8": [
-    "SameCrownData"
-  ],
-  "SameCrownPart9": [
     "SameCrownData"
   ],
   "SameCut": [
@@ -3658,17 +3453,7 @@
     "SameEndsPart0",
     "SameEndsPart1",
     "SameEndsPart2",
-    "SameEndsPart3",
-    "SameEndsPart4",
-    "SameEndsPart5",
-    "SameEndsPart6",
-    "SameEndsPart7",
-    "SameEndsPart8",
-    "SameEndsPart9",
-    "SameEndsPart10",
-    "SameEndsPart11",
-    "SameEndsPart12",
-    "SameEndsPart13"
+    "SameEndsPart3"
   ],
   "SameEndsData": [
     "SameBook",
@@ -3680,40 +3465,10 @@
   "SameEndsPart1": [
     "SameEndsData"
   ],
-  "SameEndsPart10": [
-    "SameEndsData"
-  ],
-  "SameEndsPart11": [
-    "SameEndsData"
-  ],
-  "SameEndsPart12": [
-    "SameEndsData"
-  ],
-  "SameEndsPart13": [
-    "SameEndsData"
-  ],
   "SameEndsPart2": [
     "SameEndsData"
   ],
   "SameEndsPart3": [
-    "SameEndsData"
-  ],
-  "SameEndsPart4": [
-    "SameEndsData"
-  ],
-  "SameEndsPart5": [
-    "SameEndsData"
-  ],
-  "SameEndsPart6": [
-    "SameEndsData"
-  ],
-  "SameEndsPart7": [
-    "SameEndsData"
-  ],
-  "SameEndsPart8": [
-    "SameEndsData"
-  ],
-  "SameEndsPart9": [
     "SameEndsData"
   ],
   "SameFinish": [
@@ -3731,26 +3486,7 @@
     "SameRelayPart1",
     "SameRelayPart2",
     "SameRelayPart3",
-    "SameRelayPart4",
-    "SameRelayPart5",
-    "SameRelayPart6",
-    "SameRelayPart7",
-    "SameRelayPart8",
-    "SameRelayPart9",
-    "SameRelayPart10",
-    "SameRelayPart11",
-    "SameRelayPart12",
-    "SameRelayPart13",
-    "SameRelayPart14",
-    "SameRelayPart15",
-    "SameRelayPart16",
-    "SameRelayPart17",
-    "SameRelayPart18",
-    "SameRelayPart19",
-    "SameRelayPart20",
-    "SameRelayPart21",
-    "SameRelayPart22",
-    "SameRelayPart23"
+    "SameRelayPart4"
   ],
   "SameRelayData": [
     "SameBook",
@@ -3762,49 +3498,7 @@
   "SameRelayPart1": [
     "SameRelayData"
   ],
-  "SameRelayPart10": [
-    "SameRelayData"
-  ],
-  "SameRelayPart11": [
-    "SameRelayData"
-  ],
-  "SameRelayPart12": [
-    "SameRelayData"
-  ],
-  "SameRelayPart13": [
-    "SameRelayData"
-  ],
-  "SameRelayPart14": [
-    "SameRelayData"
-  ],
-  "SameRelayPart15": [
-    "SameRelayData"
-  ],
-  "SameRelayPart16": [
-    "SameRelayData"
-  ],
-  "SameRelayPart17": [
-    "SameRelayData"
-  ],
-  "SameRelayPart18": [
-    "SameRelayData"
-  ],
-  "SameRelayPart19": [
-    "SameRelayData"
-  ],
   "SameRelayPart2": [
-    "SameRelayData"
-  ],
-  "SameRelayPart20": [
-    "SameRelayData"
-  ],
-  "SameRelayPart21": [
-    "SameRelayData"
-  ],
-  "SameRelayPart22": [
-    "SameRelayData"
-  ],
-  "SameRelayPart23": [
     "SameRelayData"
   ],
   "SameRelayPart3": [
@@ -3813,41 +3507,18 @@
   "SameRelayPart4": [
     "SameRelayData"
   ],
-  "SameRelayPart5": [
-    "SameRelayData"
-  ],
-  "SameRelayPart6": [
-    "SameRelayData"
-  ],
-  "SameRelayPart7": [
-    "SameRelayData"
-  ],
-  "SameRelayPart8": [
-    "SameRelayData"
-  ],
-  "SameRelayPart9": [
-    "SameRelayData"
-  ],
   "SameSeed": [
     "SameSeedPart0",
-    "SameSeedPart1",
-    "SameSeedPart2",
-    "SameSeedPart3"
+    "SameSeedPart1"
   ],
   "SameSeedData": [
-    "HighLine",
+    "SameBook",
     "FastBridge"
   ],
   "SameSeedPart0": [
     "SameSeedData"
   ],
   "SameSeedPart1": [
-    "SameSeedData"
-  ],
-  "SameSeedPart2": [
-    "SameSeedData"
-  ],
-  "SameSeedPart3": [
     "SameSeedData"
   ],
   "SameSides": [
@@ -3860,30 +3531,7 @@
   ],
   "SameZ": [
     "SameZPart0",
-    "SameZPart1",
-    "SameZPart2",
-    "SameZPart3",
-    "SameZPart4",
-    "SameZPart5",
-    "SameZPart6",
-    "SameZPart7",
-    "SameZPart8",
-    "SameZPart9",
-    "SameZPart10",
-    "SameZPart11",
-    "SameZPart12",
-    "SameZPart13",
-    "SameZPart14",
-    "SameZPart15",
-    "SameZPart16",
-    "SameZPart17",
-    "SameZPart18",
-    "SameZPart19",
-    "SameZPart20",
-    "SameZPart21",
-    "SameZPart22",
-    "SameZPart23",
-    "SameZPart24"
+    "SameZPart1"
   ],
   "SameZData": [
     "SameBook",
@@ -3893,75 +3541,6 @@
     "SameZData"
   ],
   "SameZPart1": [
-    "SameZData"
-  ],
-  "SameZPart10": [
-    "SameZData"
-  ],
-  "SameZPart11": [
-    "SameZData"
-  ],
-  "SameZPart12": [
-    "SameZData"
-  ],
-  "SameZPart13": [
-    "SameZData"
-  ],
-  "SameZPart14": [
-    "SameZData"
-  ],
-  "SameZPart15": [
-    "SameZData"
-  ],
-  "SameZPart16": [
-    "SameZData"
-  ],
-  "SameZPart17": [
-    "SameZData"
-  ],
-  "SameZPart18": [
-    "SameZData"
-  ],
-  "SameZPart19": [
-    "SameZData"
-  ],
-  "SameZPart2": [
-    "SameZData"
-  ],
-  "SameZPart20": [
-    "SameZData"
-  ],
-  "SameZPart21": [
-    "SameZData"
-  ],
-  "SameZPart22": [
-    "SameZData"
-  ],
-  "SameZPart23": [
-    "SameZData"
-  ],
-  "SameZPart24": [
-    "SameZData"
-  ],
-  "SameZPart3": [
-    "SameZData"
-  ],
-  "SameZPart4": [
-    "SameZData"
-  ],
-  "SameZPart5": [
-    "SameZData"
-  ],
-  "SameZPart6": [
-    "SameZData"
-  ],
-  "SameZPart7": [
-    "SameZData"
-  ],
-  "SameZPart8": [
-    "SameZData"
-  ],
-  "SameZPart9": [
     "SameZData"
   ],
   "Second": [
@@ -3978,13 +3557,10 @@
     "SecondBasePart0",
     "SecondBasePart1",
     "SecondBasePart2",
-    "SecondBasePart3",
-    "SecondBasePart4",
-    "SecondBasePart5",
-    "SecondBasePart6"
+    "SecondBasePart3"
   ],
   "SecondBaseData": [
-    "FiniteBook",
+    "BudNine",
     "FastBridge"
   ],
   "SecondBasePart0": [
@@ -3997,15 +3573,6 @@
     "SecondBaseData"
   ],
   "SecondBasePart3": [
-    "SecondBaseData"
-  ],
-  "SecondBasePart4": [
-    "SecondBaseData"
-  ],
-  "SecondBasePart5": [
-    "SecondBaseData"
-  ],
-  "SecondBasePart6": [
     "SecondBaseData"
   ],
   "SecondGate": [
@@ -4022,14 +3589,10 @@
     "SecondHighPart0",
     "SecondHighPart1",
     "SecondHighPart2",
-    "SecondHighPart3",
-    "SecondHighPart4",
-    "SecondHighPart5",
-    "SecondHighPart6",
-    "SecondHighPart7"
+    "SecondHighPart3"
   ],
   "SecondHighData": [
-    "HighLine",
+    "SameBook",
     "FastBridge"
   ],
   "SecondHighPart0": [
@@ -4044,25 +3607,14 @@
   "SecondHighPart3": [
     "SecondHighData"
   ],
-  "SecondHighPart4": [
-    "SecondHighData"
-  ],
-  "SecondHighPart5": [
-    "SecondHighData"
-  ],
-  "SecondHighPart6": [
-    "SecondHighData"
-  ],
-  "SecondHighPart7": [
-    "SecondHighData"
-  ],
   "SecondWest": [
     "SecondWestPart0",
     "SecondWestPart1",
     "SecondWestPart2",
     "SecondWestPart3",
     "SecondWestPart4",
-    "SecondWestPart5"
+    "SecondWestPart5",
+    "SecondWestPart6"
   ],
   "SecondWestData": [
     "FlipBook",
@@ -4084,6 +3636,9 @@
     "SecondWestData"
   ],
   "SecondWestPart5": [
+    "SecondWestData"
+  ],
+  "SecondWestPart6": [
     "SecondWestData"
   ],
   "Seven": [
@@ -4117,10 +3672,35 @@
     "SevenPart27",
     "SevenPart28",
     "SevenPart29",
-    "SevenPart30"
+    "SevenPart30",
+    "SevenPart31",
+    "SevenPart32",
+    "SevenPart33",
+    "SevenPart34",
+    "SevenPart35",
+    "SevenPart36",
+    "SevenPart37",
+    "SevenPart38",
+    "SevenPart39",
+    "SevenPart40",
+    "SevenPart41",
+    "SevenPart42",
+    "SevenPart43",
+    "SevenPart44",
+    "SevenPart45",
+    "SevenPart46",
+    "SevenPart47",
+    "SevenPart48",
+    "SevenPart49",
+    "SevenPart50",
+    "SevenPart51",
+    "SevenPart52",
+    "SevenPart53",
+    "SevenPart54",
+    "SevenPart55"
   ],
   "SevenData": [
-    "FiniteBook",
+    "BudNine",
     "FastBridge"
   ],
   "SevenPart0": [
@@ -4198,10 +3778,85 @@
   "SevenPart30": [
     "SevenData"
   ],
+  "SevenPart31": [
+    "SevenData"
+  ],
+  "SevenPart32": [
+    "SevenData"
+  ],
+  "SevenPart33": [
+    "SevenData"
+  ],
+  "SevenPart34": [
+    "SevenData"
+  ],
+  "SevenPart35": [
+    "SevenData"
+  ],
+  "SevenPart36": [
+    "SevenData"
+  ],
+  "SevenPart37": [
+    "SevenData"
+  ],
+  "SevenPart38": [
+    "SevenData"
+  ],
+  "SevenPart39": [
+    "SevenData"
+  ],
   "SevenPart4": [
     "SevenData"
   ],
+  "SevenPart40": [
+    "SevenData"
+  ],
+  "SevenPart41": [
+    "SevenData"
+  ],
+  "SevenPart42": [
+    "SevenData"
+  ],
+  "SevenPart43": [
+    "SevenData"
+  ],
+  "SevenPart44": [
+    "SevenData"
+  ],
+  "SevenPart45": [
+    "SevenData"
+  ],
+  "SevenPart46": [
+    "SevenData"
+  ],
+  "SevenPart47": [
+    "SevenData"
+  ],
+  "SevenPart48": [
+    "SevenData"
+  ],
+  "SevenPart49": [
+    "SevenData"
+  ],
   "SevenPart5": [
+    "SevenData"
+  ],
+  "SevenPart50": [
+    "SevenData"
+  ],
+  "SevenPart51": [
+    "SevenData"
+  ],
+  "SevenPart52": [
+    "SevenData"
+  ],
+  "SevenPart53": [
+    "SevenData"
+  ],
+  "SevenPart54": [
+    "SevenData"
+  ],
+  "SevenPart55": [
     "SevenData"
   ],
   "SevenPart6": [
@@ -4259,9 +3914,6 @@
     "SpurPart0",
     "SpurPart1",
     "SpurPart2",
-    "SpurPart3",
-    "SpurPart4",
-    "SpurPart5",
     "SecondAttack"
   ],
   "SpurData": [
@@ -4276,15 +3928,6 @@
   "SpurPart2": [
     "SpurData"
   ],
-  "SpurPart3": [
-    "SpurData"
-  ],
-  "SpurPart4": [
-    "SpurData"
-  ],
-  "SpurPart5": [
-    "SpurData"
-  ],
   "Stack": [
     "StackPart0",
     "StackPart1",
@@ -4297,7 +3940,19 @@
     "StackPart8",
     "StackPart9",
     "StackPart10",
-    "StackPart11"
+    "StackPart11",
+    "StackPart12",
+    "StackPart13",
+    "StackPart14",
+    "StackPart15",
+    "StackPart16",
+    "StackPart17",
+    "StackPart18",
+    "StackPart19",
+    "StackPart20",
+    "StackPart21",
+    "StackPart22",
+    "StackPart23"
   ],
   "StackData": [
     "FlipBook",
@@ -4320,7 +3975,43 @@
   "StackPart11": [
     "StackData"
   ],
+  "StackPart12": [
+    "StackData"
+  ],
+  "StackPart13": [
+    "StackData"
+  ],
+  "StackPart14": [
+    "StackData"
+  ],
+  "StackPart15": [
+    "StackData"
+  ],
+  "StackPart16": [
+    "StackData"
+  ],
+  "StackPart17": [
+    "StackData"
+  ],
+  "StackPart18": [
+    "StackData"
+  ],
+  "StackPart19": [
+    "StackData"
+  ],
   "StackPart2": [
+    "StackData"
+  ],
+  "StackPart20": [
+    "StackData"
+  ],
+  "StackPart21": [
+    "StackData"
+  ],
+  "StackPart22": [
+    "StackData"
+  ],
+  "StackPart23": [
     "StackData"
   ],
   "StackPart3": [
@@ -4352,11 +4043,10 @@
     "StripePart0",
     "StripePart1",
     "StripePart2",
-    "StripePart3",
-    "StripePart4"
+    "StripePart3"
   ],
   "StripeData": [
-    "BudHigh",
+    "SameBook",
     "FastBridge"
   ],
   "StripePart0": [
@@ -4369,9 +4059,6 @@
     "StripeData"
   ],
   "StripePart3": [
-    "StripeData"
-  ],
-  "StripePart4": [
     "StripeData"
   ],
   "TailAbove": [
@@ -4412,7 +4099,8 @@
   ],
   "TallLine": [
     "ProjectBook",
-    "FastFlip"
+    "FastFlip",
+    "ZShadeL6"
   ],
   "TheoremSWComplete": [
     "AirMonotonicity",
@@ -4546,7 +4234,7 @@
     "Twins"
   ],
   "ThirdData": [
-    "HighLine",
+    "SameBook",
     "FastBridge"
   ],
   "ThirdFork": [
@@ -4613,33 +4301,16 @@
     "TurnTwoPart1",
     "TurnTwoPart2",
     "TurnTwoPart3",
-    "TurnTwoPart4",
-    "TurnTwoPart5",
-    "TurnTwoPart6",
-    "TurnTwoPart7",
-    "TurnTwoPart8",
-    "TurnTwoPart9",
-    "TurnTwoPart10",
-    "TurnTwoPart11",
-    "TurnTwoPart12"
+    "TurnTwoPart4"
   ],
   "TurnTwoData": [
-    "BudHigh",
+    "SameBook",
     "FastBridge"
   ],
   "TurnTwoPart0": [
     "TurnTwoData"
   ],
   "TurnTwoPart1": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart10": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart11": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart12": [
     "TurnTwoData"
   ],
   "TurnTwoPart2": [
@@ -4651,35 +4322,12 @@
   "TurnTwoPart4": [
     "TurnTwoData"
   ],
-  "TurnTwoPart5": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart6": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart7": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart8": [
-    "TurnTwoData"
-  ],
-  "TurnTwoPart9": [
-    "TurnTwoData"
-  ],
   "Twins": [
     "TwinsPart0",
     "TwinsPart1",
     "TwinsPart2",
     "TwinsPart3",
-    "TwinsPart4",
-    "TwinsPart5",
-    "TwinsPart6",
-    "TwinsPart7",
-    "TwinsPart8",
-    "TwinsPart9",
-    "TwinsPart10",
-    "TwinsPart11",
-    "TwinsPart12"
+    "TwinsPart4"
   ],
   "TwinsData": [
     "FlexBook",
@@ -4691,15 +4339,6 @@
   "TwinsPart1": [
     "TwinsData"
   ],
-  "TwinsPart10": [
-    "TwinsData"
-  ],
-  "TwinsPart11": [
-    "TwinsData"
-  ],
-  "TwinsPart12": [
-    "TwinsData"
-  ],
   "TwinsPart2": [
     "TwinsData"
   ],
@@ -4709,29 +4348,15 @@
   "TwinsPart4": [
     "TwinsData"
   ],
-  "TwinsPart5": [
-    "TwinsData"
-  ],
-  "TwinsPart6": [
-    "TwinsData"
-  ],
-  "TwinsPart7": [
-    "TwinsData"
-  ],
-  "TwinsPart8": [
-    "TwinsData"
-  ],
-  "TwinsPart9": [
-    "TwinsData"
-  ],
   "Upper": [
     "UpperPart0",
     "UpperPart1",
     "UpperPart2",
-    "UpperPart3"
+    "UpperPart3",
+    "UpperPart4"
   ],
   "UpperData": [
-    "HighLine",
+    "SameBook",
     "FastBridge"
   ],
   "UpperPart0": [
@@ -4744,6 +4369,9 @@
     "UpperData"
   ],
   "UpperPart3": [
+    "UpperData"
+  ],
+  "UpperPart4": [
     "UpperData"
   ],
   "WAbove": [
@@ -4770,69 +4398,11 @@
     "WBasePart1",
     "WBasePart2",
     "WBasePart3",
-    "WBasePart4",
-    "WBasePart5",
-    "WBasePart6",
-    "WBasePart7",
-    "WBasePart8",
-    "WBasePart9",
-    "WBasePart10",
-    "WBasePart11",
-    "WBasePart12",
-    "WBasePart13",
-    "WBasePart14",
-    "WBasePart15",
-    "WBasePart16",
-    "WBasePart17",
-    "WBasePart18",
-    "WBasePart19",
-    "WBasePart20",
-    "WBasePart21",
-    "WBasePart22",
-    "WBasePart23",
-    "WBasePart24",
-    "WBasePart25",
-    "WBasePart26",
-    "WBasePart27",
-    "WBasePart28",
-    "WBasePart29",
-    "WBasePart30",
-    "WBasePart31",
-    "WBasePart32",
-    "WBasePart33",
-    "WBasePart34",
-    "WBasePart35",
-    "WBasePart36",
-    "WBasePart37",
-    "WBasePart38",
-    "WBasePart39",
-    "WBasePart40",
-    "WBasePart41",
-    "WBasePart42",
-    "WBasePart43",
-    "WBasePart44",
-    "WBasePart45",
-    "WBasePart46",
-    "WBasePart47",
-    "WBasePart48",
-    "WBasePart49",
-    "WBasePart50",
-    "WBasePart51",
-    "WBasePart52",
-    "WBasePart53",
-    "WBasePart54",
-    "WBasePart55",
-    "WBasePart56",
-    "WBasePart57",
-    "WBasePart58",
-    "WBasePart59",
-    "WBasePart60",
-    "WBasePart61",
-    "WBasePart62",
-    "WBasePart63"
+    "WBasePart4"
   ],
   "WBaseData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "WBasePart0": [
     "WBaseData"
@@ -4840,190 +4410,13 @@
   "WBasePart1": [
     "WBaseData"
   ],
-  "WBasePart10": [
-    "WBaseData"
-  ],
-  "WBasePart11": [
-    "WBaseData"
-  ],
-  "WBasePart12": [
-    "WBaseData"
-  ],
-  "WBasePart13": [
-    "WBaseData"
-  ],
-  "WBasePart14": [
-    "WBaseData"
-  ],
-  "WBasePart15": [
-    "WBaseData"
-  ],
-  "WBasePart16": [
-    "WBaseData"
-  ],
-  "WBasePart17": [
-    "WBaseData"
-  ],
-  "WBasePart18": [
-    "WBaseData"
-  ],
-  "WBasePart19": [
-    "WBaseData"
-  ],
   "WBasePart2": [
-    "WBaseData"
-  ],
-  "WBasePart20": [
-    "WBaseData"
-  ],
-  "WBasePart21": [
-    "WBaseData"
-  ],
-  "WBasePart22": [
-    "WBaseData"
-  ],
-  "WBasePart23": [
-    "WBaseData"
-  ],
-  "WBasePart24": [
-    "WBaseData"
-  ],
-  "WBasePart25": [
-    "WBaseData"
-  ],
-  "WBasePart26": [
-    "WBaseData"
-  ],
-  "WBasePart27": [
-    "WBaseData"
-  ],
-  "WBasePart28": [
-    "WBaseData"
-  ],
-  "WBasePart29": [
     "WBaseData"
   ],
   "WBasePart3": [
     "WBaseData"
   ],
-  "WBasePart30": [
-    "WBaseData"
-  ],
-  "WBasePart31": [
-    "WBaseData"
-  ],
-  "WBasePart32": [
-    "WBaseData"
-  ],
-  "WBasePart33": [
-    "WBaseData"
-  ],
-  "WBasePart34": [
-    "WBaseData"
-  ],
-  "WBasePart35": [
-    "WBaseData"
-  ],
-  "WBasePart36": [
-    "WBaseData"
-  ],
-  "WBasePart37": [
-    "WBaseData"
-  ],
-  "WBasePart38": [
-    "WBaseData"
-  ],
-  "WBasePart39": [
-    "WBaseData"
-  ],
   "WBasePart4": [
-    "WBaseData"
-  ],
-  "WBasePart40": [
-    "WBaseData"
-  ],
-  "WBasePart41": [
-    "WBaseData"
-  ],
-  "WBasePart42": [
-    "WBaseData"
-  ],
-  "WBasePart43": [
-    "WBaseData"
-  ],
-  "WBasePart44": [
-    "WBaseData"
-  ],
-  "WBasePart45": [
-    "WBaseData"
-  ],
-  "WBasePart46": [
-    "WBaseData"
-  ],
-  "WBasePart47": [
-    "WBaseData"
-  ],
-  "WBasePart48": [
-    "WBaseData"
-  ],
-  "WBasePart49": [
-    "WBaseData"
-  ],
-  "WBasePart5": [
-    "WBaseData"
-  ],
-  "WBasePart50": [
-    "WBaseData"
-  ],
-  "WBasePart51": [
-    "WBaseData"
-  ],
-  "WBasePart52": [
-    "WBaseData"
-  ],
-  "WBasePart53": [
-    "WBaseData"
-  ],
-  "WBasePart54": [
-    "WBaseData"
-  ],
-  "WBasePart55": [
-    "WBaseData"
-  ],
-  "WBasePart56": [
-    "WBaseData"
-  ],
-  "WBasePart57": [
-    "WBaseData"
-  ],
-  "WBasePart58": [
-    "WBaseData"
-  ],
-  "WBasePart59": [
-    "WBaseData"
-  ],
-  "WBasePart6": [
-    "WBaseData"
-  ],
-  "WBasePart60": [
-    "WBaseData"
-  ],
-  "WBasePart61": [
-    "WBaseData"
-  ],
-  "WBasePart62": [
-    "WBaseData"
-  ],
-  "WBasePart63": [
-    "WBaseData"
-  ],
-  "WBasePart7": [
-    "WBaseData"
-  ],
-  "WBasePart8": [
-    "WBaseData"
-  ],
-  "WBasePart9": [
     "WBaseData"
   ],
   "WBeltDef": [
@@ -5159,13 +4552,10 @@
     "DStart"
   ],
   "WDepartExtra": [
-    "WDepartExtraPart0"
+    "WDepartExtraData"
   ],
   "WDepartExtraData": [
     "DLowerData"
-  ],
-  "WDepartExtraPart0": [
-    "WDepartExtraData"
   ],
   "WDepartFive": [
     "WDepartFivePart0",
@@ -5187,20 +4577,7 @@
     "WDepartFivePart16",
     "WDepartFivePart17",
     "WDepartFivePart18",
-    "WDepartFivePart19",
-    "WDepartFivePart20",
-    "WDepartFivePart21",
-    "WDepartFivePart22",
-    "WDepartFivePart23",
-    "WDepartFivePart24",
-    "WDepartFivePart25",
-    "WDepartFivePart26",
-    "WDepartFivePart27",
-    "WDepartFivePart28",
-    "WDepartFivePart29",
-    "WDepartFivePart30",
-    "WDepartFivePart31",
-    "WDepartFivePart32"
+    "WDepartFivePart19"
   ],
   "WDepartFiveData": [
     "WDepartBook"
@@ -5248,46 +4625,7 @@
   "WDepartFivePart2": [
     "WDepartFiveData"
   ],
-  "WDepartFivePart20": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart21": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart22": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart23": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart24": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart25": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart26": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart27": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart28": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart29": [
-    "WDepartFiveData"
-  ],
   "WDepartFivePart3": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart30": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart31": [
-    "WDepartFiveData"
-  ],
-  "WDepartFivePart32": [
     "WDepartFiveData"
   ],
   "WDepartFivePart4": [
@@ -5335,13 +4673,7 @@
     "WDepartSixPart10",
     "WDepartSixPart11",
     "WDepartSixPart12",
-    "WDepartSixPart13",
-    "WDepartSixPart14",
-    "WDepartSixPart15",
-    "WDepartSixPart16",
-    "WDepartSixPart17",
-    "WDepartSixPart18",
-    "WDepartSixPart19"
+    "WDepartSixPart13"
   ],
   "WDepartSixData": [
     "WDepartBook"
@@ -5362,24 +4694,6 @@
     "WDepartSixData"
   ],
   "WDepartSixPart13": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart14": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart15": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart16": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart17": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart18": [
-    "WDepartSixData"
-  ],
-  "WDepartSixPart19": [
     "WDepartSixData"
   ],
   "WDepartSixPart2": [
@@ -5671,7 +4985,8 @@
   ],
   "WFourBook": [
     "WFourWire",
-    "WFourLocal"
+    "WFourLocal",
+    "ZShadeL6"
   ],
   "WFourCross": [
     "WFourEleven",
@@ -5685,43 +5000,16 @@
     "WFourElevenPart2",
     "WFourElevenPart3",
     "WFourElevenPart4",
-    "WFourElevenPart5",
-    "WFourElevenPart6",
-    "WFourElevenPart7",
-    "WFourElevenPart8",
-    "WFourElevenPart9",
-    "WFourElevenPart10",
-    "WFourElevenPart11",
-    "WFourElevenPart12",
-    "WFourElevenPart13",
-    "WFourElevenPart14",
-    "WFourElevenPart15"
+    "WFourElevenPart5"
   ],
   "WFourElevenData": [
-    "FiniteBook"
+    "FiniteBook",
+    "FastBridge"
   ],
   "WFourElevenPart0": [
     "WFourElevenData"
   ],
   "WFourElevenPart1": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart10": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart11": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart12": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart13": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart14": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart15": [
     "WFourElevenData"
   ],
   "WFourElevenPart2": [
@@ -5736,18 +5024,6 @@
   "WFourElevenPart5": [
     "WFourElevenData"
   ],
-  "WFourElevenPart6": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart7": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart8": [
-    "WFourElevenData"
-  ],
-  "WFourElevenPart9": [
-    "WFourElevenData"
-  ],
   "WFourFlags": [
     "HighLine",
     "WFourBoard"
@@ -5760,35 +5036,7 @@
     "WFourHighPart3",
     "WFourHighPart4",
     "WFourHighPart5",
-    "WFourHighPart6",
-    "WFourHighPart7",
-    "WFourHighPart8",
-    "WFourHighPart9",
-    "WFourHighPart10",
-    "WFourHighPart11",
-    "WFourHighPart12",
-    "WFourHighPart13",
-    "WFourHighPart14",
-    "WFourHighPart15",
-    "WFourHighPart16",
-    "WFourHighPart17",
-    "WFourHighPart18",
-    "WFourHighPart19",
-    "WFourHighPart20",
-    "WFourHighPart21",
-    "WFourHighPart22",
-    "WFourHighPart23",
-    "WFourHighPart24",
-    "WFourHighPart25",
-    "WFourHighPart26",
-    "WFourHighPart27",
-    "WFourHighPart28",
-    "WFourHighPart29",
-    "WFourHighPart30",
-    "WFourHighPart31",
-    "WFourHighPart32",
-    "WFourHighPart33",
-    "WFourHighPart34"
+    "WFourHighPart6"
   ],
   "WFourHighData": [
     "WFourBook"
@@ -5799,85 +5047,10 @@
   "WFourHighPart1": [
     "WFourHighData"
   ],
-  "WFourHighPart10": [
-    "WFourHighData"
-  ],
-  "WFourHighPart11": [
-    "WFourHighData"
-  ],
-  "WFourHighPart12": [
-    "WFourHighData"
-  ],
-  "WFourHighPart13": [
-    "WFourHighData"
-  ],
-  "WFourHighPart14": [
-    "WFourHighData"
-  ],
-  "WFourHighPart15": [
-    "WFourHighData"
-  ],
-  "WFourHighPart16": [
-    "WFourHighData"
-  ],
-  "WFourHighPart17": [
-    "WFourHighData"
-  ],
-  "WFourHighPart18": [
-    "WFourHighData"
-  ],
-  "WFourHighPart19": [
-    "WFourHighData"
-  ],
   "WFourHighPart2": [
     "WFourHighData"
   ],
-  "WFourHighPart20": [
-    "WFourHighData"
-  ],
-  "WFourHighPart21": [
-    "WFourHighData"
-  ],
-  "WFourHighPart22": [
-    "WFourHighData"
-  ],
-  "WFourHighPart23": [
-    "WFourHighData"
-  ],
-  "WFourHighPart24": [
-    "WFourHighData"
-  ],
-  "WFourHighPart25": [
-    "WFourHighData"
-  ],
-  "WFourHighPart26": [
-    "WFourHighData"
-  ],
-  "WFourHighPart27": [
-    "WFourHighData"
-  ],
-  "WFourHighPart28": [
-    "WFourHighData"
-  ],
-  "WFourHighPart29": [
-    "WFourHighData"
-  ],
   "WFourHighPart3": [
-    "WFourHighData"
-  ],
-  "WFourHighPart30": [
-    "WFourHighData"
-  ],
-  "WFourHighPart31": [
-    "WFourHighData"
-  ],
-  "WFourHighPart32": [
-    "WFourHighData"
-  ],
-  "WFourHighPart33": [
-    "WFourHighData"
-  ],
-  "WFourHighPart34": [
     "WFourHighData"
   ],
   "WFourHighPart4": [
@@ -5887,15 +5060,6 @@
     "WFourHighData"
   ],
   "WFourHighPart6": [
-    "WFourHighData"
-  ],
-  "WFourHighPart7": [
-    "WFourHighData"
-  ],
-  "WFourHighPart8": [
-    "WFourHighData"
-  ],
-  "WFourHighPart9": [
     "WFourHighData"
   ],
   "WFourJoin": [
@@ -5919,43 +5083,20 @@
     "LeftStrength"
   ],
   "WFourRows": [
-    "WFourRowsStage1",
-    "WFourRowsPart14",
-    "WFourRowsPart15",
-    "WFourRowsPart16",
-    "WFourRowsPart17",
-    "WFourRowsPart18",
-    "WFourRowsPart19",
-    "WFourRowsPart20",
-    "WFourRowsPart21",
-    "WFourRowsPart22",
-    "WFourRowsPart23",
-    "WFourRowsPart24",
-    "WFourRowsPart25",
-    "WFourRowsPart26",
-    "WFourRowsPart27",
-    "WFourRowsPart28",
-    "WFourRowsPart29",
-    "WFourRowsPart30",
-    "WFourRowsPart31",
-    "WFourRowsPart32",
-    "WFourRowsPart33",
-    "WFourRowsPart34",
-    "WFourRowsPart35",
-    "WFourRowsPart36",
-    "WFourRowsPart37",
-    "WFourRowsPart38",
-    "WFourRowsPart39"
+    "LeftPort",
+    "LeftBase",
+    "WFourRowsPart0",
+    "WFourRowsPart1",
+    "WFourRowsPart2",
+    "WFourRowsPart3",
+    "WFourRowsPart4",
+    "WFourRowsPart5",
+    "WFourRowsPart6",
+    "WFourRowsPart7"
   ],
   "WFourRowsData": [
-    "WFourRowsData0",
-    "WFourRowsData1"
-  ],
-  "WFourRowsData0": [
-    "FlexBook"
-  ],
-  "WFourRowsData1": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "WFourRowsPart0": [
     "WFourRowsData"
@@ -5963,100 +5104,10 @@
   "WFourRowsPart1": [
     "WFourRowsData"
   ],
-  "WFourRowsPart10": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart11": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart12": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart13": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart14": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart15": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart16": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart17": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart18": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart19": [
-    "WFourRowsData"
-  ],
   "WFourRowsPart2": [
     "WFourRowsData"
   ],
-  "WFourRowsPart20": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart21": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart22": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart23": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart24": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart25": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart26": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart27": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart28": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart29": [
-    "WFourRowsData"
-  ],
   "WFourRowsPart3": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart30": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart31": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart32": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart33": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart34": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart35": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart36": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart37": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart38": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart39": [
     "WFourRowsData"
   ],
   "WFourRowsPart4": [
@@ -6070,33 +5121,6 @@
   ],
   "WFourRowsPart7": [
     "WFourRowsData"
-  ],
-  "WFourRowsPart8": [
-    "WFourRowsData"
-  ],
-  "WFourRowsPart9": [
-    "WFourRowsData"
-  ],
-  "WFourRowsStage1": [
-    "WFourRowsStage2",
-    "WFourRowsPart5",
-    "WFourRowsPart6",
-    "WFourRowsPart7",
-    "WFourRowsPart8",
-    "WFourRowsPart9",
-    "WFourRowsPart10",
-    "WFourRowsPart11",
-    "WFourRowsPart12",
-    "WFourRowsPart13"
-  ],
-  "WFourRowsStage2": [
-    "LeftPort",
-    "LeftBase",
-    "WFourRowsPart0",
-    "WFourRowsPart1",
-    "WFourRowsPart2",
-    "WFourRowsPart3",
-    "WFourRowsPart4"
   ],
   "WFourSafety": [
     "WFourPair"
@@ -6288,13 +5312,17 @@
     "SpineBook"
   ],
   "WMixEight": [
-    "WMixEightPart0"
+    "WMixEightPart0",
+    "WMixEightPart1"
   ],
   "WMixEightData": [
     "FlexBook",
     "FastBridge"
   ],
   "WMixEightPart0": [
+    "WMixEightData"
+  ],
+  "WMixEightPart1": [
     "WMixEightData"
   ],
   "WMixSplit": [
@@ -6468,36 +5496,6 @@
   "WallPart1": [
     "WallData"
   ],
-  "WallPart10": [
-    "WallData"
-  ],
-  "WallPart11": [
-    "WallData"
-  ],
-  "WallPart12": [
-    "WallData"
-  ],
-  "WallPart13": [
-    "WallData"
-  ],
-  "WallPart14": [
-    "WallData"
-  ],
-  "WallPart15": [
-    "WallData"
-  ],
-  "WallPart16": [
-    "WallData"
-  ],
-  "WallPart17": [
-    "WallData"
-  ],
-  "WallPart18": [
-    "WallData"
-  ],
-  "WallPart19": [
-    "WallData"
-  ],
   "WallPart2": [
     "WallData"
   ],
@@ -6510,18 +5508,6 @@
   "WallPart5": [
     "WallData"
   ],
-  "WallPart6": [
-    "WallData"
-  ],
-  "WallPart7": [
-    "WallData"
-  ],
-  "WallPart8": [
-    "WallData"
-  ],
-  "WallPart9": [
-    "WallData"
-  ],
   "WallPending": [
     "WallTurn"
   ],
@@ -6531,21 +5517,7 @@
     "WallPart2",
     "WallPart3",
     "WallPart4",
-    "WallPart5",
-    "WallPart6",
-    "WallPart7",
-    "WallPart8",
-    "WallPart9",
-    "WallPart10",
-    "WallPart11",
-    "WallPart12",
-    "WallPart13",
-    "WallPart14",
-    "WallPart15",
-    "WallPart16",
-    "WallPart17",
-    "WallPart18",
-    "WallPart19"
+    "WallPart5"
   ],
   "WallRoof": [
     "WallPolicy",
@@ -6674,7 +5646,8 @@
   ],
   "XNearPlan": [
     "XNearPlanPart0",
-    "XNearPlanPart1"
+    "XNearPlanPart1",
+    "XNearPlanPart2"
   ],
   "XNearPlanData": [
     "XNearWire"
@@ -6683,6 +5656,9 @@
     "XNearPlanData"
   ],
   "XNearPlanPart1": [
+    "XNearPlanData"
+  ],
+  "XNearPlanPart2": [
     "XNearPlanData"
   ],
   "XNearQuiet": [
@@ -6706,8 +5682,7 @@
     "XPlanPart0",
     "XPlanPart1",
     "XPlanPart2",
-    "XPlanPart3",
-    "XPlanPart4"
+    "XPlanPart3"
   ],
   "XPlanData": [
     "XWire"
@@ -6722,9 +5697,6 @@
     "XPlanData"
   ],
   "XPlanPart3": [
-    "XPlanData"
-  ],
-  "XPlanPart4": [
     "XPlanData"
   ],
   "XQuiet": [
@@ -6758,8 +5730,7 @@
   ],
   "YCloud": [
     "YCloudPart0",
-    "YCloudPart1",
-    "YCloudPart2"
+    "YCloudPart1"
   ],
   "YCloudBridge": [
     "LPair",
@@ -6774,12 +5745,8 @@
   "YCloudPart1": [
     "YCloudData"
   ],
-  "YCloudPart2": [
-    "YCloudData"
-  ],
   "YEnd": [
-    "YEndPart0",
-    "YEndPart1"
+    "YEndPart0"
   ],
   "YEndData": [
     "LDWire"
@@ -6787,18 +5754,15 @@
   "YEndPart0": [
     "YEndData"
   ],
-  "YEndPart1": [
-    "YEndData"
-  ],
   "YEqual4": [
     "FlexTower",
     "YEqual4Part0",
     "YEqual4Part1",
-    "YEqual4Part2",
-    "YEqual4Part3"
+    "YEqual4Part2"
   ],
   "YEqual4Data": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "YEqual4Part0": [
     "YEqual4Data"
@@ -6809,19 +5773,14 @@
   "YEqual4Part2": [
     "YEqual4Data"
   ],
-  "YEqual4Part3": [
-    "YEqual4Data"
-  ],
   "YFixed": [
     "FlexTower",
     "YFixedPart0",
-    "YFixedPart1",
-    "YFixedPart2",
-    "YFixedPart3",
-    "YFixedPart4"
+    "YFixedPart1"
   ],
   "YFixedData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "YFixedPart0": [
     "YFixedData"
@@ -6829,21 +5788,13 @@
   "YFixedPart1": [
     "YFixedData"
   ],
-  "YFixedPart2": [
-    "YFixedData"
-  ],
-  "YFixedPart3": [
-    "YFixedData"
-  ],
-  "YFixedPart4": [
-    "YFixedData"
-  ],
   "YFlex5": [
     "FlexTower",
     "YFlex5Part0"
   ],
   "YFlex5Data": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "YFlex5Part0": [
     "YFlex5Data"
@@ -6857,20 +5808,12 @@
     "YCloud"
   ],
   "YLeave": [
-    "YLeavePart0",
-    "YLeavePart1",
-    "YLeavePart2"
+    "YLeavePart0"
   ],
   "YLeaveData": [
     "LDLeave"
   ],
   "YLeavePart0": [
-    "YLeaveData"
-  ],
-  "YLeavePart1": [
-    "YLeaveData"
-  ],
-  "YLeavePart2": [
     "YLeaveData"
   ],
   "YOuter": [
@@ -6885,16 +5828,13 @@
   ],
   "YRay": [
     "FlexTower",
-    "YRayPart0",
-    "YRayPart1"
+    "YRayPart0"
   ],
   "YRayData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "YRayPart0": [
-    "YRayData"
-  ],
-  "YRayPart1": [
     "YRayData"
   ],
   "YRun": [
@@ -6920,16 +5860,12 @@
     "YBoards"
   ],
   "YSide": [
-    "YSidePart0",
-    "YSidePart1"
+    "YSidePart0"
   ],
   "YSideData": [
     "SpineBook"
   ],
   "YSidePart0": [
-    "YSideData"
-  ],
-  "YSidePart1": [
     "YSideData"
   ],
   "YSpan": [
@@ -6939,16 +5875,13 @@
   ],
   "YTower": [
     "FlexTower",
-    "YTowerPart0",
-    "YTowerPart1"
+    "YTowerPart0"
   ],
   "YTowerData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "YTowerPart0": [
-    "YTowerData"
-  ],
-  "YTowerPart1": [
     "YTowerData"
   ],
   "YWall": [
@@ -6962,31 +5895,12 @@
   "ZConnect": [
     "ZJoin"
   ],
-  "ZCoverage": [
-    "ZShade"
-  ],
   "ZJoin": [
     "LeftQAdvance",
     "SecondAttack"
   ],
   "ZPlan": [
     "LeftPort",
-    "ZShadeWin",
-    "ZPlanShield0",
-    "ZPlanShield1",
-    "ZPlanShield2",
-    "ZPlanShield3",
-    "ZPlanShield4",
-    "ZPlanShield5",
-    "ZPlanShield6",
-    "ZPlanShield7",
-    "ZPlanShield8",
-    "ZPlanShield9",
-    "ZPlanShield10",
-    "ZPlanShield11",
-    "ZPlanShield12",
-    "ZPlanShield13",
-    "ZPlanShield14",
     "ZPlanPart0",
     "ZPlanPart1",
     "ZPlanPart2",
@@ -7006,20 +5920,11 @@
     "ZPlanPart16",
     "ZPlanPart17",
     "ZPlanPart18",
-    "ZPlanPart19",
-    "ZPlanPart20",
-    "ZPlanPart21",
-    "ZPlanPart22",
-    "ZPlanPart23",
-    "ZPlanPart24",
-    "ZPlanPart25",
-    "ZPlanPart26",
-    "ZPlanPart27",
-    "ZPlanPart28",
-    "ZPlanPart29"
+    "ZPlanPart19"
   ],
   "ZPlanData": [
-    "FlexBook"
+    "FlexBook",
+    "FastBridge"
   ],
   "ZPlanPart0": [
     "ZPlanData"
@@ -7060,36 +5965,6 @@
   "ZPlanPart2": [
     "ZPlanData"
   ],
-  "ZPlanPart20": [
-    "ZPlanData"
-  ],
-  "ZPlanPart21": [
-    "ZPlanData"
-  ],
-  "ZPlanPart22": [
-    "ZPlanData"
-  ],
-  "ZPlanPart23": [
-    "ZPlanData"
-  ],
-  "ZPlanPart24": [
-    "ZPlanData"
-  ],
-  "ZPlanPart25": [
-    "ZPlanData"
-  ],
-  "ZPlanPart26": [
-    "ZPlanData"
-  ],
-  "ZPlanPart27": [
-    "ZPlanData"
-  ],
-  "ZPlanPart28": [
-    "ZPlanData"
-  ],
-  "ZPlanPart29": [
-    "ZPlanData"
-  ],
   "ZPlanPart3": [
     "ZPlanData"
   ],
@@ -7111,73 +5986,7 @@
   "ZPlanPart9": [
     "ZPlanData"
   ],
-  "ZPlanShield0": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield1": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield10": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield11": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield12": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield13": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield14": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield2": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield3": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield4": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield5": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield6": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield7": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield8": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZPlanShield9": [
-    "ZPlanData",
-    "ZShade"
-  ],
-  "ZShade": [
-    "FlexBook"
-  ],
-  "ZShadeWin": [
-    "ZTrack"
-  ],
-  "ZTrack": [
-    "ZCoverage"
+  "ZShadeL6": [
+    "HighLine"
   ]
 }
